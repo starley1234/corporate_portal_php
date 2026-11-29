@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
+import re
 from pathlib import Path
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -34,8 +35,13 @@ class _Detect(BaseModel):
     department: str | None = Field(default=None, description="Разработал/подразделение, если видно")
 
 
+_POS_PATH = re.compile(r"^\d{1,4}(?:\.\d{1,4}){0,7}$")
+
+
 class _Row(BaseModel):
-    pos: int | None = Field(default=None, description="Позиция (графа «Поз.»)")
+    pos: int | None = Field(default=None, description="Позиция (графа «Поз.»), последнее число номера")
+    pos_path: str | None = Field(default=None, description="Номер позиции целиком, как в документе: 3 или 1.2.3 (иерархия BOM)")
+    level: int | None = Field(default=None, description="Уровень вложенности BOM, если в документе есть графа «Уровень»")
     section: str = Field(default="", description="Раздел: Документация, Сборочные единицы, Детали, Стандартные изделия…")
     raw_name: str = Field(default="", description="Наименование и техническая характеристика")
     code_doc: str = Field(default="", description="Обозначение/децимальный номер/тип/марка (например КБ20.01.02.01, В5-1-22)")
@@ -83,11 +89,11 @@ def _columns_hint(tpl: dict | None) -> str:
     columns = ((tpl or {}).get("table_rules") or {}).get("columns") or {}
     titles = {
         "pos": "Поз.", "item_name": "Наименование", "code_doc": "Обозначение/Тип, марка",
-        "qty": "Кол.", "unit": "Ед. изм.", "unit_price": "Цена", "total_price": "Сумма",
+        "qty": "Кол.", "unit": "Ед. изм.", "unit_price": "Цена", "total_price": "Сумма", "level": "Уровень",
     }
     parts = []
     for key, meta in columns.items():
-        syn = ", ".join((meta or {}).get("synonyms") or [])
+        syn = ", ".join(str(m) for m in ((meta or {}).get("match") or []) if isinstance(m, str))
         parts.append(f"{key} ({titles.get(key, key)}{'; ' + syn if syn else ''})")
     return "Колонки таблицы: " + ("; ".join(parts) if parts else "Поз.; Наименование; Обозначение; Кол.; Ед. изм.")
 
@@ -132,12 +138,21 @@ async def detect(path: Path, pages: int, templates: list[dict], lim: dict) -> di
 
 
 async def extract(path: Path, pages: int, tpl: dict | None, lim: dict, progress) -> dict:
-    """Строки со всех страниц (vision). Возвращает {rows, spec_number, department, warnings}."""
+    """Строки со страниц (vision): {rows, warnings, pages_processed}.
+
+    Страниц больше PRX400_MAX_VISION_PAGES — разбираются первые, в warnings
+    уходит vision_pages_truncated (оператор видит это в карточке). Страница,
+    которую модель не разобрала, — vision_page_<N>_failed; не разобралась ни
+    одна — vision_unavailable. Строки сверх max_rows не режутся: handler
+    вернёт result_too_large вместо молча неполной таблицы.
+    """
     cap = min(max(1, pages), lim["max_vision_pages"])
-    if pages > cap:
-        log.warning("specflow vision: страниц %d больше лимита %d — обрезано", pages, cap)
     rows: list[dict] = []
     warnings: list[str] = []
+    if pages > cap:
+        log.warning("specflow vision: страниц %d больше лимита %d — разобраны первые", pages, cap)
+        warnings.append("vision_pages_truncated")
+    failed = 0
     hint = _columns_hint(tpl)
     for page in range(1, cap + 1):
         await progress("vision_page", f"{page}/{cap}")
@@ -156,17 +171,28 @@ async def extract(path: Path, pages: int, tpl: dict | None, lim: dict, progress)
             raise PermanentJobError("vision_config") from None
         except Exception as e:  # noqa: BLE001
             log.error("specflow vision page=%d failed: %s", page, type(e).__name__)
-            warnings.append(f"page_{page}_failed")
+            warnings.append(f"vision_page_{page}_failed")
+            failed += 1
             continue
         log.info("specflow vision: page=%d ok rows=%d", page, len(parsed.rows or []))
         for r in parsed.rows:
-            rows.append({
-                "pos": r.pos, "section": (r.section or "").strip()[:255],
+            path = (r.pos_path or "").strip().rstrip(".")
+            if not _POS_PATH.match(path):
+                path = str(r.pos) if isinstance(r.pos, int) and 0 <= r.pos <= 9999 else ""
+            row = {
+                "pos": int(path.rsplit(".", 1)[-1]) if path else r.pos, "pos_path": path or None,
+                "page": page,
+                "section": (r.section or "").strip()[:255],
                 "raw_name": (r.raw_name or "").strip()[:4000],
                 "code_doc": (r.code_doc or "").strip()[:255],
                 "qty": r.qty, "unit": (r.unit or "").strip()[:16],
                 "unit_price": r.unit_price, "total_price": r.total_price,
                 "flags": [],
-            })
+            }
+            if isinstance(r.level, int) and 0 <= r.level <= 20:
+                row["level"] = r.level
+            rows.append(row)
         await asyncio.sleep(0)
-    return {"rows": rows[: lim["max_rows"]], "spec_number": None, "department": None, "warnings": warnings}
+    if failed == cap:
+        raise PermanentJobError("vision_unavailable")
+    return {"rows": rows, "warnings": warnings, "pages_processed": cap - failed}

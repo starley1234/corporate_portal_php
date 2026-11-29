@@ -3,6 +3,10 @@ $labels_limits = $limits['labels'];
 $state = $row['status'] ?? '';
 $labels = ['queued'=>'В очереди','running'=>'В обработке','done'=>'Готово','review'=>'Нужна проверка','failed'=>'Ошибка','canceled'=>'Отменено'];
 $messages = [
+    'worker_lost' => 'Воркер остановился посреди обработки (перезапуск или сбой). Загрузите файл ещё раз.',
+    'worker_crash_loop' => 'Воркер падает именно на этом файле — повтор не поможет. Проверьте файл и журнал воркера.',
+    'budget_exceeded' => 'Бюджет токенов исчерпан — задание не поставлено в очередь. Пополните бюджет или дождитесь сброса периода.',
+    'job_timeout' => 'Обработка не уложилась в отведённое время. Попробуйте файл поменьше или повторите позже.',
     'worker_not_configured'=>'На стороне PHP не задан WORKER_API_TOKEN.',
     'file_required'=>'Выберите PDF-файл.', 'file_too_large'=>'Файл больше '.$labels_limits['max_pdf'].'.',
     'pdf_required'=>'Загрузите именно PDF.', 'page_limit'=>'Превышен лимит страниц: '.$labels_limits['max_pages'].'.',
@@ -63,7 +67,7 @@ $check_labels = [
                             <span data-prx-idle><i class="fas fa-play mr-1" aria-hidden="true"></i>Распознать счёт</span>
                             <span class="hidden" data-prx-busy><i class="fas fa-circle-notch prx-spin mr-1" aria-hidden="true"></i>Отправка · <span data-prx-clock>0:00</span></span>
                         </button>
-                        <a class="prx-btn-outline" href="/prx397_invoice?op=example"><i class="fas fa-flask mr-1" aria-hidden="true"></i>Скачать пример PDF</a>
+                        <a class="prx-btn-secondary" href="/prx397_invoice?op=example"><i class="fas fa-flask mr-1" aria-hidden="true"></i>Скачать пример PDF</a>
                     </div>
                 </form>
             </section>

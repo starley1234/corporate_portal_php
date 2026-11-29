@@ -77,6 +77,12 @@ class Service_Prx397_Extraction
                 .':sha,\'queued\',now() + (:ttl * interval \'1 hour\'))',
                 [':job' => $job_id, ':key_hash' => $key_hash, ':sha' => $sha, ':ttl' => (int) $ttl]);
             Prx_Idempotency::finish((int) $idem['id'], ['job_id' => $job_id]);
+        } catch (Prx120_Budget_Exception $e) {
+            // Бюджет токенов владельца исчерпан (задача с visitor_id): снимаем
+            // файл и ключ — после пополнения тот же Idempotency-Key пройдёт.
+            Prx_Idempotency::abort();
+            $this->discard($file_id);
+            throw new Prx397_Error('budget_exceeded', 429);
         } catch (Throwable $e) {
             Prx_Idempotency::abort();
             $this->discard($file_id);
@@ -133,7 +139,7 @@ class Service_Prx397_Extraction
             'expires_at' => gmdate('c', strtotime($row['expires_at'])),
         ];
         if ($state === 'failed') {
-            $response['error'] = ['code' => $row['error_code'] ?: self::error_code($job['error'] ?? '', $job !== NULL)];
+            $response['error'] = ['code' => $row['error_code'] ?: self::error_code($job)];
         }
         return $response;
     }
@@ -142,19 +148,16 @@ class Service_Prx397_Extraction
     {
         if (in_array($db_status, ['done', 'review', 'failed'], TRUE)) return $db_status;
         if ( ! $job) return 'queued';
-        $map = ['pending' => 'queued', 'processing' => 'running', 'done' => 'running', 'failed' => 'failed', 'cancelled' => 'canceled'];
         // failed в очереди — финал (попытки исчерпаны или PermanentJobError):
         // показывать «queued» значит врать владельцу, что будет повтор.
-        return $map[$job['status'] ?? ''] ?? 'queued';
+        return Prx120_JobOutcome::stopped_as($job)
+            ?? ['pending' => 'queued', 'processing' => 'running', 'done' => 'running'][$job['status'] ?? ''] ?? 'queued';
     }
 
-    public static function error_code(string $error, bool $found = TRUE): string
+    /** Код отказа задачи: разбор текстов очереди — у prx120 (failure_code). */
+    public static function error_code(?array $job): string
     {
-        if ( ! $found) return 'job_unavailable';
-        if (preg_match('/\A(?:DocumentJobError|PermanentJobError): ([a-z_]+)\z/', $error, $m)
-            && in_array($m[1], self::FAILED_CODES, TRUE)) return $m[1];
-        if (str_starts_with($error, 'Превышен таймаут задачи')) return 'job_timeout';
-        return 'job_failed';
+        return Prx120_JobOutcome::failure_code($job, self::FAILED_CODES);
     }
 
     public function read_pdf(int $id, int $attempt): string
@@ -170,7 +173,8 @@ class Service_Prx397_Extraction
     {
         $this->check_lease($id, $attempt);
         $error_code = $body['error_code'] ?? NULL;
-        if (is_string($error_code) && $error_code !== '') {
+        if ($error_code !== NULL && $error_code !== '') {
+            $error_code = Prx120_JobOutcome::reported_code($error_code, self::FAILED_CODES);
             Prx_Db::execute(
                 'UPDATE prx_397_invoices SET status = \'failed\', error_code = :code'
                 .', updated_at = now() WHERE job_id = '.(int) $id,
@@ -201,10 +205,15 @@ class Service_Prx397_Extraction
             .', checks = :checks::jsonb'
             .', confidence = '.($confidence === NULL ? 'NULL' : number_format((float) $confidence, 3, '.', ''))
             .', error_code = NULL, updated_at = now() WHERE job_id = '.$id,
-            [':status' => $status, ':fields' => json_encode($normalized, JSON_UNESCAPED_UNICODE),
-             ':checks' => json_encode($checks, JSON_UNESCAPED_UNICODE)]);
+            [':status' => $status, ':fields' => self::json($normalized), ':checks' => self::json($checks)]);
 
         return ['status' => $status, 'checks' => $checks];
+    }
+
+    /** JSON для jsonb: битый UTF-8 от OCR/LLM заменяется, а не превращает запись в ''::jsonb. */
+    private static function json(array $value): string
+    {
+        return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     }
 
     public static function normalize_fields(array $f): array
@@ -219,8 +228,11 @@ class Service_Prx397_Extraction
             $s = (string) preg_replace('/(?:₽|руб\.?|RUB|USD|EUR|RUR)/iu', '', $s);
             $s = (string) preg_replace('/\x{2212}/u', '-', $s);
             if ( ! preg_match('/\A-?[0-9.,]+\z/', $s)) return NULL;
+            // Одна запятая без точки — десятичная (русская запись: «1,500» кг = 1.5);
+            // группы разрядов запятыми — только когда их несколько или есть точка.
             if (preg_match('/\A-?\d{1,3}(?:\.\d{3})+(?:,\d+)?\z/', $s)) $s = str_replace(['.', ','], ['', '.'], $s);
-            elseif (preg_match('/\A-?\d{1,3}(?:,\d{3})+(?:\.\d+)?\z/', $s)) $s = str_replace(',', '', $s);
+            elseif (preg_match('/\A-?\d{1,3}(?:,\d{3}){2,}(?:\.\d+)?\z/', $s)
+                || preg_match('/\A-?\d{1,3}(?:,\d{3})+\.\d+\z/', $s)) $s = str_replace(',', '', $s);
             else $s = str_replace(',', '.', $s);
             return preg_match('/\A-?\d+(?:\.\d+)?\z/', $s) ? (float) $s : NULL;
         };
@@ -356,11 +368,10 @@ class Service_Prx397_Extraction
                 Log_Plain::event(Log::ERROR, 'prx397 job_id=:id stage=purge error_type=:type', [':id' => $id, ':type' => get_class($e)]);
             }
         }
-        foreach (Storage::owned_ids_before(self::MODULE, 48) as $file_id) {
-            if ($this->one('SELECT 1 FROM prx_397_invoices WHERE file_id = '.$file_id.' LIMIT 1')) continue;
-            try { if (Storage::delete_owned($file_id, self::MODULE)) $report['orphans']++; }
-            catch (Throwable $e) { $report['errors']++; }
-        }
+        $sweep = Storage::sweep_orphans(self::MODULE, static fn (array $ids): array => array_column(
+            Prx_Db::select('SELECT file_id FROM prx_397_invoices WHERE file_id IN ('.implode(', ', array_map('intval', $ids)).')'), 'file_id'));
+        $report['orphans'] += $sweep['orphans'];
+        $report['errors'] += $sweep['errors'];
         return $report;
     }
 

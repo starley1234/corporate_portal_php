@@ -8,17 +8,18 @@ SQL, идемпотентность), фасады `Event::publish()` и `Storag
 <!-- Индекс разделов. Генерируется: python3 .tools/context_pack.py index docs/FOUNDATION.md --write. Руками не править. -->
 | Раздел | Строка | Размер |
 |---|---|---|
-|   1. Доступ: actor → policy → сервис | 36 | 2,8 КБ |
-|   2. SQL: именованные параметры и транзакции | 75 | 2,5 КБ |
-|     Идемпотентность | 91 | 1,6 КБ |
-|   3. События | 115 | 1,8 КБ |
-|   5. Файлы: фасад `Storage::` | 144 | 1,7 КБ |
-|   4. POST и CSRF | 169 | 1,1 КБ |
-|   6. Манифест — контракт модуля | 185 | 0,5 КБ |
-|   7. Страница: page-kit | 198 | 0,7 КБ |
-|   8. Новый модуль | 213 | 0,4 КБ |
-|   9. Гейты | 223 | 1,0 КБ |
-|   Предсказуемая главная страница модуля | 240 | 1,3 КБ |
+|   1. Доступ: actor → policy → сервис | 38 | 4,2 КБ |
+|     Политика и владение (docs/SKELETON-ADR.md Д3) | 77 | 1,4 КБ |
+|   2. SQL: именованные параметры и транзакции | 94 | 3,1 КБ |
+|     Идемпотентность | 116 | 1,6 КБ |
+|   3. События | 140 | 1,8 КБ |
+|   5. Файлы: фасад `Storage::` | 169 | 1,9 КБ |
+|   4. POST и CSRF | 195 | 1,1 КБ |
+|   6. Манифест — контракт модуля | 211 | 2,0 КБ |
+|   7. Страница: page-kit | 241 | 0,7 КБ |
+|   8. Новый модуль | 256 | 0,4 КБ |
+|   9. Гейты | 266 | 1,0 КБ |
+|   Предсказуемая главная страница модуля | 283 | 1,3 КБ |
 <!-- context-index:end -->
 | нужен | берём | где |
 |---|---|---|
@@ -30,6 +31,7 @@ SQL, идемпотентность), фасады `Event::publish()` и `Storag
 | файл | `Storage` | `application/classes/Storage.php` |
 | защита POST | `Prx_PostGuard` | `application/classes/Prx/PostGuard.php` |
 | идемпотентный ключ | `Prx_Idempotency` | `application/classes/Prx/Idempotency.php` |
+| импорт CSV/XLSX | `Prx_Spreadsheet` | `application/classes/Prx/Spreadsheet.php` |
 | каркас страницы | page-kit | `application/views/partials/{page_header,filters,empty_state,flash}.php` |
 | новый модуль | scaffold v2 | `make new-module id=312 slug=claims name="Заявки" entity=Claim` |
 
@@ -183,7 +185,8 @@ Storage::delete($file_id, $actor->id());
   записи (документ, письмо), права проверяет вызывающий модуль. Файловые правила
   (владелец, публичность) применяет только `delete()`.
 - Приватные артефакты внутренних пайплайнов (файл без пользователя, не публичный):
-  `read_owned`, `delete_owned`, `owned_ids_before` с префиксом своего модуля.
+  `read_owned`, `delete_owned`, `owned_ids_before` с префиксом своего модуля;
+  уборка сирот после сбоев — только `Storage::sweep_orphans(module, fn (int[] $ids) => живые)`.
 - `prx212_file_storage` не подключён: `save`/`put`/`delete*` бросают
   `Storage_Exception`, чтение возвращает `NULL`/`FALSE`/`[]`.
 - Наружу не отдаются `storage_path`, `backend_id` и ORM — замена prx212 не
@@ -231,6 +234,9 @@ Storage::delete($file_id, $actor->id());
 | `api`, `api_scopes` | внутренний API и внешние scope (prx150) |
 | `admin`, `auth`, `notify` | ссылки админки, каналы уведомлений, события prx597 |
 | `worker`, `schedule`, `cleanup`, `health`, `recent`, `search` | контракты обнаружения (`Manifest::section`) |
+
+`schedule` исполняется, а не только описывается: `{every_sec, command: "bin/console <Task> [--opt=val]"}`
+запускает `bin/console portal:maintain` (prx103, `Service_Prx103_Schedule`); состояние — `schedule:list`.
 
 ## 7. Страница: page-kit
 

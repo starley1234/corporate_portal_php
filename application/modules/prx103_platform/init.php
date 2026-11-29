@@ -8,6 +8,14 @@
  * /prx100/errors, /prx100/update, /prx100/selfcheck.
  */
 
+// Внешний мониторинг: /health (жив ли сайт и БД, публично) и /health/metrics
+// (Prometheus; токен PRX_METRICS_TOKEN или вход администратором).
+Route::set('prx103_health', 'health(/<action>)', ['action' => 'metrics'])
+    ->defaults([
+        'controller' => 'Prx103_Health',
+        'action'     => 'index',
+    ]);
+
 // Системный дашборд (/dashboard): админу — обзор системы, пользователю — его задачи
 Route::set('prx100_dashboard', 'dashboard')
     ->defaults([
@@ -67,6 +75,14 @@ Route::set('prx100_errors', 'prx100/errors')
         'controller' => 'Prx103_Errors',
         'action'     => 'index',
     ]);
+
+// Хранилище фасада Audit::log() — точка ядра audit.write (ядро модуль не знает).
+Prx_Hooks::on('audit.write', static fn (string $category, string $action, $object_id, array $data): int
+    => Service_Prx103_Audit::write($category, $action, $object_id, $data));
+
+// «Журнал администратора» — кто, когда, что изменил (фасад Audit::log, prx_103_audit_log)
+Route::set('prx100_audit', 'prx100/audit')
+    ->defaults(['controller' => 'Prx103_Audit', 'action' => 'index']);
 
 // «Логи» — управление: журнал сайта (Log_Plain) и php-лог Kohana по дням и уровням
 Route::set('prx100_usage', 'prx100/usage')

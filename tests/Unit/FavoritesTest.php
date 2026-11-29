@@ -63,19 +63,92 @@ class FavoritesTest extends TestCase
             $this->assertSame(['/account/security'], array_column(Service_Prx110_Favorites::items($first, $login), 'href'));
             $this->assertSame(['/prx560', '/account/security'], array_column(Service_Prx110_Favorites::items($first, $admin), 'href'));
             $this->assertFalse(Service_Prx110_Favorites::set($first, '/prx560', TRUE, $login));
-            foreach (['//evil.test', 'https://evil.test', '/not-a-service', '/employee', '/inbox', '/services', "/account/security\n"] as $href) {
+            // Чужие/внешние адреса и любые страницы невидимого сервиса (по префиксу
+            // /prxNNN… или по href/nav_paths манифеста) закрепить нельзя.
+            foreach (['//evil.test', 'https://evil.test', '/employee', '/inbox', '/services', "/account/security\n",
+                      '/prx560_knowledge', '/prx560_knowledge/admin', '/prx560_index', '/prx560/anything'] as $href) {
                 $this->assertFalse(Service_Prx110_Favorites::set($first, $href, TRUE, $login), $href);
             }
+            // Внутренняя страница вне сервисов (звезда в page_header) — можно: доступ проверит маршрут.
+            $this->assertTrue(Service_Prx110_Favorites::set($first, '/not-a-service', TRUE, $login));
+            $this->assertTrue(Service_Prx110_Favorites::set($first, '/not-a-service', FALSE, $login));
             // Удалить свою невидимую запись можно, но только по своему user_id.
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx560', FALSE, $login));
             $this->assertSame(['/account/security'], array_column(Service_Prx110_Favorites::items($first, $admin), 'href'));
         });
     }
 
+    /** Решение о публикации модуля внутри транзакции with_users (откатится). */
+    private function publication(string $module, string $state): void
+    {
+        DB::query(Database::UPDATE, 'INSERT INTO prx_110_publications (module_name, state, note) VALUES (:m, :s, :n)
+            ON CONFLICT (module_name) DO UPDATE SET state = EXCLUDED.state')
+            ->parameters([':m' => $module, ':s' => $state, ':n' => 'FavoritesTest'])->execute();
+        $cache = new ReflectionProperty(Service_Prx110_Publication::class, 'decisions');
+        $cache->setValue(NULL, NULL);
+    }
+
+    /**
+     * Сервис «в работе» (wip, напр. beta prx400) не на витрине, но открыт
+     * администратору — его страницы закрепляются (раньше: 422 и «Не удалось
+     * подтвердить состояние Избранного»). Без доступа, unpublished и архив — нет.
+     */
+    public function test_work_in_progress_service_can_be_pinned_by_those_who_can_open_it(): void
+    {
+        $login = $this->login_context();
+        $admin = $this->admin_context();
+        try {
+            $this->with_users(function ($first) use ($login, $admin) {
+                $this->publication('prx400_specflow', 'wip');
+                $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx400_specflow', TRUE, $admin));
+                $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx400_specflow/spec/5', TRUE, $admin, 'Спецификация №5'));
+                $this->assertFalse(Service_Prx110_Favorites::set($first, '/prx400_specflow', TRUE, $login), 'аудитория admin');
+                $items = array_column(Service_Prx110_Favorites::items($first, $admin), NULL, 'href');
+                $this->assertSame(['/prx400_specflow', '/prx400_specflow/spec/5'], array_keys($items));
+                $this->assertSame('Оцифровка спецификаций', $items['/prx400_specflow']['title'], 'метаданные корня — из манифеста');
+                $this->assertSame('fas fa-table-list', $items['/prx400_specflow']['icon']);
+                $this->assertSame('Спецификация №5', $items['/prx400_specflow/spec/5']['title']);
+                $this->assertSame([], Service_Prx110_Favorites::items($first, $login), 'чужой аудитории не видно');
+
+                // Сняли с публикации или отправили в архив — закладки скрыты и не создаются.
+                foreach (['unpublished', 'archived'] as $state) {
+                    $this->publication('prx400_specflow', $state);
+                    $this->assertSame([], Service_Prx110_Favorites::items($first, $admin), $state);
+                    $this->assertFalse(Service_Prx110_Favorites::set($first, '/prx400_specflow/spec/6', TRUE, $admin), $state);
+                }
+                // Одобрили — обычный сервис витрины.
+                $this->publication('prx400_specflow', 'approved');
+                $this->assertSame(['/prx400_specflow', '/prx400_specflow/spec/5'], array_column(Service_Prx110_Favorites::items($first, $admin), 'href'));
+                // Удалить свою запись можно в любом состоянии.
+                $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx400_specflow', FALSE, $login));
+            });
+        } finally {
+            (new ReflectionProperty(Service_Prx110_Publication::class, 'decisions'))->setValue(NULL, NULL);
+        }
+    }
+
     /**
      * @runInSeparateProcess
      * @preserveGlobalState disabled
      */
+    /** Звезда есть в шапке каждой страницы: открывшийся сервис обязан закрепляться. */
+    public function test_every_service_that_opens_can_be_pinned(): void
+    {
+        $this->with_users(function ($first) {
+            foreach ([$this->admin_context(), $this->login_context()] as $ctx) {
+                foreach (Service_Prx110_Catalog::modules() as $m) {
+                    $opens = Service_Prx110_Catalog::can_see($m, $ctx) OR Service_Prx110_Catalog::open_in_progress($m, $ctx);
+                    if ( ! $opens) continue;
+                    $href = (string) $m['href'];
+                    $this->assertTrue(Service_Prx110_Favorites::set($first, $href, TRUE, $ctx), $href);
+                    $this->assertTrue(Service_Prx110_Favorites::set($first, rtrim($href, '/').'/page/1', TRUE, $ctx, 'Подстраница'), $href.'/page/1');
+                    $this->assertTrue(Service_Prx110_Favorites::set($first, $href, FALSE, $ctx), $href);
+                    $this->assertTrue(Service_Prx110_Favorites::set($first, rtrim($href, '/').'/page/1', FALSE, $ctx), $href.'/page/1');
+                }
+            }
+        });
+    }
+
     public function test_kicked_session_cannot_read_favorites_or_render_personal_html(): void
     {
         $old_host = $_SERVER['HTTP_HOST'] ?? NULL;
@@ -86,7 +159,7 @@ class FavoritesTest extends TestCase
             $this->with_users(function ($first) {
                 DB::query(Database::UPDATE, "INSERT INTO roles_users (user_id, role_id) SELECT :uid, id FROM roles WHERE name = 'login'")
                     ->param(':uid', $first)->execute();
-                $this->assertTrue(Service_Prx110_Favorites::set($first, '/architecture', TRUE, $this->login_context()));
+                $this->assertTrue(Service_Prx110_Favorites::set($first, '/kicked-check/page', TRUE, $this->login_context()));
                 $session = Session::instance();
                 $original = $session->as_array();
                 try {
@@ -97,7 +170,7 @@ class FavoritesTest extends TestCase
                         $session->set(Kohana::$config->load('auth.session_key'), $user);
                         $response = Request::factory($uri)->execute();
                         $this->assertSame($expected, $response->status(), $uri);
-                        $this->assertStringNotContainsString('href="/architecture"', $response->body());
+                        $this->assertStringNotContainsString('href="/kicked-check/page"', $response->body());
                         if ($expected === 401) $this->assertSame('auth', json_decode($response->body(), TRUE)['error'] ?? NULL);
                     }
                 } finally {

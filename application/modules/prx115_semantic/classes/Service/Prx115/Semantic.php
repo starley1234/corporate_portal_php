@@ -712,25 +712,12 @@ class Service_Prx115_Semantic {
 
             try
             {
-                $row = (array) Prx_Db::one(
-                    "SELECT COUNT(*) AS cnt
-                     FROM prx_115_vectors v
-                     JOIN prx_115_collections c ON c.id = v.collection_id
-                     WHERE ".$where, $params);
-
-                $cnt = (int) $row['cnt'];
-
-                if ($cnt === 0)
-                {
-                    continue;
-                }
-
-                Prx_Db::execute(
+                // Одним DELETE: счётчик — число реально удалённых строк, а не
+                // предварительный COUNT (между ними запись могла вернуться).
+                $gone += Prx_Db::execute(
                     "DELETE FROM prx_115_vectors v
                      USING prx_115_collections c
                      WHERE v.collection_id = c.id AND ".$where, $params);
-
-                $gone += $cnt;
             }
             catch (Throwable $e)
             {
@@ -906,7 +893,7 @@ class Service_Prx115_Semantic {
                     (collection_id, entity, entity_id, content, metadata, embedding, model, dims, content_hash)
                  VALUES (".(int) $collection_id.", :entity, :entity_id,
                          :content, :metadata::jsonb,
-                         ".$literal.$cast.", :model, ".(int) count($vector).",
+                         :embedding".$cast.", :model, ".(int) count($vector).",
                          :content_hash)
                  ON CONFLICT (collection_id, entity, entity_id) DO UPDATE SET
                     content   = EXCLUDED.content,
@@ -916,7 +903,9 @@ class Service_Prx115_Semantic {
                     dims      = EXCLUDED.dims,
                     content_hash = EXCLUDED.content_hash,
                     updated_at = now()",
-                [':entity' => (string) $entity, ':entity_id' => (string) $id,
+                // Литерал вектора — параметром (строка в кавычках + приведение):
+                // без кавычек «[1.0,…]::vector» — синтаксическая ошибка PG.
+                [':entity' => (string) $entity, ':entity_id' => (string) $id, ':embedding' => $literal,
                  ':content' => (string) $content, ':metadata' => (string) $metadata,
                  ':model' => (string) $model, ':content_hash' => self::content_hash($content)]);
 

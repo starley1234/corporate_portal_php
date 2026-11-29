@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 143,
+  "count": 150,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -39,6 +39,15 @@
       "file": "application/modules/prx101_architecture/classes/Controller/Prx101/Architecture.php"
     },
     {
+      "name": "prx101_architecture_guide",
+      "uri": "architecture/guide",
+      "regex": "",
+      "controller": "Prx101_Architecture",
+      "action": "guide",
+      "module": "prx101_architecture",
+      "file": "application/modules/prx101_architecture/classes/Controller/Prx101/Architecture.php"
+    },
+    {
       "name": "prx101_architecture",
       "uri": "architecture",
       "regex": "",
@@ -55,6 +64,15 @@
       "action": "index",
       "module": "prx101_architecture",
       "file": "application/modules/prx101_architecture/classes/Controller/Prx101/Architecture.php"
+    },
+    {
+      "name": "prx103_health",
+      "uri": "health(/<action>)",
+      "regex": "['action' => 'metrics']",
+      "controller": "Prx103_Health",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Health.php"
     },
     {
       "name": "prx100_dashboard",
@@ -127,6 +145,15 @@
       "action": "index",
       "module": "prx103_platform",
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Errors.php"
+    },
+    {
+      "name": "prx100_audit",
+      "uri": "prx100/audit",
+      "regex": "",
+      "controller": "Prx103_Audit",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Audit.php"
     },
     {
       "name": "prx100_usage",
@@ -372,6 +399,15 @@
       "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Task.php"
     },
     {
+      "name": "prx120_channels",
+      "uri": "prx120/channels",
+      "regex": "",
+      "controller": "Prx120_Channels",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Channels.php"
+    },
+    {
       "name": "prx120_monitor",
       "uri": "prx120/monitor",
       "regex": "",
@@ -392,7 +428,7 @@
     {
       "name": "prx150_api_hub",
       "uri": "prx150_api_hub(/<action>(/<id>))",
-      "regex": "[\n    'action' => 'index|create|revoke|usage|docs|services|edit|save|revoked_list',\n    'id' => '[1-9][0-9]{0,17}',\n]",
+      "regex": "[\n    'action' => 'index|create|revoke|rotate|usage|docs|services|edit|save|revoked_list',\n    'id' => '[1-9][0-9]{0,17}',\n]",
       "controller": "Prx150_Admin",
       "action": "index",
       "module": "prx150_api_hub",
@@ -1065,6 +1101,33 @@
       "file": "application/modules/prx399_docmerge/classes/Controller/Prx399/Api.php"
     },
     {
+      "name": "prx400_specflow_api_webhook",
+      "uri": "api/v1/spec-extractions/webhook",
+      "regex": "",
+      "controller": "Prx400_Api",
+      "action": "webhook",
+      "module": "prx400_specflow",
+      "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Api.php"
+    },
+    {
+      "name": "prx400_specflow_api_catalog",
+      "uri": "api/v1/spec-catalog",
+      "regex": "",
+      "controller": "Prx400_Api",
+      "action": "catalog",
+      "module": "prx400_specflow",
+      "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Api.php"
+    },
+    {
+      "name": "prx400_specflow_api",
+      "uri": "api/v1/spec-extractions(/<id>(/<section>(/<row>(/<op>))))",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}',\n    'section' => 'rows|rows-batch|export|files|verify-bulk|rematch|relaunch|finish',\n    'row' => '[1-9][0-9]{0,17}',\n    'op' => 'verify|code|split',\n]",
+      "controller": "Prx400_Api",
+      "action": "index",
+      "module": "prx400_specflow",
+      "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Api.php"
+    },
+    {
       "name": "prx400_specflow_worker_health",
       "uri": "prx400_specflow/worker/health",
       "regex": "",
@@ -1074,13 +1137,13 @@
       "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Worker.php"
     },
     {
-      "name": "prx400_specflow_api",
-      "uri": "prx400_specflow/api(/<action>(/<id>))",
-      "regex": "[\n    'id' => '[1-9][0-9]{0,17}',\n]",
-      "controller": "Prx400_Api",
-      "action": "spec",
+      "name": "prx400_specflow_worker_file",
+      "uri": "prx400_specflow/worker/<id>/file/<file_no>",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}', 'file_no' => '[1-9][0-9]?',\n]",
+      "controller": "Prx400_Worker",
+      "action": "file",
       "module": "prx400_specflow",
-      "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Api.php"
+      "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Worker.php"
     },
     {
       "name": "prx400_specflow_worker",
@@ -1101,18 +1164,18 @@
       "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Ui.php"
     },
     {
-      "name": "prx400_specflow_spec",
+      "name": "prx400_specflow_ui",
       "uri": "prx400_specflow/<action>(/<id>)",
-      "regex": "[\n    'action' => 'spec|verify|finish|launch|file|export|catalog|catalog_delete|delete|reupload|templates|template_enable|template_delete|edit|api_docs',\n    'id' => '[1-9][0-9]{0,17}',\n]",
+      "regex": "[\n    'action' => 'quality|spec|verify|edit|code|row_add|row_delete|split|bulk_verify|rematch|catalog_item|catalog_search|finish|launch|reupload|file|export|delete'\n        .'|catalog|catalog_delete|catalog_import|catalog_export|aliases|alias_revoke|templates|template_enable|template_delete',\n    'id' => '[1-9][0-9]{0,17}',\n]",
       "controller": "Prx400_Ui",
-      "action": "spec",
+      "action": "index",
       "module": "prx400_specflow",
       "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Ui.php"
     },
     {
       "name": "prx400_specflow",
-      "uri": "prx400_specflow(/<id>)",
-      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "uri": "prx400_specflow",
+      "regex": "",
       "controller": "Prx400_Ui",
       "action": "index",
       "module": "prx400_specflow",
