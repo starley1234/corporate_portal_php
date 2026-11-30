@@ -22,6 +22,7 @@ GATE_ENDPOINTS = {
     'application/modules/prx398_doc_router/classes/Controller/Prx398/Worker.php',
     'application/modules/prx399_docmerge/classes/Controller/Prx399/Api.php',
     'application/modules/prx400_specflow/classes/Controller/Prx400/Worker.php',
+    'application/modules/prx447_specbench/classes/Controller/Prx447/Worker.php',
     'application/modules/prx597_notifications/classes/Controller/Prx597/Api.php',
 }
 ACL_BASE = 'application/modules/prx102_core/classes/Controller/Prx102/Base.php'

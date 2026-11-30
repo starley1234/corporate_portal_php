@@ -22,6 +22,7 @@ const ALLOWED = [
     'Controller_Prx398_Worker'       => 'X-Worker-Token (Prx_Gate)',
     'Controller_Prx399_Api'          => 'X-Worker-Token (PRX399_SITE_TOKEN)',
     'Controller_Prx400_Worker'       => 'X-Worker-Token (Prx_Gate)',
+    'Controller_Prx447_Worker'       => 'X-Worker-Token (Prx_Gate)',
     'Controller_Prx597_Api'          => 'outbox — X-Worker-Token; остальное — сессия + свой CSRF в каждом POST',
     'Controller_Prx597_Hook'         => 'секрет вебхука из prx_597_bots (адрес или заголовок)',
     'Controller_Prx597_Unsub'        => 'HMAC-ссылка отписки (Notify::unsub_verify)',

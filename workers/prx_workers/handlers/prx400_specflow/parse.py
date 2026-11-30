@@ -139,8 +139,12 @@ def detect_template(text: str, templates: list[dict]) -> tuple[dict | None, list
     return best, best_hits
 
 
-def _find_header(lines: list[str], tpl: dict) -> tuple[int, dict]:
-    """Строка заголовка + отображение {колонка: индекс ячейки}."""
+def _find_header(lines: list[str], tpl: dict, candidates: list | None = None) -> tuple[int, dict]:
+    """Строка заголовка + отображение {колонка: индекс ячейки}.
+
+    candidates (стенд prx447): сюда пишутся все строки глубины поиска, где
+    совпала хотя бы одна колонка, — видно, почему шапка не нашлась.
+    """
     rules = tpl.get("table_rules") or {}
     depth = max(1, int(rules.get("header_search_depth_lines") or 15))
     columns = rules.get("columns") or {}
@@ -157,6 +161,8 @@ def _find_header(lines: list[str], tpl: dict) -> tuple[int, dict]:
                     mapping[key] = idx
                     hits += 1
                     break
+        if candidates is not None and hits:
+            candidates.append({"line": i, "hits": hits, "mapping": dict(mapping), "cells": cells[:24]})
         # требуем минимум pos+qty или 3 любые колонки — «шапка», не строка данных
         if hits > best_hits and len(mapping) >= 2:
             best_i, best_map, best_hits = i, mapping, hits
@@ -179,8 +185,14 @@ def _row_from_cells(cells: list[str], mapping: dict) -> dict:
     return row
 
 
-def parse(text: str, tpl: dict) -> dict:
-    """Текст документа → {rows, totals, math, stats}. Чистая функция — тестируется напрямую."""
+def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
+    """Текст документа → {rows, totals, math, stats}. Чистая функция — тестируется напрямую.
+
+    trace (стенд prx447): словарь заполняется объяснением разбора —
+    candidates (строки-кандидаты в шапку), header {line, mapping, cells},
+    lines [{i, page, kind, row?, cells?}] — что парсер сделал с каждой строкой.
+    Результат разбора от trace не зависит.
+    """
     rules = tpl.get("table_rules") or {}
     columns = rules.get("columns") or {}
     skip_pats = [re.compile(p, re.I) for p in (rules.get("skip_line_patterns") or [])]
@@ -193,9 +205,27 @@ def parse(text: str, tpl: dict) -> dict:
     for page_no, page_text in enumerate(text.split("\f"), 1):
         paged += [(page_no, line) for line in page_text.splitlines()]
     lines = [line for _, line in paged]
-    header_i, mapping = _find_header(lines, tpl)
+    candidates: list | None = [] if trace is not None else None
+    header_i, mapping = _find_header(lines, tpl, candidates)
+    marks: list | None = None
+    if trace is not None:
+        trace["candidates"] = candidates
+        trace["search_depth"] = max(1, int(rules.get("header_search_depth_lines") or 15))
+        trace["lines_total"] = len(lines)
+        if header_i >= 0:
+            trace["header"] = {"line": header_i, "page": paged[header_i][0], "mapping": dict(mapping),
+                               "cells": _cells(lines[header_i])[:24]}
+        marks = trace["lines"] = []
+
+    def mark(i: int, kind: str, **extra) -> None:
+        if marks is not None:
+            marks.append({"i": i, "page": paged[i][0], "kind": kind, **extra})
+
     if header_i < 0 or "pos" not in mapping:
         raise ValueError("header_not_found")
+    for i in range(header_i):
+        mark(i, "before_header")
+    mark(header_i, "header")
     multi_page = "\f" in text
     header_spans = _spans(lines[header_i])
 
@@ -203,19 +233,23 @@ def parse(text: str, tpl: dict) -> dict:
     totals: dict = {}
     section: str | None = None
 
-    for page_no, line in paged[header_i + 1:]:
+    for line_i, (page_no, line) in enumerate(paged[header_i + 1:], header_i + 1):
         stripped = line.strip()
         if not stripped:
+            mark(line_i, "empty")
             continue
         if any(p.search(_norm(stripped)) for p in skip_pats):
+            mark(line_i, "skip")
             continue
         if any(p.search(_norm(stripped)) for p in section_pats):
             section = re.sub(r"\s+", " ", stripped)[:255]
+            mark(line_i, "section")
             continue
         if any(p.search(_norm(stripped)) for p in totals_pats):
             values = [to_number(m.group(0)) for m in _NUM_RE.finditer(stripped)]
             totals.setdefault("labels", []).append(stripped[:120])
             totals["total_price"] = next((v for v in reversed(values) if v is not None), None)
+            mark(line_i, "totals")
             continue
         # эхо-шапка на следующем листе
         hcells = _cells(stripped)
@@ -227,9 +261,11 @@ def parse(text: str, tpl: dict) -> dict:
             if remap:
                 mapping = remap
                 header_spans = _spans(line)
+            mark(line_i, "echo_header")
             continue
         # шапка «1 2 3» (номера колонок вместо названий)
         if _NUM_HEADER_RE.match(stripped) and len(_cells(stripped)) >= len(mapping) - 1:
+            mark(line_i, "num_header")
             continue
 
         first = align_cells(line, header_spans)
@@ -259,11 +295,15 @@ def parse(text: str, tpl: dict) -> dict:
             if multi_page:
                 row["page"] = page_no
             rows.append(row)
+            mark(line_i, "row", row=len(rows) - 1, cells=first[:24])
             continue
 
         # многострочное наименование: строка без номера — продолжение предыдущей
         if rows:
             rows[-1]["raw_name"] = (rows[-1]["raw_name"] + " " + stripped).strip()[:4000]
+            mark(line_i, "continuation", row=len(rows) - 1)
+        else:
+            mark(line_i, "orphan")
 
     rows = rows[: max(1, int(tpl.get("_max_rows") or 2000))]
     normalize_levels(rows)
