@@ -91,8 +91,11 @@ final class Service_Prx447_Worker
         if ((string) $stage['kind'] === 'pages' AND ($pages < 1 OR $pages > Service_Prx447_Limits::get('max_pages')))
             throw new Prx447_Error('invalid_result', 400);
 
+        // Хранилище prx212 пропускает только белый список MIME (application/json в нём
+        // нет); внутренние текстовые артефакты кладём как text/plain — как prx395/prx396.
+        // Тип отдачи всё равно задаёт контроллер (action_stage_data → application/json).
         $file_id = self::put(json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR),
-            'stage-'.$stage_id.'.json', 'application/json');
+            'stage-'.$stage_id.'.json', 'text/plain');
         try {
             $this->finish($job_id, $stage_id, static function () use ($stage, $stage_id, $file_id, $summary, $pages): void {
                 Model_Prx447_Stage::finish($stage_id, $file_id, $summary);
