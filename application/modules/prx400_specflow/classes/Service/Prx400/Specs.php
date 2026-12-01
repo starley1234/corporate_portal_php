@@ -84,12 +84,12 @@ final class Service_Prx400_Specs
         try {
             $spec = Model_Prx400_Spec::insert([
                 'owner_id' => $owner, 'original_name' => self::title($stored), 'file_id' => $stored[0]['file_id'],
-                'file_sha256' => $stored[0]['sha'], 'parse_mode' => $mode,
+                'file_sha256' => $stored[0]['sha'], 'parse_mode' => $mode, 'requested_template_id' => $template,
             ]);
             $spec_id = (int) $spec['id'];
             foreach ($stored as $i => $f) Model_Prx400_File::add($spec_id, $i + 1, $f['file_id'], $f['sha'], $f['name'], $f['size']);
             $job_id = self::push($principal, $spec_id, $mode, $template, $templates);
-            Model_Prx400_Spec::queue($spec_id, $job_id, $mode);
+            Model_Prx400_Spec::queue($spec_id, $job_id, $mode, $template);
             Prx_Idempotency::finish((int) $idem['id'], ['spec_id' => $spec_id]);
         } catch (Throwable $e) {
             Prx_Idempotency::abort();
@@ -134,7 +134,7 @@ final class Service_Prx400_Specs
             ? Policy_Prx400_Spec::require_edit($principal) : Policy_Prx400_Spec::require_review($principal);
         self::require_worker();
         $mode = self::retry_mode($spec, $options);
-        $template = Service_Prx400_Templates::resolve((string) ($options['template_id'] ?? ''));
+        $template = self::retry_template($spec, $options);
         $templates = Service_Prx400_Templates::for_payload();
         if ((int) ($spec['file_id'] ?? 0) <= 0) throw new Prx400_Error('file_unavailable', 410);
 
@@ -145,7 +145,7 @@ final class Service_Prx400_Specs
                 if ( ! in_array($spec['status'], self::STATUSES, TRUE)) throw new Prx400_Error('wrong_state', 409);
                 self::cancel_job((int) ($spec['job_id'] ?? 0));
                 $job_id = self::push($principal, $id, $mode, $template, $templates);
-                Model_Prx400_Spec::queue($id, $job_id, $mode);
+                Model_Prx400_Spec::queue($id, $job_id, $mode, $template);
                 return $job_id;
             });
         } catch (Throwable $e) {
@@ -181,7 +181,7 @@ final class Service_Prx400_Specs
                     ? (string) $payload['parse_mode'] : self::retry_mode($spec, []);
                 $template = is_string($payload['template_id'] ?? NULL) ? $payload['template_id'] : '';
                 $job_id = self::push(NULL, $id, $mode, $template, $templates, (int) $spec['owner_id']);
-                Model_Prx400_Spec::requeue_recovered($id, $lost_job_id, $job_id);
+                Model_Prx400_Spec::requeue_recovered($id, $lost_job_id, $job_id, $template);
 
                 return $job_id;
             });
@@ -205,7 +205,7 @@ final class Service_Prx400_Specs
         $spec = Policy_Prx400_Spec::require_view($principal, Model_Prx400_Spec::get($id));
         self::require_worker();
         $mode = self::retry_mode($spec, $options);
-        $template = Service_Prx400_Templates::resolve((string) ($options['template_id'] ?? ''));
+        $template = self::retry_template($spec, $options);
         $templates = Service_Prx400_Templates::for_payload();
         $files = self::validated_uploads($upload);
 
@@ -221,7 +221,7 @@ final class Service_Prx400_Specs
                 Model_Prx400_File::delete_for_spec($id);
                 foreach ($stored as $i => $f) Model_Prx400_File::add($id, $i + 1, $f['file_id'], $f['sha'], $f['name'], $f['size']);
                 $job_id = self::push($principal, $id, $mode, $template, $templates);
-                Model_Prx400_Spec::queue($id, $job_id, $mode);
+                Model_Prx400_Spec::queue($id, $job_id, $mode, $template);
                 return $old;
             });
         } catch (Throwable $e) {
@@ -324,6 +324,7 @@ final class Service_Prx400_Specs
         $spec = Policy_Prx400_Spec::require_view($principal, Model_Prx400_Spec::get($id));
         $job = self::job((int) ($spec['job_id'] ?? 0));
         [$spec['status'], $spec['error']] = self::effective($spec, $job);
+        $spec['requested_template_id'] = self::requested_template($spec, $job);
 
         $job_stage = NULL;
         if (in_array($spec['status'], ['queued', 'running'], TRUE))
@@ -372,6 +373,7 @@ final class Service_Prx400_Specs
             'spec_id' => $id,
             'status' => $status === 'failed' && $error === 'job_canceled' ? 'canceled' : $status,
             'parse_mode' => (string) $spec['parse_mode'],
+            'requested_template_id' => self::requested_template($spec, $job),
             'attempt' => (int) ($job['attempts'] ?? 0),
             'status_url' => '/api/v1/spec-extractions/'.$id,
             'files' => array_map(static fn (array $f): array => [
@@ -601,6 +603,23 @@ final class Service_Prx400_Specs
         if ( ! in_array($mode, Service_Prx400_Limits::parse_modes(), TRUE)) throw new Prx400_Error('invalid_parse_mode', 400);
 
         return $mode;
+    }
+
+    /** Выбор запуска, не template_id результата. Старые записи — payload задачи, без записи на GET. */
+    private static function requested_template(array $spec, ?array $job = NULL): string
+    {
+        if (isset($spec['requested_template_id'])) return (string) $spec['requested_template_id'];
+        $job ??= self::job((int) ($spec['job_id'] ?? 0));
+        $payload = $job['payload'] ?? [];
+        if (is_string($payload)) $payload = json_decode($payload, TRUE);
+
+        return is_array($payload) && is_string($payload['template_id'] ?? NULL) ? $payload['template_id'] : '';
+    }
+
+    /** Отсутствует/null — прежний выбор; явная пустая строка — вернуться в «Авто». */
+    private static function retry_template(array $spec, array $options): string
+    {
+        return Service_Prx400_Templates::resolve((string) ($options['template_id'] ?? self::requested_template($spec)));
     }
 
     private static function retry_mode(array $spec, array $options): string
