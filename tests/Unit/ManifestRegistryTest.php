@@ -29,6 +29,7 @@ class ManifestRegistryTest extends TestCase {
             'prx398_doc_router' => ['doc.route'],
             'prx399_docmerge' => ['doc.merge.audit', 'doc.merge.delta'],
             'prx400_specflow' => ['specflow.parse'],
+            'prx447_specbench' => ['specbench.run'],
         ];
         foreach ($optional as $module => $names)
         {

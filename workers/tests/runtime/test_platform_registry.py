@@ -12,6 +12,7 @@ def test_only_active_handlers_are_registered():
         "doc.merge.delta",
         "doc.merge.audit",
         "specflow.parse",
+        "specbench.run",
         "echo",
         "embeddings.index",
         "llm.summarize",

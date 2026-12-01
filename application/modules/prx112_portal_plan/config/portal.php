@@ -78,6 +78,7 @@ return ['domains' => [
         ['module' => 'prx444_traceability', 'title' => 'Прослеживаемость по серийным номерам', 'status' => 'planned'],
         ['module' => 'prx445_tooling', 'title' => 'Оснастка и поверка средств измерений', 'status' => 'planned'],
         ['module' => 'prx446_procurement', 'title' => 'Потребность и закупки', 'status' => 'planned'],
+        ['module' => 'prx447_specbench', 'title' => 'Стенд разбора спецификаций', 'status' => 'active'],
     ]],
     'projects' => ['title' => 'Управление проектами', 'services' => [
         // prx400 занят prx400_specflow (единый префикс классов/таблиц/прав) — доска проектов на prx405.

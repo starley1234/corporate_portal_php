@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 150,
+  "count": 155,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -1180,6 +1180,51 @@
       "action": "index",
       "module": "prx400_specflow",
       "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Ui.php"
+    },
+    {
+      "name": "prx447_specbench_worker_health",
+      "uri": "prx447_specbench/worker/health",
+      "regex": "",
+      "controller": "Prx447_Worker",
+      "action": "health",
+      "module": "prx447_specbench",
+      "file": "application/modules/prx447_specbench/classes/Controller/Prx447/Worker.php"
+    },
+    {
+      "name": "prx447_specbench_worker_page",
+      "uri": "prx447_specbench/worker/<id>/page/<page>",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}', 'page' => '[1-9][0-9]{0,2}',\n]",
+      "controller": "Prx447_Worker",
+      "action": "page",
+      "module": "prx447_specbench",
+      "file": "application/modules/prx447_specbench/classes/Controller/Prx447/Worker.php"
+    },
+    {
+      "name": "prx447_specbench_worker",
+      "uri": "prx447_specbench/worker/<id>/<action>",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}', 'action' => 'file|source|result',\n]",
+      "controller": "Prx447_Worker",
+      "action": "index",
+      "module": "prx447_specbench",
+      "file": "application/modules/prx447_specbench/classes/Controller/Prx447/Worker.php"
+    },
+    {
+      "name": "prx447_specbench_ui",
+      "uri": "prx447_specbench/<action>(/<id>)",
+      "regex": "[\n    'action' => 'run|stages|stage|stage_data|page|file|delete',\n    'id' => '[1-9][0-9]{0,17}',\n]",
+      "controller": "Prx447_Ui",
+      "action": "index",
+      "module": "prx447_specbench",
+      "file": "application/modules/prx447_specbench/classes/Controller/Prx447/Ui.php"
+    },
+    {
+      "name": "prx447_specbench",
+      "uri": "prx447_specbench",
+      "regex": "",
+      "controller": "Prx447_Ui",
+      "action": "index",
+      "module": "prx447_specbench",
+      "file": "application/modules/prx447_specbench/classes/Controller/Prx447/Ui.php"
     },
     {
       "name": "prx450_document_ocr_api",

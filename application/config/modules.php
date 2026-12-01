@@ -33,6 +33,8 @@ $modules = [
     'prx398_doc_router' => APPPATH.'modules/prx398_doc_router',
     'prx399_docmerge' => APPPATH.'modules/prx399_docmerge',
     'prx400_specflow' => APPPATH.'modules/prx400_specflow',
+    // prx447 — после prx400: стенд берёт библиотеку шаблонов Service_Prx400_Templates.
+    'prx447_specbench' => APPPATH.'modules/prx447_specbench',
     'prx450_document_ocr' => APPPATH.'modules/prx450_document_ocr',
     'prx560_knowledge' => APPPATH.'modules/prx560_knowledge',
     'prx595_useradmin' => APPPATH.'modules/prx595_useradmin',

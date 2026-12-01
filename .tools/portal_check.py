@@ -35,7 +35,8 @@ active_services = [name for name, status in plan_entries if status == 'active']
 archived_services = [name for name, status in plan_entries if status == 'archived']
 # Число сервисов — осознанное решение по плану: меняется вместе с portal.php.
 # 28.11.2026: 56 → 63 (+домен «Инженерия и производство» из 8, +ИИ-ассистент; −2 слияния).
-PLAN_SIZE = 63
+# 30.11.2026: 63 → 64 (+prx447_specbench — стенд диагностики разбора спецификаций prx400).
+PLAN_SIZE = 64
 check(len(planned) == PLAN_SIZE, f'План должен содержать {PLAN_SIZE} сервисов (сейчас {len(planned)})')
 check(len(set(planned)) == PLAN_SIZE, 'Дубли в плане')
 check(len({re.search(r'\d+', name)[0] for name in planned}) == PLAN_SIZE, 'Дубли ID в плане')
@@ -100,7 +101,7 @@ for path in (ROOT / 'workers/prx_workers').rglob('*.py'):
                   f'Пакет обработчика не называется как модуль-владелец: {path.relative_to(ROOT)}')
     elif handlers in path.parents and re.search(r'^CHANNEL = ', path.read_text(encoding='utf-8'), re.M):
         errors.append(f'Канал не зарегистрирован в handlers/__init__.py: {path.relative_to(ROOT)}')
-check(set(channel_names) == {'doc.analyze', 'doc.normalize', 'document.extract', 'echo', 'embeddings.index', 'llm.summarize', 'semantic.index', 'pdf.chunks', 'invoice.extract', 'doc.route', 'doc.merge.delta', 'doc.merge.audit', 'specflow.parse'}, 'Лишние/потерянные worker-каналы')
+check(set(channel_names) == {'doc.analyze', 'doc.normalize', 'document.extract', 'echo', 'embeddings.index', 'llm.summarize', 'semantic.index', 'pdf.chunks', 'invoice.extract', 'doc.route', 'doc.merge.delta', 'doc.merge.audit', 'specflow.parse', 'specbench.run'}, 'Лишние/потерянные worker-каналы')
 manifest_text = '\n'.join(p.read_text(encoding='utf-8') for p in (ROOT / 'application/modules').glob('*/config/prx_module.php'))
 for channel in channel_names:
     check(f"'{channel}'" in manifest_text, f'Канал не объявлен в манифесте: {channel}')

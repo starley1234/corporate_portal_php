@@ -114,3 +114,43 @@ async def arun_structured_messages(schema: Any, messages: list, timeout: int = 1
     """
     parsed, message = _unpack(await _structured(schema, timeout).ainvoke(messages))
     return parsed, _record_usage(message)
+
+
+def model_name() -> str:
+    """Имя модели из DEFAULT_LLM_MODEL (без префикса провайдера) — для отчётов."""
+    return _model_name()
+
+
+def _raw_text(message: Any) -> str:
+    """Текст ответа модели: content строкой или склейка текстовых блоков; tool calls — JSON."""
+    if message is None:
+        return ""
+    content = getattr(message, "content", "")
+    if isinstance(content, list):
+        content = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+    text = content if isinstance(content, str) else str(content)
+    calls = getattr(message, "tool_calls", None) or []
+    if not text.strip() and calls:
+        import json
+
+        text = json.dumps([c.get("args") for c in calls if isinstance(c, dict)], ensure_ascii=False)
+    return text
+
+
+async def arun_structured_messages_raw(schema: Any, messages: list, timeout: int = 120) -> dict[str, Any]:
+    """Как arun_structured_messages, но НЕ теряет сырой ответ (стенд prx447).
+
+    Возвращает {parsed (объект схемы или None), raw (текст ответа модели),
+    error (класс ошибки разбора или None), usage}. Ошибки настройки
+    (RuntimeError) и транспорта пробрасываются — их классифицирует вызывающий.
+    """
+    raw = await _structured(schema, timeout).ainvoke(messages)
+    parsed = raw.get("parsed") if isinstance(raw, dict) else None
+    message = raw.get("raw") if isinstance(raw, dict) else None
+    problem = raw.get("parsing_error") if isinstance(raw, dict) else None
+    return {
+        "parsed": parsed,
+        "raw": _raw_text(message),
+        "error": type(problem).__name__ if problem is not None else (None if parsed is not None else "no_structured_output"),
+        "usage": _record_usage(message),
+    }
