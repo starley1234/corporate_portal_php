@@ -94,8 +94,11 @@ def _columns_hint(tpl: dict | None) -> str:
     parts = []
     for key, meta in columns.items():
         syn = ", ".join(str(m) for m in ((meta or {}).get("match") or []) if isinstance(m, str))
-        parts.append(f"{key} ({titles.get(key, key)}{'; ' + syn if syn else ''})")
-    return "Колонки таблицы: " + ("; ".join(parts) if parts else "Поз.; Наименование; Обозначение; Кол.; Ед. изм.")
+        field = "raw_name" if key == "item_name" else key
+        parts.append(f"{field} ({titles.get(key, key)}{'; ' + syn if syn else ''})")
+    title = str((tpl or {}).get("template_name") or "").strip()
+    prefix = f"Шаблон: {title}. " if title else ""
+    return prefix + "Колонки таблицы: " + ("; ".join(parts) if parts else "Поз.; Наименование; Обозначение; Кол.; Ед. изм.")
 
 
 _SYSTEM = (
@@ -159,7 +162,7 @@ async def extract(path: Path, pages: int, tpl: dict | None, lim: dict, progress)
         image = await _render_page(path, page, "prx400_v")
         prompt = (
             f"Страница {page} из {pages} спецификации. {hint}. "
-            "Извлеки строки позиций (поля pos/section/raw_name/code_doc/qty/unit/unit_price/total_price). "
+            "Извлеки строки позиций (поля pos/pos_path/level/section/raw_name/code_doc/qty/unit/unit_price/total_price). "
             "Раздел (section) неси из заголовков страницы; продолжение многострочного наименования — "
             "в raw_name той же строки."
         )
@@ -176,11 +179,11 @@ async def extract(path: Path, pages: int, tpl: dict | None, lim: dict, progress)
             continue
         log.info("specflow vision: page=%d ok rows=%d", page, len(parsed.rows or []))
         for r in parsed.rows:
-            path = (r.pos_path or "").strip().rstrip(".")
-            if not _POS_PATH.match(path):
-                path = str(r.pos) if isinstance(r.pos, int) and 0 <= r.pos <= 9999 else ""
+            pos_path = (r.pos_path or "").strip().rstrip(".")
+            if not _POS_PATH.match(pos_path):
+                pos_path = str(r.pos) if isinstance(r.pos, int) and 0 <= r.pos <= 9999 else ""
             row = {
-                "pos": int(path.rsplit(".", 1)[-1]) if path else r.pos, "pos_path": path or None,
+                "pos": int(pos_path.rsplit(".", 1)[-1]) if pos_path else r.pos, "pos_path": pos_path or None,
                 "page": page,
                 "section": (r.section or "").strip()[:255],
                 "raw_name": (r.raw_name or "").strip()[:4000],

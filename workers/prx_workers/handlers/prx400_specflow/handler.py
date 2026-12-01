@@ -310,4 +310,7 @@ async def _parse_file(ctx: HandlerContext, path: Path, mode: str, templates: lis
     if len(result["rows"]) > lim["max_rows"]:
         raise PermanentJobError("result_too_large")
 
+    log.info("specflow parse: mode=%s via=%s template=%s selection=%s pages=%d rows=%d",
+             mode, result.get("stats", {}).get("via", "ocr"), tpl.get("template_id"),
+             "forced" if forced_tpl is not None else "auto", pages, len(result["rows"]))
     return {"tpl": tpl, "hits": hits, "info": info, "text": text, "warnings": warnings, "result": result, "pages": pages}

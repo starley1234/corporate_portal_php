@@ -76,6 +76,8 @@ class SpecflowRecoveryTest extends TestCase
             $this->assertSame(Service_Prx120_JobQueue::STOP_WORKER_LOST, Service_Prx120_JobQueue::stop_reason($this->job($lost_job)));
             $this->assertSame('failed', $service->card($admin, $spec_id)['spec']['status']);
             $this->assertSame('queued', Model_Prx400_Spec::get($spec_id)['status'], 'GET не пишет');
+            $this->assertSame('spec_generic_v1', $service->card($admin, $spec_id)['spec']['requested_template_id'], 'старая запись читает payload');
+            $this->assertNull(Model_Prx400_Spec::get($spec_id)['requested_template_id'], 'GET не сохраняет legacy fallback');
 
             // ---- 2. prx400:purge перезапускает: новая задача с тем же режимом и шаблоном, за владельцем
             $report = $pipeline->maintain();
@@ -83,6 +85,7 @@ class SpecflowRecoveryTest extends TestCase
             $spec = Model_Prx400_Spec::get($spec_id);
             $this->assertSame('queued', $spec['status']);
             $this->assertSame(1, (int) $spec['recoveries']);
+            $this->assertSame('spec_generic_v1', $spec['requested_template_id']);
             $new_job = (int) $spec['job_id'];
             $job_ids[] = $new_job;
             $this->assertNotSame($lost_job, $new_job);
@@ -119,6 +122,28 @@ class SpecflowRecoveryTest extends TestCase
             $spec = Model_Prx400_Spec::get($spec_id);
             $job_ids[] = (int) $spec['job_id'];
             $this->assertSame(['queued', 0], [$spec['status'], (int) $spec['recoveries']]);
+            $this->assertSame('spec_generic_v1', $spec['requested_template_id'], 'повтор без template_id сохраняет выбор');
+
+            // ---- Выбор хранится сразу, до первого результата/даже при ошибке OCR.
+            $service->launch($admin, $spec_id, ['template_id' => 'spec_pto_standard_v1']);
+            $spec = Model_Prx400_Spec::get($spec_id);
+            $job_ids[] = (int) $spec['job_id'];
+            $this->assertSame('spec_pto_standard_v1', $spec['requested_template_id']);
+            $job = $this->job((int) $spec['job_id']);
+            $payload = is_array($job['payload']) ? $job['payload'] : json_decode($job['payload'], TRUE);
+            $this->assertSame('spec_pto_standard_v1', $payload['template_id']);
+            Model_Prx400_Spec::fail($spec_id, 'header_not_found');
+            $this->assertSame('spec_pto_standard_v1', $service->card($admin, $spec_id)['spec']['requested_template_id']);
+            $this->assertSame('spec_pto_standard_v1', $service->status($admin, $spec_id)['requested_template_id']);
+            $service->launch($admin, $spec_id, ['template_id' => '']);
+            $spec = Model_Prx400_Spec::get($spec_id);
+            $job_ids[] = (int) $spec['job_id'];
+            $this->assertSame('', $spec['requested_template_id'], 'явный авто сбрасывает выбор');
+            $service->launch($admin, $spec_id);
+            $spec = Model_Prx400_Spec::get($spec_id);
+            $job_ids[] = (int) $spec['job_id'];
+            $this->assertSame('', $spec['requested_template_id'], 'повтор сохраняет авто');
+
 
             // ---- 5. Воркер падает на этом файле (python: перезапуски исчерпаны) — без автоповтора
             [$loop_spec, $loop_job] = $this->queued_spec(-$this->user_id);

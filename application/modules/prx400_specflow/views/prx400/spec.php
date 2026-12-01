@@ -15,6 +15,19 @@ $rows_editable = $can_edit && in_array($spec['status'], ['review', 'done'], TRUE
 $pipeline_actions = $can_edit && in_array($spec['status'], ['failed', 'queued', 'running'], TRUE);
 $spec_id = (int) $spec['id'];
 $multi_file = count($files) > 1;
+$selected_template_id = (string) ($spec['requested_template_id'] ?? '');
+$selected_template_title = $selected_template_id === '' ? 'Авто' : $selected_template_id;
+$template_available = $selected_template_id === '';
+foreach ($templates as $t)
+{
+    if ((string) $t['id'] === $selected_template_id)
+    {
+        $selected_template_title = (string) $t['title'];
+        $template_available = TRUE;
+    }
+}
+// Отключённый/удалённый шаблон не превращаем молча в «Авто».
+if ( ! $template_available) $templates[] = ['id' => $selected_template_id, 'title' => $selected_template_id.' (недоступен — выберите другой)'];
 $row_status_ru = [
     'ok' => 'совпало с НСИ',
     'review' => 'на подтверждении',
@@ -76,6 +89,11 @@ $job_stage_text = trim((string) ($job_stage['stage'] ?? ''));
     <div class="mt-5 flex flex-wrap items-center gap-3">
         <span class="<?php echo HTML::chars($badge); ?>"><span class="prx-dot"></span><?php echo HTML::chars($status_label); ?></span>
         <span class="prx-count">Режим: <?php echo HTML::chars($mode_ru[(string) $spec['parse_mode']] ?? (string) $spec['parse_mode']); ?></span>
+        <span class="prx-count">Шаблон запуска: <?php echo HTML::chars($selected_template_title); ?></span>
+<?php if ( ! empty($spec['template_id'])): ?>
+        <span class="prx-count">Шаблон последнего результата: <?php echo HTML::chars((string) ($spec['template_title'] ?: $spec['template_id'])); ?></span>
+<?php endif; ?>
+        <p class="block w-full text-sm text-gray-600 dark:text-gray-300">Шаблон применяется в обоих режимах: OCR ищет по нему шапку и колонки; Vision использует его колонки как подсказку VLM. Выбор сохраняется после запуска разбора. Если OCR не находит шапку, выберите «OCR + Vision» или «Vision».</p>
 <?php if ($spec['status'] === 'failed'): ?>
         <span class="block w-full text-sm text-rose-600 dark:text-rose-400"><i class="fas fa-circle-exclamation mr-1"></i><?php echo HTML::chars(Prx400_Messages::text((string) $spec['error'])); ?></span>
 <?php endif; ?>
@@ -91,9 +109,9 @@ $job_stage_text = trim((string) ($job_stage['stage'] ?? ''));
 <?php endforeach; ?>
             </select>
             <select name="template_id" class="prx-input max-w-[240px]">
-                <option value="">Шаблон: авто (по якорям)</option>
+                <option value="">Шаблон: авто (OCR / VLM)</option>
 <?php foreach ($templates as $t): ?>
-                <option value="<?php echo HTML::chars($t['id']); ?>"><?php echo HTML::chars($t['title']); ?></option>
+                <option value="<?php echo HTML::chars($t['id']); ?>"<?php echo $selected_template_id === (string) $t['id'] ? ' selected' : ''; ?>><?php echo HTML::chars($t['title']); ?></option>
 <?php endforeach; ?>
             </select>
             <button class="prx-btn-cta prx-btn-sm" type="submit"><i class="fas fa-upload"></i>Перезалить и разобрать</button>
@@ -110,7 +128,7 @@ $job_stage_text = trim((string) ($job_stage['stage'] ?? ''));
                     <option value="<?php echo HTML::chars($mode); ?>"<?php echo $spec['parse_mode'] === $mode ? ' selected' : ''; ?>><?php echo HTML::chars($mode_ru[$mode] ?? $mode); ?></option>
 <?php endforeach; ?>
                 </select>
-                <select name="template_id" class="prx-input max-w-[240px]"><option value="">Шаблон: авто (по якорям)</option><?php foreach ($templates as $t): ?><option value="<?php echo HTML::chars($t['id']); ?>"><?php echo HTML::chars($t['title']); ?></option><?php endforeach; ?></select>
+                <select name="template_id" class="prx-input max-w-[240px]"><option value="">Шаблон: авто (OCR / VLM)</option><?php foreach ($templates as $t): ?><option value="<?php echo HTML::chars($t['id']); ?>"<?php echo $selected_template_id === (string) $t['id'] ? ' selected' : ''; ?>><?php echo HTML::chars($t['title']); ?></option><?php endforeach; ?></select>
                 <button class="prx-btn-secondary prx-btn-sm" type="submit"<?php echo $spec['status'] !== 'failed' ? ' data-prx-confirm="Текущая задача разбора будет отменена и поставлена заново." data-prx-title="Перезапустить разбор?" data-prx-ok="Перезапустить"' : ''; ?>><i class="fas fa-rotate-right"></i><?php echo $spec['status'] === 'failed' ? 'Повторить разбор' : 'Перезапустить'; ?></button>
             </form>
 <?php elseif ($can_edit AND $spec['status'] === 'review'): ?>
@@ -129,7 +147,7 @@ $job_stage_text = trim((string) ($job_stage['stage'] ?? ''));
                 <option value="<?php echo HTML::chars($mode); ?>"<?php echo $spec['parse_mode'] === $mode ? ' selected' : ''; ?>><?php echo HTML::chars($mode_ru[$mode] ?? $mode); ?></option>
 <?php endforeach; ?>
             </select>
-            <select name="template_id" class="prx-input max-w-[240px]"><option value="">Шаблон: авто (по якорям)</option><?php foreach ($templates as $t): ?><option value="<?php echo HTML::chars($t['id']); ?>"<?php echo (string) $spec['template_id'] === (string) $t['id'] ? ' selected' : ''; ?>><?php echo HTML::chars($t['title']); ?></option><?php endforeach; ?></select>
+            <select name="template_id" class="prx-input max-w-[240px]"><option value="">Шаблон: авто (OCR / VLM)</option><?php foreach ($templates as $t): ?><option value="<?php echo HTML::chars($t['id']); ?>"<?php echo $selected_template_id === (string) $t['id'] ? ' selected' : ''; ?>><?php echo HTML::chars($t['title']); ?></option><?php endforeach; ?></select>
             <button class="prx-btn-secondary prx-btn-sm" type="submit" data-prx-confirm="Позиции будут распознаны заново. Подтверждения и ручные коды перенесутся на те же строки; ручные строки сохранятся." data-prx-title="Разобрать заново?" data-prx-ok="Разобрать"><i class="fas fa-rotate-right"></i>Разобрать заново</button>
         </form>
     </details>

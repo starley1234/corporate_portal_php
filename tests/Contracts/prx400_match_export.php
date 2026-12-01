@@ -352,4 +352,57 @@ check(Service_Prx400_Rows::subtree_end(array_map(static fn (array $r): array => 
 ]), ['id' => 1, 'seq' => 0]) === 2, 'вставка «после сборки» — за всем её составом');
 check(Prx400_Messages::warning('file_2_header_not_found') !== 'file_2_header_not_found', 'пропущенный файл объяснён');
 
+// ---- Выбор запуска не равен автоопределённому шаблону результата.
+$requested = new ReflectionMethod(Service_Prx400_Specs::class, 'requested_template');
+$retry = new ReflectionMethod(Service_Prx400_Specs::class, 'retry_template');
+$selected = ['requested_template_id' => 'spec_pto_standard_v1', 'template_id' => 'spec_generic_v1'];
+check($requested->invoke(NULL, $selected) === 'spec_pto_standard_v1');
+check($retry->invoke(NULL, $selected, []) === 'spec_pto_standard_v1', 'повтор без опций хранит выбор');
+check($retry->invoke(NULL, $selected, ['template_id' => NULL]) === 'spec_pto_standard_v1');
+check($retry->invoke(NULL, $selected, ['template_id' => '']) === '', 'явный авто сбрасывает принудительный шаблон');
+check($retry->invoke(NULL, $selected, ['template_id' => 'spec_generic_v1']) === 'spec_generic_v1');
+check_error(static fn () => $retry->invoke(NULL, $selected, ['template_id' => 'missing']), 'template_not_found', 400);
+check($requested->invoke(NULL, ['requested_template_id' => '', 'template_id' => 'spec_generic_v1']) === '', 'авто не превращается в принудительный шаблон результата');
+foreach ([['template_id' => 'spec_pto_standard_v1'], '{"template_id":"spec_pto_standard_v1"}'] as $payload)
+{
+    check($requested->invoke(NULL, ['requested_template_id' => NULL], ['payload' => $payload]) === 'spec_pto_standard_v1', 'старая запись читает выбор из payload');
+}
+check($requested->invoke(NULL, ['job_id' => 0, 'template_id' => 'spec_generic_v1']) === '', 'нет задачи — не выдаём шаблон результата за выбор');
+
+// ---- Реальная карточка: выбранный option для повтора, перезаливки и готового результата.
+// Подменены только HTML escape и общие partials, не сам шаблон карточки.
+class HTML { public static function chars($s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); } }
+class View { public static function factory($name, $data = []): string { return ''; } }
+$render_card = static function (string $status, bool $file_ok, string $choice) use ($module): string {
+    $spec = ['id' => 42, 'status' => $status, 'error' => 'header_not_found', 'parse_mode' => 'ocr_vision',
+        'requested_template_id' => $choice, 'template_id' => 'spec_generic_v1', 'template_title' => 'Универсальный',
+        'original_name' => 'spec.pdf', 'spec_number' => '', 'department' => '', 'updated_at' => date('c')];
+    $rows = $files = $edits = $duplicates = $actor_names = [];
+    $templates = Service_Prx400_Templates::options();
+    $parse_modes = Service_Prx400_Limits::parse_modes();
+    $can_edit = TRUE;
+    $math = $job_stage = $flash = NULL;
+    $csrf = 'test';
+    $filter = 'all';
+    $filters = Service_Prx400_Rows::FILTERS;
+    $bulk_verify_min = 0.8;
+    $catalog_count = 0;
+    $catalog_writable = TRUE;
+    $catalog_provider = 'local';
+    ob_start();
+    require $module.'/views/prx400/spec.php';
+    return ob_get_clean();
+};
+foreach ([['queued', TRUE], ['running', TRUE], ['failed', TRUE], ['failed', FALSE], ['review', TRUE], ['done', TRUE]] as [$status, $file_ok])
+{
+    $html = $render_card($status, $file_ok, 'spec_pto_standard_v1');
+    check(str_contains($html, 'value="spec_pto_standard_v1" selected'), $status.': выбор восстановлен');
+    check( ! str_contains($html, 'value="spec_generic_v1" selected'), 'не подменять выбор последним результатом');
+    check(str_contains($html, 'Шаблон запуска:') && str_contains($html, 'Шаблон последнего результата:'));
+    $html = $render_card($status, $file_ok, '');
+    check( ! str_contains($html, 'value="spec_generic_v1" selected'), 'автодетекция остаётся авто');
+}
+$html = $render_card('failed', TRUE, 'disabled_template');
+check(str_contains($html, 'value="disabled_template" selected') && str_contains($html, 'недоступен'), 'нет шаблона — не молчаливый авто');
+
 echo "OK prx400_match_export\n";

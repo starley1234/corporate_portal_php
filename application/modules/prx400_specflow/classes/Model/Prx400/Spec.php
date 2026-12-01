@@ -9,8 +9,8 @@ class Model_Prx400_Spec {
     public static function insert(array $data): array
     {
         $row = Prx_Db::one(
-            'INSERT INTO prx_400_specs (owner_id, original_name, storage_path, file_id, file_sha256, parse_mode, status)
-             VALUES (:owner, :name, :path, :file, :sha, :mode, \'queued\') RETURNING *',
+            'INSERT INTO prx_400_specs (owner_id, original_name, storage_path, file_id, file_sha256, parse_mode, requested_template_id, status)
+             VALUES (:owner, :name, :path, :file, :sha, :mode, :template, \'queued\') RETURNING *',
             [
                 ':owner' => (int) $data['owner_id'],
                 ':name' => (string) $data['original_name'],
@@ -18,6 +18,7 @@ class Model_Prx400_Spec {
                 ':file' => (int) $data['file_id'],
                 ':sha' => (string) $data['file_sha256'],
                 ':mode' => (string) $data['parse_mode'],
+                ':template' => $data['requested_template_id'] ?? NULL,
             ]);
         if ( ! is_array($row)) throw new RuntimeException('prx400: INSERT spec без RETURNING');
 
@@ -96,23 +97,23 @@ class Model_Prx400_Spec {
     }
 
     /** Новая задача разбора: задача, режим, сброс ошибки — одним UPDATE. */
-    public static function queue(int $id, int $job_id, string $mode): int
+    public static function queue(int $id, int $job_id, string $mode, ?string $template = NULL): int
     {
         return Prx_Db::execute(
             'UPDATE prx_400_specs SET job_id = :job, parse_mode = :mode, status = \'queued\', error = NULL,
-                    recoveries = 0, updated_at = now()
+                    requested_template_id = :template, recoveries = 0, updated_at = now()
               WHERE id = :id',
-            [':id' => $id, ':job' => $job_id, ':mode' => $mode]);
+            [':id' => $id, ':job' => $job_id, ':mode' => $mode, ':template' => $template]);
     }
 
     /** Автоповтор после падения воркера: только если запись ждёт ту же задачу. */
-    public static function requeue_recovered(int $id, int $lost_job_id, int $job_id): int
+    public static function requeue_recovered(int $id, int $lost_job_id, int $job_id, ?string $template = NULL): int
     {
         return Prx_Db::execute(
             'UPDATE prx_400_specs SET job_id = :job, status = \'queued\', error = NULL,
-                    recoveries = recoveries + 1, updated_at = now()
+                    requested_template_id = :template, recoveries = recoveries + 1, updated_at = now()
               WHERE id = :id AND coalesce(job_id, 0) = :lost AND status IN (\'queued\', \'running\')',
-            [':id' => $id, ':job' => $job_id, ':lost' => $lost_job_id]);
+            [':id' => $id, ':job' => $job_id, ':lost' => $lost_job_id, ':template' => $template]);
     }
 
     /** Замена файла (перезаливка). */

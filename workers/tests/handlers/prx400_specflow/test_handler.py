@@ -75,6 +75,8 @@ def test_result_size_limit(monkeypatch):
 def test_columns_hint_reads_template_match():
     hint = vision._columns_hint(TPL)
     assert "наименование" in hint and "поз" in hint
+    assert "raw_name" in hint and "item_name" not in hint
+    assert TPL["template_name"] in hint
 
 
 def _ctx():
@@ -231,3 +233,89 @@ async def test_single_file_content_error_still_terminal(reports, monkeypatch):
     with pytest.raises(PermanentJobError, match="no_rows"):
         await h.handle(_ctx(), {"templates": [TPL], "parse_mode": "ocr", "files": [{"file_no": 1}]})
     assert reports == ["no_rows"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("pos_path", ["1.2", None])
+async def test_vision_keeps_pdf_path_after_rows_on_first_page(monkeypatch, tmp_path, pos_path):
+    """Регрессия: номер позиции не должен подменять Path PDF перед второй страницей."""
+    from prx_workers.ocr import proc
+
+    pdf = tmp_path / "source.pdf"
+    pdf.write_bytes(b"%PDF")
+    rendered = []
+
+    async def run(*args, **kwargs):
+        assert args[-2] == str(pdf)
+        rendered.append(int(args[args.index("-f") + 1]))
+        Path(args[-1]).with_suffix(".png").write_bytes(b"png")
+        return 0, b""
+
+    async def llm(schema, messages, timeout):
+        return vision._Page(rows=[vision._Row(pos=2, pos_path=pos_path, raw_name="Гайка", qty=1)]), None
+
+    monkeypatch.setattr(proc, "run", run)
+    monkeypatch.setattr(vision, "arun_structured_messages", llm)
+    out = await vision.extract(pdf, 2, TPL, {"max_vision_pages": 8}, _ctx().progress)
+    assert rendered == [1, 2]
+    assert [r["page"] for r in out["rows"]] == [1, 2]
+    assert [r["pos_path"] for r in out["rows"]] == [pos_path or "2"] * 2
+    assert not list(tmp_path.glob("*.png"))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["vision", "ocr_vision"])
+async def test_forced_template_reaches_vision_without_auto_detection(monkeypatch, tmp_path, mode):
+    async def probe(*args, **kwargs):
+        return {"pages": 2}
+
+    async def ocr(*args, **kwargs):
+        return {"text": "Текст без распознаваемой шапки таблицы. " * 3}
+
+    def no_header(*args, **kwargs):
+        raise ValueError("header_not_found")
+
+    async def no_detect(*args, **kwargs):
+        pytest.fail("Явно выбранный шаблон нельзя заменять автодетекцией VLM")
+
+    async def extract(path, pages, tpl, lim, progress):
+        assert tpl is TPL
+        return {"rows": [{"pos": 1, "raw_name": "Гайка", "qty": 1, "unit": "шт", "unit_price": None, "total_price": None, "flags": []}],
+                "warnings": [], "pages_processed": pages}
+
+    monkeypatch.setattr(h, "probe_pdf", probe)
+    monkeypatch.setattr(h, "extract_pdf", ocr)
+    monkeypatch.setattr(h.parse, "parse", no_header)
+    monkeypatch.setattr(h.vision, "detect", no_detect)
+    monkeypatch.setattr(h.vision, "extract", extract)
+    out = await h._parse_file(_ctx(), tmp_path / "x.pdf", mode, [TPL], TPL, None, limits())
+    assert out["tpl"] is TPL
+    assert out["result"]["stats"]["via"] == "vision"
+
+
+@pytest.mark.asyncio
+async def test_forced_template_reaches_ocr_parser(monkeypatch, tmp_path):
+    async def probe(*args, **kwargs):
+        return {"pages": 1}
+
+    async def ocr(*args, **kwargs):
+        return {"text": "Текст таблицы для проверки передачи выбранного шаблона. " * 2}
+
+    def parse_text(text, tpl):
+        assert tpl is TPL
+        return {"rows": [{"pos": 1, "raw_name": "Гайка"}]}
+
+    def no_detect(*args, **kwargs):
+        pytest.fail("Принудительный шаблон OCR не требует автодетекции")
+
+    async def no_vision(*args, **kwargs):
+        pytest.fail("OCR не вызывает VLM")
+
+    monkeypatch.setattr(h, "probe_pdf", probe)
+    monkeypatch.setattr(h, "extract_pdf", ocr)
+    monkeypatch.setattr(h.parse, "parse", parse_text)
+    monkeypatch.setattr(h.parse, "detect_template", no_detect)
+    monkeypatch.setattr(h.vision, "extract", no_vision)
+    out = await h._parse_file(_ctx(), tmp_path / "x.pdf", "ocr", [TPL], TPL, None, limits())
+    assert out["tpl"] is TPL and out["hits"] == ["forced"]
+    assert out["result"]["stats"]["via"] == "ocr"
