@@ -82,8 +82,9 @@ def result_body(tpl: dict, hits: list[str], text: str, info: dict, pages: int, r
         "text_sha256": parse.text_sha256(text),
         "rows": result["rows"],
         "math": result["math"],
+        "metadata": result.get("metadata") or [],
         "warnings": sorted(set(warnings)),
-        "stats": {"via": stats.get("via") or "ocr", "pages_processed": stats.get("pages_processed", pages)},
+        "stats": {"via": stats.get("via") or "ocr", "pages_processed": stats.get("pages_processed")},
     }
 
 
@@ -223,12 +224,15 @@ async def _run(ctx: HandlerContext, payload: dict, headers: dict, url: str, job_
             first = parts[0]
             rows = [r for p in parts for r in p["result"]["rows"]]
             warnings = [w for p in parts for w in p["warnings"]] + [f"file_{n}_{code}" for n, code in skipped]
+            warnings += [f"file_{p['file_no']}_page_{page}_no_rows" for p in parts for page in p.get("pages_without_rows", [])]
             vias = {p["result"].get("stats", {}).get("via") or "ocr" for p in parts}
             result = {
                 "rows": rows,
                 "math": merge_math([p["result"]["math"] for p in parts]),
+                "metadata": [dict(m, file_no=p["file_no"]) for p in parts for m in p["result"].get("metadata", [])],
                 "stats": {"via": vias.pop() if len(vias) == 1 else "mixed",
-                          "pages_processed": sum(int(p["result"].get("stats", {}).get("pages_processed") or p["pages"]) for p in parts)},
+                          "pages_processed": sum(p["result"]["stats"]["pages_processed"] for p in parts)
+                          if all(isinstance(p["result"].get("stats", {}).get("pages_processed"), int) for p in parts) else None},
             }
             text = "\n\n".join(p["text"] for p in parts if p["text"])
             body = result_body(first["tpl"], first["hits"], text, first["info"], sum(p["pages"] for p in parts), result, warnings)
@@ -270,7 +274,7 @@ async def _parse_file(ctx: HandlerContext, path: Path, mode: str, templates: lis
                 try:
                     result = parse.parse(paged_text(ocr, lim), tpl)
                     result.setdefault("stats", {})["via"] = "ocr"
-                    result["stats"]["pages_processed"] = int(ocr.get("pages_processed") or pages)
+                    result["stats"]["pages_processed"] = ocr.get("pages_processed")
                 except ValueError:
                     result = None  # ocr_vision уйдёт в vision-фолбэк
 
@@ -310,7 +314,22 @@ async def _parse_file(ctx: HandlerContext, path: Path, mode: str, templates: lis
     if len(result["rows"]) > lim["max_rows"]:
         raise PermanentJobError("result_too_large")
 
+    pages_without_rows = []
+    if result.get("stats", {}).get("via") == "ocr":
+        source = paged_text(ocr, lim)
+        boundaries_known = pages == 1 or len(source.split("\f")) == pages
+        if boundaries_known:
+            row_pages = {r.get("page", 1) for r in result["rows"]}
+            pages_without_rows = [page for page in range(1, pages + 1) if page not in row_pages]
+        else:
+            warnings.append("ocr_page_coverage_unknown")
+            # Номер листа нельзя вывести из склеенного ответа шлюза.
+            for row in result["rows"]:
+                row.pop("page", None)
+            for meta in result.get("metadata", []):
+                meta.pop("page", None)
+
     log.info("specflow parse: mode=%s via=%s template=%s selection=%s pages=%d rows=%d",
              mode, result.get("stats", {}).get("via", "ocr"), tpl.get("template_id"),
              "forced" if forced_tpl is not None else "auto", pages, len(result["rows"]))
-    return {"tpl": tpl, "hits": hits, "info": info, "text": text, "warnings": warnings, "result": result, "pages": pages}
+    return {"tpl": tpl, "hits": hits, "info": info, "text": text, "warnings": warnings, "result": result, "pages": pages, "pages_without_rows": pages_without_rows}

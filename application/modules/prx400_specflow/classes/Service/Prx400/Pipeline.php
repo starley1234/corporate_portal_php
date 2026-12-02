@@ -441,6 +441,29 @@ final class Service_Prx400_Pipeline
             if (is_string($w) AND preg_match(self::WARNING_PATTERN, $w)) $warnings[] = $w;
         }
         $stats = is_array($body['stats'] ?? NULL) ? $body['stats'] : [];
+        $metadata = [];
+        foreach (array_slice(is_array($body['metadata'] ?? NULL) ? $body['metadata'] : [], 0, 100) as $item)
+        {
+            if ( ! is_array($item)) continue;
+            $people = [];
+            foreach (array_slice(is_array($item['people'] ?? NULL) ? $item['people'] : [], 0, 30) as $person)
+            {
+                if ( ! is_array($person)) continue;
+                $people[] = [
+                    'role' => mb_substr(is_string($person['role'] ?? NULL) ? $person['role'] : '', 0, 80),
+                    'name' => mb_substr(is_string($person['name'] ?? NULL) ? $person['name'] : '', 0, 160),
+                    // OCR-текст не позволяет надёжно проверить наличие подписи.
+                    'signed' => NULL,
+                ];
+            }
+            $metadata[] = [
+                'file_no' => is_int($item['file_no'] ?? NULL) && $item['file_no'] >= 1 && $item['file_no'] <= 99 ? $item['file_no'] : NULL,
+                'page' => is_int($item['page'] ?? NULL) && $item['page'] >= 1 && $item['page'] <= 500 ? $item['page'] : NULL,
+                'title' => mb_substr(is_string($item['title'] ?? NULL) ? $item['title'] : '', 0, 255),
+                'designation' => mb_substr(is_string($item['designation'] ?? NULL) ? $item['designation'] : '', 0, 64),
+                'people' => $people,
+            ];
+        }
 
         return [
             'row_errors' => array_slice(array_values(array_filter(is_array($math['row_errors'] ?? NULL) ? $math['row_errors'] : [], 'is_array')), 0, 500),
@@ -452,6 +475,7 @@ final class Service_Prx400_Pipeline
             ],
             'summary' => mb_substr(trim((string) ($math['summary'] ?? '')), 0, 500),
             'warnings' => array_values(array_unique($warnings)),
+            'metadata' => $metadata,
             'via' => in_array($stats['via'] ?? NULL, ['ocr', 'vision', 'mixed'], TRUE) ? $stats['via'] : 'ocr', // mixed — файлы разными путями
             'pages_processed' => isset($stats['pages_processed']) && is_int($stats['pages_processed']) ? $stats['pages_processed'] : NULL,
         ];

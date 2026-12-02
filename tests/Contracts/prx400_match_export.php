@@ -181,10 +181,14 @@ $math = Service_Prx400_Pipeline::clean_math([
     'math' => ['row_errors' => [['pos' => 1], 'bad'], 'gaps' => [], 'totals' => ['declared' => '10', 'computed' => 9.5, 'ok' => FALSE], 'summary' => 'Итого не сходится.'],
     'warnings' => ['vision_pages_truncated', 'vision_page_3_failed', '<script>', 42],
     'stats' => ['via' => 'vision', 'pages_processed' => 2],
+    'metadata' => [['file_no' => 2, 'page' => 3, 'title' => 'Панель', 'designation' => 'А.1.2.99',
+        'people' => [['role' => 'Разраб.', 'name' => 'Иванов', 'signed' => TRUE]]]],
 ]);
 check(count($math['row_errors']) === 1 && $math['totals']['declared'] === 10.0 && $math['totals']['ok'] === FALSE);
 check($math['warnings'] === ['vision_pages_truncated', 'vision_page_3_failed'], 'предупреждения — только коды');
 check($math['via'] === 'vision' && $math['pages_processed'] === 2);
+check($math['metadata'][0]['title'] === 'Панель' && $math['metadata'][0]['people'][0]['signed'] === NULL, 'подпись не определяется по тексту');
+check(Prx400_Messages::warning('file_2_page_3_no_rows') !== 'file_2_page_3_no_rows');
 check(Service_Prx400_Pipeline::clean_math([])['via'] === 'ocr' && Service_Prx400_Pipeline::clean_math([])['totals']['ok'] === NULL);
 check(Prx400_Messages::warning('vision_page_3_failed') !== 'vision_page_3_failed', 'у предупреждения есть текст');
 
@@ -241,7 +245,9 @@ $rows = [
      'unit_price' => NULL, 'total_price' => NULL, 'flags' => [['type' => 'gap', 'after_pos' => 1]],
      'match' => NULL, 'status' => 'new', 'verified' => TRUE],
 ];
+$spec['math'] = json_encode($math, JSON_UNESCAPED_UNICODE);
 $json = Service_Prx400_Export::json($spec, $rows);
+check($json['document_metadata'][0]['people'][0]['signed'] === NULL && $json['parse_warnings'] === $math['warnings']);
 check($json['meta']['specification_code'] === '41-ПЗ');
 check($json['meta']['template_id'] === 'spec_generic_v1' && $json['meta']['spec_id'] === 7 && $json['meta']['status'] === 'review');
 check(count($json['positions']) === 2);

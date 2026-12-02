@@ -72,6 +72,9 @@ Authorization: Bearer &lt;ключ&gt;
   "meta": {"spec_id": 42, "status": "review", "template_id": "gost_21_110", "specification_code": "41-ПЗ",
            "department": "ПТО", "original_name": "spec.pdf", "pages": 3, "parse_mode": "ocr",
            "text_sha256": "…", "processed_timestamp": "2026-11-27T12:00:00+00:00"},
+  "document_metadata": [{"file_no": 1, "page": 1, "title": "Панель", "designation": "А.1.2.99",
+     "people": [{"role": "Разраб.", "name": "Иванов", "signed": null}]}],
+  "parse_warnings": ["file_1_page_2_no_rows"],
   "positions": [
     {"row_id": 501, "line_number": 1, "position": "1.2", "level": 1, "parent_row_id": 500,
      "file_no": 1, "page": 2, "origin": "parsed" | "manual" | "split",
@@ -84,6 +87,7 @@ Authorization: Bearer &lt;ключ&gt;
   ],
   "audit": {"auto_matched": 10, "confirmed_by_operator": 2, "new_positions": 1, "corrections": […]}
 }</pre>
+        <p class="prx-hint mt-2">Основная надпись — предварительный результат OCR; <?php echo $code('signed'); ?> равен null, поскольку наличие подписи по тексту не определяется. <?php echo $code('parse_warnings'); ?> содержит коды предупреждений о полноте разбора.</p>
         <p class="prx-hint mt-2">Иерархия BOM: <?php echo $code('position'); ?> — номер как в документе («1.2.3»), <?php echo $code('parent_row_id'); ?> — строка-сборка.
             Номер без точек и колонка «Уровень» тоже дают дерево. <?php echo $code('page'); ?> и <?php echo $code('file_no'); ?> ведут к месту в исходном PDF.</p>
     </section>

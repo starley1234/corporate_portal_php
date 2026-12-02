@@ -190,6 +190,23 @@ $job_stage_text = trim((string) ($job_stage['stage'] ?? ''));
 <?php endforeach; ?>
     </section>
 
+<?php if ( ! empty($m['metadata'])): ?>
+    <section class="prx-card mt-5">
+        <h2 class="prx-h3">Основная надпись (OCR)</h2>
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Данные требуют сверки с оригиналом; наличие подписей по текстовому OCR не определено.</p>
+<?php foreach ($m['metadata'] as $meta): ?>
+        <div class="mt-3 text-sm">
+            <strong><?php echo HTML::chars((string) ($meta['title'] ?? '')); ?></strong>
+            <?php echo HTML::chars((string) ($meta['designation'] ?? '')); ?>
+            (файл <?php echo (int) ($meta['file_no'] ?? 0); ?><?php if ( ! empty($meta['page'])): ?>, стр. <?php echo (int) $meta['page']; ?><?php endif; ?>)
+<?php foreach ((array) ($meta['people'] ?? []) as $person): ?>
+            <p><?php echo HTML::chars((string) ($person['role'] ?? '')); ?> — <?php echo HTML::chars((string) ($person['name'] ?? '')); ?> · подпись: неизвестно</p>
+<?php endforeach; ?>
+        </div>
+<?php endforeach; ?>
+    </section>
+<?php endif; ?>
+
 <?php
 $filter_ru = ['all' => 'Все', 'disputed' => 'Спорные', 'ok' => 'Совпали', 'review' => 'На подтверждении', 'new' => 'Новые', 'error' => 'Ошибки', 'verified' => 'Подтверждены'];
 $filter_counts = [];

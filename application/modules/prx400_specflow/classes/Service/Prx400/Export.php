@@ -93,8 +93,12 @@ final class Service_Prx400_Export {
             if (($r['origin'] ?? 'parsed') !== 'parsed') $audit['manual_rows']++;
         }
 
+        $math = is_string($spec['math'] ?? NULL) ? json_decode($spec['math'], TRUE) : ($spec['math'] ?? []);
+
         return [
             'meta' => self::meta($spec),
+            'document_metadata' => is_array($math['metadata'] ?? NULL) ? $math['metadata'] : [],
+            'parse_warnings' => is_array($math['warnings'] ?? NULL) ? $math['warnings'] : [],
             'positions' => array_map(static fn (array $r): array => self::position($r), $rows),
             'audit' => $audit,
         ];

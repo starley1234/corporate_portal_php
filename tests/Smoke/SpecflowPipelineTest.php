@@ -136,6 +136,8 @@ class SpecflowPipelineTest extends TestCase
                      'flags' => [['type' => 'gap', 'after_pos' => 2]]],
                 ],
                 'math' => ['row_errors' => [], 'gaps' => [['after_pos' => 2, 'next_pos' => 4]], 'totals' => [], 'summary' => ''],
+                'metadata' => [['file_no' => 1, 'page' => 1, 'title' => 'Панель', 'designation' => 'А.1.2.99',
+                    'people' => [['role' => 'Разраб.', 'name' => 'Иванов', 'signed' => NULL]]]],
                 'warnings' => ['empty_page'], 'stats' => ['via' => 'ocr', 'pages_processed' => 1],
             ]);
             $this->assertSame(['status' => 'review', 'rows' => 3, 'issues' => 2], $out);
@@ -145,6 +147,7 @@ class SpecflowPipelineTest extends TestCase
             $this->assertSame($code, $rows[0]['match']['code']);
             $this->assertSame('math_row', $rows[1]['flags'][0]['type']);
             $this->assertSame(['empty_page'], $service->card($admin, $spec_id)['math']['warnings']);
+            $this->assertSame('Панель', $service->card($admin, $spec_id)['math']['metadata'][0]['title']);
 
             // ---- Оператор: ключ API не правит; правка пишет журнал и пересчитывает статус
             $principal = Service_Prx150_Keys::principal(Service_Prx150_Keys::authenticate(
@@ -179,6 +182,9 @@ class SpecflowPipelineTest extends TestCase
             $this->assertSame('done', $done['status']);
             $this->assertFalse($done['awaiting_operator']);
             $this->assertCount(3, $done['result']['positions']);
+            $this->assertSame('Иванов', $done['result']['document_metadata'][0]['people'][0]['name']);
+            $this->assertNull($done['result']['document_metadata'][0]['people'][0]['signed']);
+            $this->assertSame(['empty_page'], $done['result']['parse_warnings']);
             $this->assertSame(1, $done['result']['audit']['confirmed_by_operator']);
 
             // ---- Отменённая задача: GET показывает canceled, пишет только maintain()
