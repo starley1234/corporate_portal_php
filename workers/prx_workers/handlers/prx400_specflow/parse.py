@@ -193,6 +193,10 @@ def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
     lines [{i, page, kind, row?, cells?}] — что парсер сделал с каждой строкой.
     Результат разбора от trace не зависит.
     """
+    if re.search(r"<table\b", text, re.I):
+        from .html_table import parse_html
+        return parse_html(text, tpl)
+
     rules = tpl.get("table_rules") or {}
     columns = rules.get("columns") or {}
     skip_pats = [re.compile(p, re.I) for p in (rules.get("skip_line_patterns") or [])]

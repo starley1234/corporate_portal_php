@@ -12,6 +12,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from .usage import Usage
+from .llm_trace import RequestTrace
 
 
 def _env(name: str) -> str:
@@ -81,6 +82,14 @@ def _unpack(raw: Any) -> tuple[Any, Any]:
     return parsed, message
 
 
+def _unpack_traced(raw: Any, trace: RequestTrace) -> tuple[Any, Any]:
+    # Не меняем публичное исключение _unpack; в диагностике сохраняем только
+    # класс исходной ошибки валидации, без текста, input и ответа модели.
+    if isinstance(raw, dict) and raw.get("parsed") is None and isinstance(raw.get("parsing_error"), BaseException):
+        trace.finish("failed", raw["parsing_error"])
+    return _unpack(raw)
+
+
 def _structured(schema: Any, timeout: int):
     return build_chat_model(timeout=timeout).with_structured_output(schema, include_raw=True)
 
@@ -96,14 +105,18 @@ def run_structured(schema: Any, system: str, user: str, timeout: int = 120) -> t
     синхронный .invoke() блокирует event loop, из-за чего встают heartbeat и
     параллельные задачи.
     """
-    parsed, message = _unpack(_structured(schema, timeout).invoke(_messages(system, user)))
-    return parsed, _record_usage(message)
+    messages = _messages(system, user)
+    with RequestTrace(client="langchain", provider="local", model=_model_name(), messages=messages,
+                      schema=getattr(schema, "__name__", ""), timeout=timeout) as trace:
+        parsed, message = _unpack_traced(_structured(schema, timeout).invoke(messages), trace)
+        usage = _record_usage(message)
+        trace.finish("success", usage=usage)
+        return parsed, usage
 
 
 async def arun_structured(schema: Any, system: str, user: str, timeout: int = 120) -> tuple[Any, dict[str, int]]:
     """Async-структурированный запрос: не блокирует event loop воркера."""
-    parsed, message = _unpack(await _structured(schema, timeout).ainvoke(_messages(system, user)))
-    return parsed, _record_usage(message)
+    return await arun_structured_messages(schema, _messages(system, user), timeout)
 
 
 async def arun_structured_messages(schema: Any, messages: list, timeout: int = 120) -> tuple[Any, dict[str, int]]:
@@ -112,8 +125,12 @@ async def arun_structured_messages(schema: Any, messages: list, timeout: int = 1
     prx400 передаёт HumanMessage с image_url-блоками (pdftoppm → PNG → base64);
     учёт токенов тот же, что у arun_structured.
     """
-    parsed, message = _unpack(await _structured(schema, timeout).ainvoke(messages))
-    return parsed, _record_usage(message)
+    with RequestTrace(client="langchain", provider="local", model=_model_name(), messages=messages,
+                      schema=getattr(schema, "__name__", ""), timeout=timeout) as trace:
+        parsed, message = _unpack_traced(await _structured(schema, timeout).ainvoke(messages), trace)
+        usage = _record_usage(message)
+        trace.finish("success", usage=usage)
+        return parsed, usage
 
 
 def model_name() -> str:
@@ -144,13 +161,21 @@ async def arun_structured_messages_raw(schema: Any, messages: list, timeout: int
     error (класс ошибки разбора или None), usage}. Ошибки настройки
     (RuntimeError) и транспорта пробрасываются — их классифицирует вызывающий.
     """
-    raw = await _structured(schema, timeout).ainvoke(messages)
-    parsed = raw.get("parsed") if isinstance(raw, dict) else None
-    message = raw.get("raw") if isinstance(raw, dict) else None
-    problem = raw.get("parsing_error") if isinstance(raw, dict) else None
-    return {
-        "parsed": parsed,
-        "raw": _raw_text(message),
-        "error": type(problem).__name__ if problem is not None else (None if parsed is not None else "no_structured_output"),
-        "usage": _record_usage(message),
-    }
+    with RequestTrace(client="langchain", provider="local", model=_model_name(), messages=messages,
+                      schema=getattr(schema, "__name__", ""), timeout=timeout) as trace:
+        raw = await _structured(schema, timeout).ainvoke(messages)
+        parsed = raw.get("parsed") if isinstance(raw, dict) else None
+        message = raw.get("raw") if isinstance(raw, dict) else None
+        problem = raw.get("parsing_error") if isinstance(raw, dict) else None
+        usage = _record_usage(message)
+        result = {
+            "parsed": parsed,
+            "raw": _raw_text(message),
+            "error": type(problem).__name__ if problem is not None else (None if parsed is not None else "no_structured_output"),
+            "usage": usage,
+        }
+        if parsed is None or problem is not None:
+            trace.finish("failed", problem if isinstance(problem, BaseException) else ValueError(), usage=usage)
+        else:
+            trace.finish("success", usage=usage)
+        return result

@@ -29,6 +29,7 @@ from typing import Sequence
 import httpx
 
 from .usage import Usage
+from .llm_trace import RequestTrace
 
 log = logging.getLogger("prx.llm")
 
@@ -293,6 +294,15 @@ class LlmClient:
 
     async def _post_chat(self, provider: Provider, payload: dict,
                          timeout: float | None = None) -> tuple[str, dict]:
+        # Каждый HTTP-повтор — отдельная запись (фактически отправленная модель).
+        with RequestTrace(client="http", provider=provider.name, model=payload.get("model", ""),
+                          messages=payload.get("messages"), options=payload, timeout=timeout) as trace:
+            text, usage = await self._post_chat_impl(provider, payload, timeout, trace)
+            trace.finish("success", usage=usage)
+            return text, usage
+
+    async def _post_chat_impl(self, provider: Provider, payload: dict,
+                              timeout: float | None = None, trace: RequestTrace | None = None) -> tuple[str, dict]:
         try:
             r = await self._client_for(provider).post(
                 f"{provider.base_url}/chat/completions", json=payload,
@@ -304,8 +314,12 @@ class LlmClient:
                             provider.name, provider.base_url, e)
             raise
 
+        if trace is not None:
+            trace.response_status(r.status_code)
         if r.status_code in (401, 403):
-            raise self._auth_error(provider, r.status_code, (r.text or "").strip())
+            error = self._auth_error(provider, r.status_code, (r.text or "").strip())
+            error.status_code = r.status_code
+            raise error
 
         r.raise_for_status()
         data = r.json()

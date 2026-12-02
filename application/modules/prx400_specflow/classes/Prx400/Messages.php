@@ -108,6 +108,7 @@ final class Prx400_Messages
     private const WARNINGS = [
         'vision_pages_truncated' => 'Vision разобрал не все страницы (лимит PRX400_MAX_VISION_PAGES) — сверьте хвост документа.',
         'vision_page_failed' => 'Часть страниц vision не распознал — сверьте позиции с PDF.',
+        'ocr_page_coverage_unknown' => 'OCR не сообщил границы страниц — невозможно проверить полноту разбора и номера листов. Сверьте документ вручную.',
         'empty_page' => 'В PDF есть страницы без текста.',
         'catalog_stale' => 'Справочник НСИ не ответил во время разбора — коды подобраны по сохранённым ответам НСИ (кеш) и могли устареть. Портал пересопоставит строки сам, когда НСИ ответит, или нажмите «Пересопоставить с НСИ».',
         'catalog_unavailable' => 'Справочник НСИ не ответил во время разбора — строки приняты без сопоставления. Портал сам пересопоставит строки, как только НСИ ответит (проверка каждые 10 минут), или нажмите «Пересопоставить с НСИ».',
@@ -130,6 +131,7 @@ final class Prx400_Messages
     {
         if (isset(self::WARNINGS[$code])) return self::WARNINGS[$code];
         if (preg_match('/\Avision_page_(\d+)_failed\z/', $code, $m)) return 'Vision не распознал страницу '.$m[1].' — сверьте её с PDF.';
+        if (preg_match('/\Afile_(\d+)_page_(\d+)_no_rows\z/', $code, $m)) return 'Файл '.$m[1].', страница '.$m[2].': позиции не найдены — сверьте страницу с PDF.';
         if (preg_match('/\Afile_(\d+)_([a-z_]+)\z/', $code, $m)) return 'Файл '.$m[1].' пропущен: '.self::text($m[2]);
 
         return $code;
