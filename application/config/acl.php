@@ -40,6 +40,7 @@ return [
     'prx447.run' => ['admin'],
     'prx150.admin' => ['admin'],
     'prx450.view' => ['admin'],
+    'prx451.view' => ['admin'],
     'prx595.users.admin' => ['admin'],
     'prx597.admin' => ['admin'],
     'prx560.admin' => ['admin'],

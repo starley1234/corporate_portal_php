@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 155,
+  "count": 157,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -1243,6 +1243,24 @@
       "action": "index",
       "module": "prx450_document_ocr",
       "file": "application/modules/prx450_document_ocr/classes/Controller/Prx450/Page.php"
+    },
+    {
+      "name": "prx451_data_detection_api",
+      "uri": "api/v1/data-detection/analyze",
+      "regex": "",
+      "controller": "Prx451_Api",
+      "action": "analyze",
+      "module": "prx451_data_detection",
+      "file": "application/modules/prx451_data_detection/classes/Controller/Prx451/Api.php"
+    },
+    {
+      "name": "prx451_data_detection",
+      "uri": "prx451_data_detection",
+      "regex": "",
+      "controller": "Prx451_Page",
+      "action": "index",
+      "module": "prx451_data_detection",
+      "file": "application/modules/prx451_data_detection/classes/Controller/Prx451/Page.php"
     },
     {
       "name": "prx560_knowledge",

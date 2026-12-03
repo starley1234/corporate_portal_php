@@ -1,0 +1,1041 @@
+{
+  "_comment": [
+    "Кастомные правила prx451 для Presidio (ad_hoc_recognizers). Источник истины — этот файл.",
+    "Флаги Presidio глобальны на запрос: IGNORECASE|DOTALL|MULTILINE. Регистрозависимые части — (?-i:...).",
+    "Не используйте '.', только явные классы. Каждое правило — отдельная сущность PRX451_<ID>.",
+    "examples проверяют tests/Tooling/test_prx451_rules.py (Python regex) и tests/Contracts/prx451_detection.php (PCRE)."
+  ],
+  "version": 1,
+  "rules": [
+    {
+      "id": "password_assignment",
+      "entity": "PRX451_PASSWORD_ASSIGNMENT",
+      "type": "password_pattern",
+      "category": "credentials",
+      "context": [],
+      "patterns": [
+        {
+          "name": "quoted",
+          "score": 0.85,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?(?:password|passwd|passphrase|pwd|пароль)[\\w-]{0,20}[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?:\\\"(?!(?:\\$\\{|\\{\\{|%\\(|%s|\\*{3,}|x{4,}[\\\"']|\\.{3}|<[\\w -]{1,40}>[\\\"']|your[_ -]|\\$[A-Za-z_]\\w*[\\\"']|(?:null|none|nil|undefined|empty|string)[\\\"']))[^\\\"\\r\\n]{1,1024}\\\"|'(?!(?:\\$\\{|\\{\\{|%\\(|%s|\\*{3,}|x{4,}[\\\"']|\\.{3}|<[\\w -]{1,40}>[\\\"']|your[_ -]|\\$[A-Za-z_]\\w*[\\\"']|(?:null|none|nil|undefined|empty|string)[\\\"']))[^'\\r\\n]{1,1024}')"
+        },
+        {
+          "name": "bare",
+          "score": 0.6,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?(?:password|passwd|passphrase|pwd|пароль)[\\w-]{0,20}[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?!(?:\\$|\\{\\{|%\\(|%s\\b|!|\\*{3,}|x{4,}(?![\\w-])|\\.{3}|<|your[_ -]|(?:null|none|nil|true|false|undefined|empty|required|optional|string|str|int|bool|varchar|text)(?![\\w-])))[^\\s'\\\"`,;&<>(){}\\[\\]]{3,256}(?![\\w.]*[(\\[])"
+        },
+        {
+          "name": "xml",
+          "score": 0.85,
+          "regex": "<([\\w:.-]{0,40}(?:password|passwd|passphrase|pwd|пароль)[\\w.-]{0,20})(?:\\s[^<>]{0,200})?>(?!\\s*(?:\\$\\{|\\{\\{|\\*{3}))[^<\\r\\n]{1,256}</\\1>"
+        },
+        {
+          "name": "sql_identified_by",
+          "score": 0.85,
+          "regex": "\\bidentified\\s+by\\s+(?:'[^'\\r\\n]{1,256}'|\\\"[^\\\"\\r\\n]{1,256}\\\")"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "config.py: password = 'admin123'",
+            "password = 'admin123'"
+          ],
+          [
+            "{\"password\": \"S3cr3t!\"}",
+            "\"password\": \"S3cr3t!\""
+          ],
+          [
+            "DB_PASSWORD=Qwerty123",
+            "DB_PASSWORD=Qwerty123"
+          ],
+          [
+            "$config['db_pass'] = 'x'; $password = \"hunter2\";",
+            "password = \"hunter2\""
+          ],
+          [
+            "'password' => 'p@ss'",
+            "'password' => 'p@ss'"
+          ],
+          [
+            "mysql --password=Pa55w0rd -u root",
+            "--password=Pa55w0rd"
+          ],
+          [
+            "https://site/login?user=bob&password=secret1&x=1",
+            "password=secret1"
+          ],
+          [
+            "<password>TopSecret</password>",
+            "<password>TopSecret</password>"
+          ],
+          [
+            "Пароль: Zx12345",
+            "Пароль: Zx12345"
+          ],
+          [
+            "CREATE USER app IDENTIFIED BY 'Strong#1';",
+            "IDENTIFIED BY 'Strong#1'"
+          ],
+          [
+            "if pwd == 'letmein':",
+            "pwd == 'letmein'"
+          ]
+        ],
+        "no_match": [
+          "password = None",
+          "password: string;",
+          "password = getenv('DB_PASSWORD')",
+          "password = os.environ['DB_PASSWORD']",
+          "PASSWORD=${DB_PASSWORD}",
+          "password: '{{ vault_password }}'",
+          "password = '********'",
+          "\"password\": \"\"",
+          "passport = 4509 123456",
+          "password: Optional[str] = None",
+          "$password = $request->post('password');",
+          "password = \"$password\"",
+          "<password>${DB_PASS}</password>"
+        ]
+      }
+    },
+    {
+      "id": "secret_assignment",
+      "entity": "PRX451_SECRET_ASSIGNMENT",
+      "type": "secret_key",
+      "category": "credentials",
+      "context": [],
+      "patterns": [
+        {
+          "name": "quoted",
+          "score": 0.8,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?(?:secret|private[_-]?key|signing[_-]?key|encryption[_-]?key|master[_-]?key)[\\w-]{0,20}[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?:\\\"(?!(?:\\$\\{|\\{\\{|%\\(|%s|\\*{3,}|x{4,}[\\\"']|\\.{3}|<[\\w -]{1,40}>[\\\"']|your[_ -]|\\$[A-Za-z_]\\w*[\\\"']|(?:null|none|nil|undefined|empty|string)[\\\"']))[^\\\"\\r\\n]{8,1024}\\\"|'(?!(?:\\$\\{|\\{\\{|%\\(|%s|\\*{3,}|x{4,}[\\\"']|\\.{3}|<[\\w -]{1,40}>[\\\"']|your[_ -]|\\$[A-Za-z_]\\w*[\\\"']|(?:null|none|nil|undefined|empty|string)[\\\"']))[^'\\r\\n]{8,1024}')"
+        },
+        {
+          "name": "bare",
+          "score": 0.6,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?(?:secret|private[_-]?key|signing[_-]?key|encryption[_-]?key|master[_-]?key)[\\w-]{0,20}[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?!(?:\\$|\\{\\{|%\\(|%s\\b|!|\\*{3,}|x{4,}(?![\\w-])|\\.{3}|<|your[_ -]|(?:null|none|nil|true|false|undefined|empty|required|optional|string|str|int|bool|varchar|text)(?![\\w-])))[^\\s'\\\"`,;&<>(){}\\[\\]]{8,256}(?![\\w.]*[(\\[])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "SECRET_KEY = 'django-insecure-9x!k2'",
+            "SECRET_KEY = 'django-insecure-9x!k2'"
+          ],
+          [
+            "client_secret: GOCSPX-abcdEFGH1234",
+            "client_secret: GOCSPX-abcdEFGH1234"
+          ],
+          [
+            "\"jwtSecret\": \"0f9a8b7c6d5e4f3a\"",
+            "\"jwtSecret\": \"0f9a8b7c6d5e4f3a\""
+          ]
+        ],
+        "no_match": [
+          "secret = os.getenv('SECRET')",
+          "SECRET_KEY=${SECRET_KEY}",
+          "client_secret: short"
+        ]
+      }
+    },
+    {
+      "id": "private_key_block",
+      "entity": "PRX451_PRIVATE_KEY_BLOCK",
+      "type": "private_key",
+      "category": "credentials",
+      "context": [],
+      "patterns": [
+        {
+          "name": "pem",
+          "score": 1.0,
+          "regex": "-----BEGIN[ A-Z0-9]{0,30}PRIVATE KEY(?: BLOCK)?-----[\\s\\S]{16,16384}?-----END[ A-Z0-9]{0,30}PRIVATE KEY(?: BLOCK)?-----"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "key: -----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA0Z3VS5JJcds3xfn\n-----END RSA PRIVATE KEY----- tail",
+            "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA0Z3VS5JJcds3xfn\n-----END RSA PRIVATE KEY-----"
+          ],
+          [
+            "\"-----BEGIN PRIVATE KEY-----\\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\\n-----END PRIVATE KEY-----\"",
+            "-----BEGIN PRIVATE KEY-----\\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\\n-----END PRIVATE KEY-----"
+          ]
+        ],
+        "no_match": [
+          "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOC\n-----END PUBLIC KEY-----"
+        ]
+      }
+    },
+    {
+      "id": "connection_string",
+      "entity": "PRX451_CONNECTION_STRING",
+      "type": "connection_string",
+      "category": "credentials",
+      "context": [],
+      "patterns": [
+        {
+          "name": "url_userinfo",
+          "score": 0.9,
+          "regex": "(?<![\\w+.-])[a-z][a-z0-9+.-]{1,20}://[^\\s:/@'\\\"<>]{1,128}:(?!\\$\\{|\\*{3}|\\{\\{)[^\\s@/'\\\"<>]{1,128}@[^\\s/'\\\"<>:?#]{1,253}"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "DATABASE_URL=postgres://app:S3cret@db.internal:5432/app",
+            "postgres://app:S3cret@db.internal"
+          ],
+          [
+            "amqp://guest:guest@rabbit/",
+            "amqp://guest:guest@rabbit"
+          ]
+        ],
+        "no_match": [
+          "postgres://app:${DB_PASS}@db/app",
+          "https://example.com/path",
+          "mailto:user@example.com"
+        ]
+      }
+    },
+    {
+      "id": "basic_auth_header",
+      "entity": "PRX451_BASIC_AUTH_HEADER",
+      "type": "basic_auth",
+      "category": "credentials",
+      "context": [],
+      "patterns": [
+        {
+          "name": "header",
+          "score": 0.9,
+          "regex": "\\bauthorization[\\\"']?\\s*[:=]\\s*[\\\"']?basic\\s+[A-Za-z0-9+/]{8,}={0,2}"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "Authorization: Basic YWRtaW46c2VjcmV0",
+            "Authorization: Basic YWRtaW46c2VjcmV0"
+          ]
+        ],
+        "no_match": [
+          "basic configuration of the service"
+        ]
+      }
+    },
+    {
+      "id": "jwt",
+      "entity": "PRX451_JWT",
+      "type": "jwt",
+      "category": "tokens",
+      "validator": "jwt",
+      "context": [],
+      "patterns": [
+        {
+          "name": "jws",
+          "score": 0.95,
+          "regex": "(?-i:\\beyJ[A-Za-z0-9_-]{5,}\\.eyJ[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]*)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk; x",
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+          ]
+        ],
+        "no_match": [
+          "EYJHBGCIOIJIUZI1NIJ9.EYJZDWIIOIIXMJM0IN0.X"
+        ]
+      }
+    },
+    {
+      "id": "bearer_token",
+      "entity": "PRX451_BEARER_TOKEN",
+      "type": "bearer_token",
+      "category": "tokens",
+      "context": [],
+      "patterns": [
+        {
+          "name": "after_bearer",
+          "score": 0.8,
+          "regex": "(?<=bearer[ \\t])[A-Za-z0-9\\-._~+/]{20,4096}=*"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "Authorization: Bearer 8a7sd6f5a4s3d2f1a0s9d8f7",
+            "8a7sd6f5a4s3d2f1a0s9d8f7"
+          ]
+        ],
+        "no_match": [
+          "the bearer of this letter",
+          "Bearer short"
+        ]
+      }
+    },
+    {
+      "id": "access_token_assignment",
+      "entity": "PRX451_ACCESS_TOKEN_ASSIGNMENT",
+      "type": "access_token",
+      "category": "tokens",
+      "context": [],
+      "patterns": [
+        {
+          "name": "quoted",
+          "score": 0.8,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?tokens?[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?:\\\"[A-Za-z0-9\\-._~+/=:]{16,4096}\\\"|'[A-Za-z0-9\\-._~+/=:]{16,4096}')"
+        },
+        {
+          "name": "bare",
+          "score": 0.7,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?tokens?[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?!(?:\\$|\\{\\{|%\\(|%s\\b|!|\\*{3,}|x{4,}(?![\\w-])|\\.{3}|<|your[_ -]|(?:null|none|nil|true|false|undefined|empty|required|optional|string|str|int|bool|varchar|text)(?![\\w-])))(?=[A-Za-z0-9\\-._~+/=:]*?\\d)[A-Za-z0-9\\-._~+/=:]{16,4096}(?![\\w.]*[(\\[])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "\"access_token\": \"ya1b2c3d4e5f6g7h8i9j0k\"",
+            "\"access_token\": \"ya1b2c3d4e5f6g7h8i9j0k\""
+          ],
+          [
+            "REFRESH_TOKEN=1a2b3c4d5e6f7a8b9c0d",
+            "REFRESH_TOKEN=1a2b3c4d5e6f7a8b9c0d"
+          ]
+        ],
+        "no_match": [
+          "max_tokens: 1024",
+          "tokenizer = 'bert-base-uncased-large'",
+          "token: process.env.GITHUB_TOKEN_VALUE",
+          "token: ${{ secrets.GITHUB_TOKEN }}",
+          "\"token_type\": \"Bearer\""
+        ]
+      }
+    },
+    {
+      "id": "google_oauth_token",
+      "entity": "PRX451_GOOGLE_OAUTH_TOKEN",
+      "type": "oauth_token",
+      "category": "tokens",
+      "context": [],
+      "patterns": [
+        {
+          "name": "ya29",
+          "score": 0.9,
+          "regex": "(?-i:\\bya29\\.[0-9A-Za-z_-]{20,2048})"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "ya29.a0AfH6SMBx1234567890abcdefXYZ",
+            "ya29.a0AfH6SMBx1234567890abcdefXYZ"
+          ]
+        ],
+        "no_match": [
+          "YA29.short"
+        ]
+      }
+    },
+    {
+      "id": "yandex_oauth_token",
+      "entity": "PRX451_YANDEX_OAUTH_TOKEN",
+      "type": "oauth_token",
+      "category": "tokens",
+      "context": [],
+      "patterns": [
+        {
+          "name": "y0",
+          "score": 0.85,
+          "regex": "(?-i:\\by[0-3]_[A-Za-z0-9_-]{55})(?![\\w-])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "oauth: y0_AgAAAAAx7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7",
+            "y0_AgAAAAAx7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7x7"
+          ]
+        ],
+        "no_match": [
+          "y0_short"
+        ]
+      }
+    },
+    {
+      "id": "yandex_iam_token",
+      "entity": "PRX451_YANDEX_IAM_TOKEN",
+      "type": "access_token",
+      "category": "tokens",
+      "context": [],
+      "patterns": [
+        {
+          "name": "t1",
+          "score": 0.9,
+          "regex": "(?-i:\\bt1\\.[A-Za-z0-9_-]+={0,2}\\.[A-Za-z0-9_-]{86}={0,2})"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "t1.9euelZqXk5Odm5KYz8yRkpWZy5GJm-3rnpWa.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "t1.9euelZqXk5Odm5KYz8yRkpWZy5GJm-3rnpWa.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          ]
+        ],
+        "no_match": [
+          "t1.small.thing"
+        ]
+      }
+    },
+    {
+      "id": "slack_token",
+      "entity": "PRX451_SLACK_TOKEN",
+      "type": "access_token",
+      "category": "tokens",
+      "context": [],
+      "patterns": [
+        {
+          "name": "xox",
+          "score": 0.95,
+          "regex": "(?-i:\\bxox[abposr]-[0-9A-Za-z-]{10,250})"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "SLACK=xoxb-1234567890-abcdefGHIJ",
+            "xoxb-1234567890-abcdefGHIJ"
+          ]
+        ],
+        "no_match": [
+          "XOXB-1234567890-ABCDEF"
+        ]
+      }
+    },
+    {
+      "id": "stripe_secret_key",
+      "entity": "PRX451_STRIPE_SECRET_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "sk_rk",
+          "score": 0.95,
+          "regex": "(?-i:\\b(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{10,247})(?![0-9A-Za-z])"
+        },
+        {
+          "name": "webhook_secret",
+          "score": 0.95,
+          "regex": "(?-i:\\bwhsec_[0-9A-Za-z+/=]{24,128})"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "stripe.api_key = 'sk_live_abc123xyz456'",
+            "sk_live_abc123xyz456"
+          ],
+          [
+            "whsec_1234567890abcdefghijABCDEFGH",
+            "whsec_1234567890abcdefghijABCDEFGH"
+          ]
+        ],
+        "no_match": [
+          "pk_live_abc123xyz456789",
+          "SK_LIVE_ABC123XYZ456"
+        ]
+      }
+    },
+    {
+      "id": "aws_access_key_id",
+      "entity": "PRX451_AWS_ACCESS_KEY_ID",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "akia",
+          "score": 0.95,
+          "regex": "(?-i:\\b(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16})(?![0-9A-Z])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "aws_access_key_id=AKIAIOSFODNN7EXAMPLE",
+            "AKIAIOSFODNN7EXAMPLE"
+          ]
+        ],
+        "no_match": [
+          "akiaiosfodnn7example"
+        ]
+      }
+    },
+    {
+      "id": "aws_secret_access_key",
+      "entity": "PRX451_AWS_SECRET_ACCESS_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "assignment",
+          "score": 0.95,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,20}?aws[\\w.-]{0,20}?secret[\\w.-]{0,20}[\\\"']?\\s*(?:=>|:=|=|:)\\s*[\\\"']?(?-i:[A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+            "aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+          ]
+        ],
+        "no_match": [
+          "aws_secret_access_key = ${AWS_SECRET}"
+        ]
+      }
+    },
+    {
+      "id": "github_token",
+      "entity": "PRX451_GITHUB_TOKEN",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "gh",
+          "score": 0.95,
+          "regex": "(?-i:\\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255}))"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "GITHUB_TOKEN=ghp_1234567890abcdefghijklmnopqrstuvwxyz",
+            "ghp_1234567890abcdefghijklmnopqrstuvwxyz"
+          ]
+        ],
+        "no_match": [
+          "ghp_short"
+        ]
+      }
+    },
+    {
+      "id": "gitlab_token",
+      "entity": "PRX451_GITLAB_TOKEN",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "glpat",
+          "score": 0.95,
+          "regex": "(?-i:\\bglpat-[A-Za-z0-9_-]{20,64})"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "glpat-abcdefghij1234567890",
+            "glpat-abcdefghij1234567890"
+          ]
+        ],
+        "no_match": [
+          "glpat-short"
+        ]
+      }
+    },
+    {
+      "id": "google_api_key",
+      "entity": "PRX451_GOOGLE_API_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "aiza",
+          "score": 0.9,
+          "regex": "(?-i:\\bAIza[0-9A-Za-z_-]{35})(?![0-9A-Za-z_-])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "key=AIzaSyA1234567890abcdefghijklmnopqrstuv",
+            "AIzaSyA1234567890abcdefghijklmnopqrstuv"
+          ]
+        ],
+        "no_match": [
+          "AIzaShort"
+        ]
+      }
+    },
+    {
+      "id": "llm_provider_api_key",
+      "entity": "PRX451_LLM_PROVIDER_API_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "sk_dash",
+          "score": 0.85,
+          "regex": "(?-i:\\bsk-(?:proj-|svcacct-|admin-|ant-)?[A-Za-z0-9_-]{20,200})(?![A-Za-z0-9_-])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "OPENAI_API_KEY=sk-proj-abcdefghijklmnopqrstuvwxyz123456",
+            "sk-proj-abcdefghijklmnopqrstuvwxyz123456"
+          ]
+        ],
+        "no_match": [
+          "desk-organizer-for-small-office-2024",
+          "sk-short"
+        ]
+      }
+    },
+    {
+      "id": "telegram_bot_token",
+      "entity": "PRX451_TELEGRAM_BOT_TOKEN",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "bot",
+          "score": 0.9,
+          "regex": "(?<![\\w:])\\d{8,10}:(?-i:AA[A-Za-z0-9_-]{33})(?![\\w-])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "BOT_TOKEN=123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsawq",
+            "123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsawq"
+          ]
+        ],
+        "no_match": [
+          "12:30:45"
+        ]
+      }
+    },
+    {
+      "id": "yandex_cloud_api_key",
+      "entity": "PRX451_YANDEX_CLOUD_API_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "aqvn",
+          "score": 0.9,
+          "regex": "(?-i:\\bAQVN[A-Za-z0-9_-]{35,38})(?![\\w-])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "AQVNabcdefghijklmnopqrstuvwxyz0123456789",
+            "AQVNabcdefghijklmnopqrstuvwxyz0123456789"
+          ]
+        ],
+        "no_match": [
+          "aqvnabcdefghijklmnopqrstuvwxyz0123456789"
+        ]
+      }
+    },
+    {
+      "id": "sendgrid_api_key",
+      "entity": "PRX451_SENDGRID_API_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "sg",
+          "score": 0.95,
+          "regex": "(?-i:\\bSG\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43})"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "SG.aaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "SG.aaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ]
+        ],
+        "no_match": [
+          "SG.short.key"
+        ]
+      }
+    },
+    {
+      "id": "npm_token",
+      "entity": "PRX451_NPM_TOKEN",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "npm",
+          "score": 0.95,
+          "regex": "(?-i:\\bnpm_[A-Za-z0-9]{36})(?![A-Za-z0-9])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "//registry.npmjs.org/:_authToken=npm_abcdefghijklmnopqrstuvwxyz0123456789",
+            "npm_abcdefghijklmnopqrstuvwxyz0123456789"
+          ]
+        ],
+        "no_match": [
+          "npm_install"
+        ]
+      }
+    },
+    {
+      "id": "prx_api_key",
+      "entity": "PRX451_PRX_API_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "prx150",
+          "score": 1.0,
+          "regex": "(?-i:\\bprx_[a-f0-9]{64})(?![a-f0-9])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "Authorization: Bearer prx_ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
+            "prx_ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12"
+          ]
+        ],
+        "no_match": [
+          "prx_450_document_ocr"
+        ]
+      }
+    },
+    {
+      "id": "generic_api_key",
+      "entity": "PRX451_GENERIC_API_KEY",
+      "type": "api_key",
+      "category": "api_keys",
+      "context": [],
+      "patterns": [
+        {
+          "name": "quoted",
+          "score": 0.8,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?(?:api[_.-]?key|apikey|access[_.-]?key(?:[_.-]?id)?|app[_.-]?key|client[_.-]?key|subscription[_.-]?key)s?[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?:\\\"[A-Za-z0-9\\-._~+/=:]{16,512}\\\"|'[A-Za-z0-9\\-._~+/=:]{16,512}')"
+        },
+        {
+          "name": "bare",
+          "score": 0.7,
+          "regex": "(?<![\\w.-])[\\\"']?[\\w.-]{0,40}?(?:api[_.-]?key|apikey|access[_.-]?key(?:[_.-]?id)?|app[_.-]?key|client[_.-]?key|subscription[_.-]?key)s?[\\\"']?\\s*(?:=>|:=|==?|:)\\s*(?!(?:\\$|\\{\\{|%\\(|%s\\b|!|\\*{3,}|x{4,}(?![\\w-])|\\.{3}|<|your[_ -]|(?:null|none|nil|true|false|undefined|empty|required|optional|string|str|int|bool|varchar|text)(?![\\w-])))(?=[A-Za-z0-9\\-._~+/=:]*?\\d)[A-Za-z0-9\\-._~+/=:]{16,512}(?![\\w.]*[(\\[])"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "X-API-Key: 0123456789abcdef0123",
+            "X-API-Key: 0123456789abcdef0123"
+          ],
+          [
+            "\"apiKey\": \"a1b2c3d4e5f6g7h8i9j0\"",
+            "\"apiKey\": \"a1b2c3d4e5f6g7h8i9j0\""
+          ]
+        ],
+        "no_match": [
+          "api_key: process.env.SERVICE_API_KEY",
+          "api_key = short"
+        ]
+      }
+    },
+    {
+      "id": "host_port",
+      "entity": "PRX451_HOST_PORT",
+      "type": "port",
+      "category": "network",
+      "context": [],
+      "patterns": [
+        {
+          "name": "host_colon_port",
+          "score": 0.7,
+          "regex": "(?<![\\w.:-])(?:localhost|(?:\\d{1,3}\\.){3}\\d{1,3}|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,24}):\\d{2,5}(?![\\d:])"
+        },
+        {
+          "name": "port_assignment",
+          "score": 0.6,
+          "regex": "(?<![\\w.-])[\\\"']?(?:[\\w.-]{0,30}[_.-])?port[\\\"']?\\s*(?:=>|:=|=|:)\\s*[\\\"']?\\d{2,5}(?!\\d)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "curl -X POST http://172.31.70.22:4000/analyze",
+            "172.31.70.22:4000"
+          ],
+          [
+            "DB_PORT=5432",
+            "DB_PORT=5432"
+          ],
+          [
+            "\"port\": 8080",
+            "\"port\": 8080"
+          ],
+          [
+            "redis at cache.corp.example:6379",
+            "cache.corp.example:6379"
+          ]
+        ],
+        "no_match": [
+          "meeting at 10:30",
+          "report: 1234",
+          "export = 8080",
+          "support: 24"
+        ]
+      }
+    },
+    {
+      "id": "phone_ru",
+      "entity": "PRX451_PHONE_RU",
+      "type": "phone",
+      "category": "personal_data",
+      "context": [
+        "телефон",
+        "тел",
+        "phone",
+        "моб",
+        "mobile",
+        "звонить",
+        "whatsapp",
+        "telegram",
+        "контакт"
+      ],
+      "patterns": [
+        {
+          "name": "plus7",
+          "score": 0.7,
+          "regex": "(?<![\\w+])\\+7[\\s(-]{0,2}\\d{3}[\\s)-]{0,2}\\d{3}[\\s-]?\\d{2}[\\s-]?\\d{2}(?!\\d)"
+        },
+        {
+          "name": "eight",
+          "score": 0.35,
+          "regex": "(?<![\\w+])8[\\s(-]{0,2}9\\d{2}[\\s)-]{0,2}\\d{3}[\\s-]?\\d{2}[\\s-]?\\d{2}(?!\\d)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "тел. +7 (912) 345-67-89",
+            "+7 (912) 345-67-89"
+          ],
+          [
+            "8 912 345 67 89",
+            "8 912 345 67 89"
+          ]
+        ],
+        "no_match": [
+          "+71234"
+        ]
+      }
+    },
+    {
+      "id": "passport_ru",
+      "entity": "PRX451_PASSPORT_RU",
+      "type": "passport",
+      "category": "personal_data",
+      "min_score": 0.4,
+      "context": [
+        "паспорт",
+        "passport",
+        "серия",
+        "выдан",
+        "удостоверение"
+      ],
+      "patterns": [
+        {
+          "name": "series_number",
+          "score": 0.1,
+          "regex": "(?<!\\d)\\d{2}\\s?\\d{2}\\s?\\d{6}(?!\\d)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "паспорт 45 12 345678",
+            "45 12 345678"
+          ]
+        ],
+        "no_match": [
+          "45 12 34567"
+        ]
+      }
+    },
+    {
+      "id": "snils",
+      "entity": "PRX451_SNILS",
+      "type": "snils",
+      "category": "personal_data",
+      "validator": "snils",
+      "context": [
+        "снилс",
+        "страховой",
+        "пенсион"
+      ],
+      "patterns": [
+        {
+          "name": "dashed",
+          "score": 0.5,
+          "regex": "(?<!\\d)\\d{3}-\\d{3}-\\d{3}[ -]\\d{2}(?!\\d)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "СНИЛС 112-233-445 95",
+            "112-233-445 95"
+          ]
+        ],
+        "no_match": [
+          "112-233-44595"
+        ]
+      }
+    },
+    {
+      "id": "birth_date",
+      "entity": "PRX451_BIRTH_DATE",
+      "type": "birth_date",
+      "category": "personal_data",
+      "context": [],
+      "patterns": [
+        {
+          "name": "labelled",
+          "score": 0.9,
+          "regex": "(?<![\\w])(?:дата\\s+рождения|д\\.\\s?р\\.|date[\\s_-]+of[\\s_-]+birth|birth[\\s_-]?date|birthday|dob|born(?:\\s+on)?|родил(?:ся|ась))[\\\"']?\\s*[:=]?\\s*[\\\"']?(?:(?:0?[1-9]|[12]\\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\\d{2}|(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]))(?!\\d)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "Дата рождения: 12.05.1985",
+            "Дата рождения: 12.05.1985"
+          ],
+          [
+            "\"birth_date\": \"1985-05-12\"",
+            "birth_date\": \"1985-05-12"
+          ],
+          [
+            "DOB 01/02/1990",
+            "DOB 01/02/1990"
+          ]
+        ],
+        "no_match": [
+          "Дата рождения: неизвестна"
+        ]
+      }
+    },
+    {
+      "id": "date_dmy",
+      "entity": "PRX451_DATE_DMY",
+      "type": "date",
+      "category": "personal_data",
+      "context": [],
+      "patterns": [
+        {
+          "name": "dd_mm_yyyy",
+          "score": 0.6,
+          "regex": "(?<![\\d.])(?:0[1-9]|[12]\\d|3[01])\\.(?:0[1-9]|1[0-2])\\.(?:19|20)\\d{2}(?!\\.?\\d)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "Совещание 03.12.2026 в 10:00",
+            "03.12.2026"
+          ]
+        ],
+        "no_match": [
+          "version 1.12.2026.4",
+          "32.01.2020"
+        ]
+      }
+    },
+    {
+      "id": "swift_bic",
+      "entity": "PRX451_SWIFT_BIC",
+      "type": "swift_bic",
+      "category": "financial",
+      "min_score": 0.4,
+      "validator": "swift_bic",
+      "context": [
+        "swift",
+        "bic",
+        "бик",
+        "банк",
+        "bank"
+      ],
+      "patterns": [
+        {
+          "name": "bic",
+          "score": 0.1,
+          "regex": "(?-i:\\b[A-Z]{6}[A-Z2-9][A-NP-Z0-9](?:[A-Z0-9]{3})?\\b)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "SWIFT: SABRRUMM",
+            "SABRRUMM"
+          ],
+          [
+            "BIC DEUTDEFF500",
+            "DEUTDEFF500"
+          ]
+        ],
+        "no_match": [
+          "sabrrumm"
+        ]
+      }
+    },
+    {
+      "id": "bik_ru",
+      "entity": "PRX451_BIK_RU",
+      "type": "swift_bic",
+      "category": "financial",
+      "min_score": 0.4,
+      "context": [
+        "бик",
+        "bic",
+        "банк"
+      ],
+      "patterns": [
+        {
+          "name": "bik",
+          "score": 0.1,
+          "regex": "(?<!\\d)04\\d{7}(?!\\d)"
+        }
+      ],
+      "examples": {
+        "match": [
+          [
+            "БИК 044525225",
+            "044525225"
+          ]
+        ],
+        "no_match": [
+          "0445252251"
+        ]
+      }
+    }
+  ]
+}

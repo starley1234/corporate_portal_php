@@ -1,5 +1,15 @@
 # Проверки PRX
 
+<!-- context-index:begin -->
+<!-- Индекс разделов. Генерируется: python3 .tools/context_pack.py index tests/README.md --write. Руками не править. -->
+| Раздел | Строка | Размер |
+|---|---|---|
+|   Где лежат | 13 | 2,8 КБ |
+|   Обычный запуск | 43 | 4,3 КБ |
+|   CI с PostgreSQL | 94 | 1,4 КБ |
+|   Среда без PHP CLI | 115 | 0,6 КБ |
+|   E2E — только на выделенном стенде | 128 | 5,2 КБ |
+<!-- context-index:end -->
 ## Где лежат
 
 | Каталог | Что проверяет | Зависимости |
@@ -59,6 +69,15 @@ UI/API principal, scope и время жизни машинного контек
 `Smoke/MachineExtractionAccessTest.php` диспетчеризует API-запросы prx395 внутри PHP,
 проверяет изоляцию владельцев, ключи, лимит и журнал. Сетевой HTTP, загрузку
 PDF, внешнюю OCR-службу и браузер такой внутренний dispatch не проверяет.
+
+`Contracts/prx451_detection.php` проверяет поиск чувствительных данных без БД:
+правила (PCRE и примеры из `rules/recognizers.json`), кодировки, нарезку, разбор
+ответа Presidio и тело API. Он поднимает `Support/presidio_fake.php` через
+`php -S` и гоняет настоящий `curl_multi`: полный путь, 10 МиБ (ровно один запрос
+на фрагмент, счётчик в `sys_get_temp_dir()`), отказы контейнера. Настоящий
+Presidio проверяет `Smoke/Prx451PresidioLiveTest.php`, только если задан
+`PRX451_LIVE_URL`; с `PRX451_LIVE_BIG=1` туда добавляется файл в 10 МиБ.
+Те же правила в Python `regex` проверяет `Tooling/test_prx451_rules.py`.
 
 `Contracts/docflow_access.php` проверяет, что NULL/guest/старые actor-массивы
 не дают системных прав в prx390–393. `Smoke/DocflowAccessTest.php` проверяет

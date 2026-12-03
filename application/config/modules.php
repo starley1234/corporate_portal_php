@@ -36,6 +36,8 @@ $modules = [
     // prx447 — после prx400: стенд берёт библиотеку шаблонов Service_Prx400_Templates.
     'prx447_specbench' => APPPATH.'modules/prx447_specbench',
     'prx450_document_ocr' => APPPATH.'modules/prx450_document_ocr',
+    // Поиск чувствительных данных: Presidio в Docker + кастомные правила (rules/recognizers.json).
+    'prx451_data_detection' => APPPATH.'modules/prx451_data_detection',
     'prx560_knowledge' => APPPATH.'modules/prx560_knowledge',
     'prx595_useradmin' => APPPATH.'modules/prx595_useradmin',
     'prx597_notifications' => APPPATH.'modules/prx597_notifications',

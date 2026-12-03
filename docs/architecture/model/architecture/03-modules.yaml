@@ -6,7 +6,7 @@ overview:
     отвечают за свой домен.
   blocks:
     - scheme:
-        size: [1160, 520]
+        size: [1160, 640]
         nodes:
           - { id: core, at: [160, 250, 200], label: prx102_core, sub: "Auth, RBAC, база", kind: core, info: "{portal}" }
           - { id: platform, at: [420, 110, 200], label: prx103_platform, sub: админ и диагностика, kind: core }
@@ -21,6 +21,7 @@ overview:
           - { id: ai, at: [990, 350, 210], label: llm и prx115, sub: ИИ и поиск, kind: ai, info: "{llm}" }
           - { id: api, at: [420, 470, 200], label: prx150 API-доступ, sub: ключи и журнал, kind: core }
           - { id: ocr, at: [990, 470, 210], label: prx450 OCR, sub: документы → Markdown, kind: ai }
+          - { id: detection, at: [990, 590, 210], label: prx451 Presidio, sub: поиск секретов и ПДн, kind: ai }
         edges:
           - core -> platform: { rel: uses }
           - core -> catalog: { rel: uses }
@@ -32,6 +33,8 @@ overview:
           - core -> api: { rel: uses }
           - ocr -> api: { rel: uses, label: ключи }
           - catalog --> ocr: { label: манифест }
+          - detection -> api: { rel: uses, label: ключи }
+          - catalog --> detection: { label: манифест }
           - catalog --> employee: { label: манифест }
           - extraction -> queue: { rel: uses }
           - extraction -> storage: { rel: uses }
@@ -85,6 +88,9 @@ detail:
           - - ИИ-пайплайн (внешний OCR)
             - prx450_document_ocr
             - PDF и сканы → Markdown через внешний шлюз; API и ключи prx150
+          - - Безопасность данных (Presidio)
+            - prx451_data_detection
+            - Поиск паролей, токенов, ключей, ПДн, финансовых и сетевых данных без маскирования; API и ключи prx150
           - - ИИ
             - llm, prx560_knowledge
             - Провайдеры моделей, техническая база знаний

@@ -22,7 +22,7 @@
 |   10. Как ставить задачу (шаблон для владельца) | 278 | 1,0 КБ |
 |   11. Развилка дальше (осознанно не сделано) | 295 | 1,6 КБ |
 |   12. Куда расти дальше | 314 | 0,4 КБ |
-|   См. также | 322 | 1,0 КБ |
+|   См. также | 322 | 1,1 КБ |
 <!-- context-index:end -->
 ---
 
@@ -328,5 +328,5 @@ python3 .tools/doc_budget_lint.py                          # бюджет док
   строке), `JOURNAL.md` — хронология по датам, `RULES.md` — полный текст
   правил с разбором случаев (пример: prx667_graph3d, prx676_mcphub). Читать
   спутники по разделам: `context_pack.py section "<заголовок>" --path <файл>`.
-* `docs/integrations/api.md` — внешние ключи, scope и журнал API; `document-ocr.md` — OCR-шлюз и Tesseract.
+* `docs/integrations/api.md` — внешние ключи, scope и журнал API; `document-ocr.md` — OCR-шлюз и Tesseract; `data-detection.md` — поиск секретов и ПДн через Presidio (prx451).
 * `docs/VALIDATION.md` — история проверок и инцидентов.
