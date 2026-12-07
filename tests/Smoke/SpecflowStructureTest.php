@@ -193,6 +193,15 @@ class SpecflowStructureTest extends TestCase
 
             // ---- HTTP API: позиции, правка, подтверждение, файл, ведомость, НСИ, подписка
             $base = 'api/v1/spec-extractions/'.$spec_id;
+            $this->assertTrue(class_exists('Prx400_Format'), 'Prx400_Format must autoload from classes/Prx400/Format.php');
+            [$code, $body, $response] = $this->call('GET', $base.'?format=xml', $token);
+            $this->assertSame(200, $code, $body);
+            $this->assertSame('application/xml; charset=utf-8', $response->headers('Content-Type'));
+            $this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8"?>', $body);
+            $this->assertStringContainsString('<ProductSpecification', $body);
+            [$code, $body] = $this->call('GET', $base.'?format%5B%5D=xml', $token);
+            $this->assertSame(400, $code, $body);
+            $this->assertSame('invalid_field', json_decode($body, TRUE)['error']['code'] ?? NULL, $body);
             [$code, $body] = $this->call('GET', $base.'/rows?filter=disputed', $token);
             $this->assertSame(200, $code, $body);
             $listed = json_decode($body, TRUE);
@@ -218,6 +227,14 @@ class SpecflowStructureTest extends TestCase
             [$code, $body] = $this->call('GET', $base.'/export?format=aggregate&bom=per_parent', $token);
             $this->assertSame(200, $code, $body);
             $this->assertNotSame([], json_decode($body, TRUE)['items'], $body);
+            [$code, $body] = $this->call('GET', $base.'/export?format=aggregate&bom=invalid', $token);
+            $this->assertSame(400, $code, $body);
+            $this->assertSame('invalid_bom_mode', json_decode($body, TRUE)['error']['code'] ?? NULL, $body);
+            [$code, $body] = $this->call('GET', $base.'/export?format=unsupported', $token);
+            $this->assertSame(400, $code, $body);
+            $this->assertSame('invalid_format', json_decode($body, TRUE)['error']['code'] ?? NULL, $body);
+            $this->assertSame(['json', 'xml', 'csv', 'xlsx', 'aggregate'],
+                json_decode($body, TRUE)['error']['details']['allowed'] ?? NULL, $body);
             [$code, $body, $response] = $this->call('GET', $base.'/export?format=xlsx', $token);
             $this->assertSame(200, $code);
             $this->assertStringStartsWith('PK', $body);
@@ -417,12 +434,14 @@ class SpecflowStructureTest extends TestCase
             $this->assertStringNotContainsString('catalog_delete', $html, 'удаление скрыто');
             $html = View::factory('prx400/api_docs', ['scope' => Service_Prx400_Specs::SCOPE, 'parse_modes' => Service_Prx400_Limits::parse_modes(),
                 'templates' => Service_Prx400_Templates::options(), 'max_pdf' => '50 МиБ', 'max_files' => 20, 'max_total' => '200 МиБ',
-                'catalog_provider' => $provider->name(), 'can_keys' => FALSE])->render();
+                'catalog_provider' => $provider->name(), 'can_keys' => TRUE])->render();
             foreach (['files[]', '/rows?filter=', 'rows-batch', 'verify-bulk', 'X-PRX-Signature', 'bom=as_is', 'spec-catalog',
                 'format=xml', 'ProductSpecification', 'application/xml'] as $needle)
             {
                 $this->assertStringContainsString($needle, $html, 'api-docs: '.$needle);
             }
+            $this->assertStringContainsString('href="/prx150_api_hub"', $html, 'API-keys link points to prx150_api_hub');
+            $this->assertStringNotContainsString('href="/prx150"', $html, 'no stale prx150 shortcut');
 
             $down = TRUE;
             $this->expect_error(static fn () => Service_Prx400_Catalog::search($admin, 'гайка', 10), 'catalog_unavailable', 503);

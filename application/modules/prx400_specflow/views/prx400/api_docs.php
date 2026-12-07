@@ -15,7 +15,7 @@ $pre = 'mt-3 overflow-x-auto rounded-lg border border-gray-200 bg-white p-3 text
         'title' => 'API: спецификация PDF → JSON / XML',
         'pill' => ['prx400 · интеграции', 'fa-plug'],
         'lead' => 'Асинхронный контур для ERP/1C и других потребителей: отправляете PDF спецификации — забираете позиции с кодами НСИ и статусом проверки оператором. Один и тот же документ отдаётся в JSON и XML — формат выбирает запрос.',
-        'actions' => $can_keys ? [['label' => 'Ключи API', 'href' => '/prx150', 'icon' => 'fa-key', 'role' => 'secondary']] : [],
+        'actions' => $can_keys ? [['label' => 'Ключи API', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary']] : [],
     ]); ?>
 
     <section class="prx-card mt-5">

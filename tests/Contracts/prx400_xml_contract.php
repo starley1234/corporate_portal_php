@@ -71,7 +71,9 @@ require $module.'/classes/Prx400/Xml.php';
 foreach (['Limits', 'Templates', 'Match', 'Checks', 'Pipeline', 'Specs', 'Export', 'Xml'] as $class) {
     require $module.'/classes/Service/Prx400/'.$class.'.php';
 }
-require $module.'/classes/Controller/Prx400/Format.php';
+$format_class_file = $module.'/classes/Prx400/Format.php';
+check(is_file($format_class_file), 'Prx400_Format follows Kohana autoload path classes/Prx400/Format.php');
+require $format_class_file;
 Kohana::$config = new ContractConfig(require $module.'/config/prx400_specflow.php');
 
 // ---- Согласование формата
@@ -85,6 +87,7 @@ check($neg([], ['Accept' => 'application/json, application/xml']) === 'json', '�
 check($neg([], ['Accept' => 'application/xml, application/json']) === 'xml', 'первый из перечисленных (xml)');
 check($neg([], ['Accept' => '*/*']) === 'json', 'Accept: */* — JSON по умолчанию');
 check($neg([], ['Accept' => 'text/html']) === 'json', 'неизвестный Accept не ломает ответ');
+check_error(static fn () => $neg(['format' => ['xml']]), 'invalid_field', 400);
 check_error(static fn () => $neg(['format' => 'csv']), 'invalid_format', 400);
 check_error(static fn () => $neg(['format' => 'yaml']), 'invalid_format', 400);
 
