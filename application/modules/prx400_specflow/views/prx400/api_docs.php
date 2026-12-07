@@ -12,9 +12,9 @@ $pre = 'mt-3 overflow-x-auto rounded-lg border border-gray-200 bg-white p-3 text
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
         'crumbs' => [['Главная', '/'], ['Оцифровка спецификаций', '/prx400_specflow'], ['API для интеграторов']],
-        'title' => 'API: спецификация PDF → JSON',
+        'title' => 'API: спецификация PDF → JSON / XML',
         'pill' => ['prx400 · интеграции', 'fa-plug'],
-        'lead' => 'Асинхронный контур для ERP/1C и других потребителей: отправляете PDF спецификации — забираете позиции с кодами НСИ и статусом проверки оператором.',
+        'lead' => 'Асинхронный контур для ERP/1C и других потребителей: отправляете PDF спецификации — забираете позиции с кодами НСИ и статусом проверки оператором. Один и тот же документ отдаётся в JSON и XML — формат выбирает запрос.',
         'actions' => $can_keys ? [['label' => 'Ключи API', 'href' => '/prx150', 'icon' => 'fa-key', 'role' => 'secondary']] : [],
     ]); ?>
 
@@ -26,6 +26,78 @@ $pre = 'mt-3 overflow-x-auto rounded-lg border border-gray-200 bg-white p-3 text
             <?php echo $code('Authorization: Bearer <ключ>'); ?>. Лимит запросов, журнал вызовов и отзыв ключа — общие для платформы.
             Ключ видит только спецификации, отправленные им самим; чужие идентификаторы отвечают 404.
         </p>
+    </section>
+
+    <section class="prx-card mt-5">
+        <h2 class="prx-h3"><i class="fas fa-exchange-alt mr-1.5 text-gray-400"></i>Формат ответа: JSON или XML</h2>
+        <pre class="<?php echo $pre; ?>">GET /api/v1/spec-extractions/42            → JSON (как раньше)
+GET /api/v1/spec-extractions/42?format=xml → ProductSpecification (XML)
+GET /api/v1/spec-extractions/42            с Accept: application/xml → XML
+GET /api/v1/spec-extractions/42/export?format=xml | csv | xlsx | aggregate
+GET /api/v1/spec-extractions/42/export     без format — по Accept (по умолчанию JSON)</pre>
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+            Порядок выбора: параметр <?php echo $code('?format='); ?> сильнее заголовка <?php echo $code('Accept'); ?>; поддерживаются
+            <?php echo $code('xml'); ?> и <?php echo $code('json'); ?>. Без указаний — JSON (старые клиенты не меняются), ответ содержит
+            <?php echo $code('Vary: Accept'); ?>. Неизвестный формат — 400 <?php echo $code('invalid_format'); ?> в списке допустимых.
+            Документные ответы (карточка разобранной спецификации, <?php echo $code('rows'); ?>, <?php echo $code('export?format=xml'); ?>)
+            отдают <?php echo $code('ProductSpecification'); ?>; остальные (ошибки, статусы до разбора, списки) — оболочку
+            <?php echo $code('<Response>'); ?> с тем же содержимым, что JSON. <?php echo $code('csv'); ?> и <?php echo $code('xlsx'); ?> — только у
+            <?php echo $code('export'); ?> (двоичный поток), <?php echo $code('rows-batch'); ?> и правки — только JSON.
+        </p>
+    </section>
+
+    <section class="prx-card mt-5">
+        <h2 class="prx-h3"><i class="fas fa-file-code mr-1.5 text-gray-400"></i>XML: ProductSpecification</h2>
+        <pre class="<?php echo $pre; ?>">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;ProductSpecification xmlns="urn:prx:spec:1" specificationId="42" workflowStatus="review"
+                      template="spec_pto_standard_v1" generated="2026-12-07T10:00:00+00:00"&gt;
+  &lt;Header designation="АБВГ.301412.001" name="Корпус прибора в сборе" documentType="Спецификация"
+          specificationNumber="АБВГ.301412.001" status="Утверждено"&gt;
+    &lt;Author role="Разраб."&gt;Иванов И.И.&lt;/Author&gt;
+    &lt;Reviewer role="Пров."&gt;Петров П.П.&lt;/Reviewer&gt;
+    &lt;Mass unit="kg"&gt;1.45&lt;/Mass&gt;
+  &lt;/Header&gt;
+  &lt;BillOfMaterials&gt;
+    &lt;Section name="Сборочные единицы"&gt;
+      &lt;Item row="501" position="1" line="1" level="0" file="1" page="1" quantity="1" unit="шт"
+            unitPrice="1200" totalPrice="1200" okeiUnitCode="796" codeDoc="АБВГ.301412.002"
+            catalogMatched="true" catalogCode="NSI-000123" catalogName="Основание корпуса"
+            matchScore="0.97" matchVia="code" verificationStatus="ok" origin="parsed"
+            sectionSource="document" section="Сборочные единицы"&gt;
+        &lt;Name&gt;Основание корпуса&lt;/Name&gt;
+        &lt;Catalog code="NSI-000123" name="Основание корпуса"&gt;NSI-000123&lt;/Catalog&gt;
+        &lt;SubComponents&gt;
+          &lt;Item row="502" position="1.1" level="1" parentRow="501" quantity="4" unit="шт"
+                catalogMatched="false" verificationStatus="new" sectionSource="document"&gt;
+            &lt;Name&gt;Втулка распорная&lt;/Name&gt;
+          &lt;/Item&gt;
+        &lt;/SubComponents&gt;
+      &lt;/Item&gt;
+    &lt;/Section&gt;
+    &lt;Section name="Детали" source="inherited" fromPage="1"&gt;
+      &lt;Item row="503" position="2" page="2" sectionSource="inherited" ……&gt;&lt;Name&gt;Крышка&lt;/Name&gt;&lt;/Item&gt;
+    &lt;/Section&gt;
+  &lt;/BillOfMaterials&gt;
+  &lt;ParseWarning code="catalog_stale"/&gt;
+&lt;/ProductSpecification&gt;</pre>
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+            <?php echo $code('Header'); ?> — сведения об изделии из основной надписи: обозначение, наименование, тип документа,
+            статус документа (<?php echo $code('status'); ?>, например «Утверждено»), масса с единицей и подписанты в ролях
+            <?php echo $code('Author'); ?>/<?php echo $code('Reviewer'); ?>. Это НЕ workflow-статус портала: он в атрибуте
+            <?php echo $code('workflowStatus'); ?> корня, чтобы «review» не читался как «проверено».
+            Чего в документе нет — остаётся пустым атрибутом или отсутствующим элементом (<?php echo $code('Mass'); ?>),
+            а не выдумывается из статуса проверки.
+        </p>
+        <p class="prx-hint mt-2"><?php echo $code('catalogMatched'); ?> — «позиция найдена в справочнике НСИ» (есть код/карточка НСИ):
+            <?php echo $code('true'); ?> — сопоставлена автоматически, по коду из документа, из памяти решений или вручную;
+            <?php echo $code('false'); ?> — новая позиция, <?php echo $code('catalogCode'); ?> пуст. Признак производный: его не надо
+            выводить из <?php echo $code('verificationStatus'); ?> — новый код мог назначить оператор.</p>
+        <p class="prx-hint mt-2">Разделы: <?php echo $code('Section'); ?> группирует позиции верхнего уровня, <?php echo $code('SubComponents'); ?>
+            вкладывает состав сборки. <?php echo $code('sectionSource="inherited"'); ?> и <?php echo $code('Section@source="inherited"'); ?>
+            означают: заголовок раздела напечатан на прошлом листе, строки его унаследовали (<?php echo $code('fromPage'); ?> — этот лист).
+            Флаг <?php echo $code('section_inherited'); ?> в <?php echo $code('rows'); ?> показывает то же самое оператору.</p>
+        <p class="prx-hint mt-2">Текст экранируется, управляющие символы OCR вычищаются, DTD не поддерживается (XXE невозможен).
+            JSON-ответ содержит те же <?php echo $code('header'); ?> и <?php echo $code('sections'); ?>, что XML, — форматы не расходятся.</p>
     </section>
 
     <section class="prx-card mt-5">
@@ -72,21 +144,29 @@ Authorization: Bearer &lt;ключ&gt;
   "meta": {"spec_id": 42, "status": "review", "template_id": "gost_21_110", "specification_code": "41-ПЗ",
            "department": "ПТО", "original_name": "spec.pdf", "pages": 3, "parse_mode": "ocr",
            "text_sha256": "…", "processed_timestamp": "2026-11-27T12:00:00+00:00"},
+  "header": {"designation": "А.1.2.99", "name": "Панель", "spec_number": "А.1.2.99", "document_type": "Спецификация",
+             "status": "Утверждено", "workflow_status": "review", "mass": 1.45, "mass_unit": "kg",
+             "author": "Иванов И.И.", "author_role": "Разраб.", "reviewer": "Петров П.П.", "reviewer_role": "Пров.", "people": […]},
+  "sections": [{"name": "Сборочные единицы", "source": "document", "from_page": null, "items": [{…позиция…, "children": […]}]},
+               {"name": "Детали", "source": "inherited", "from_page": 1, "items": […]}],
   "document_metadata": [{"file_no": 1, "page": 1, "title": "Панель", "designation": "А.1.2.99",
      "people": [{"role": "Разраб.", "name": "Иванов", "signed": null}]}],
   "parse_warnings": ["file_1_page_2_no_rows"],
   "positions": [
     {"row_id": 501, "line_number": 1, "position": "1.2", "level": 1, "parent_row_id": 500,
      "file_no": 1, "page": 2, "origin": "parsed" | "manual" | "split",
-     "section": "…", "raw_text": "Гайка М12 ГОСТ 5915-70", "code_doc": "…",
+     "section": "…", "section_source": "document" | "inherited", "raw_text": "Гайка М12 ГОСТ 5915-70", "code_doc": "…",
      "quantity": 12, "unit": "шт", "unit_price": null, "total_price": null,
      "catalog_id": 123, "catalog_code": "NSI-000123", "standard_name": "…", "okei_unit_code": "796",
-     "match_score": 0.97, "match_via": "fuzzy" | "code" | "memory" | "manual",
+     "match_score": 0.97, "match_via": "fuzzy" | "code" | "memory" | "manual", "in_catalog": true,
      "verification_status": "ok" | "review" | "new" | "error" | "verified",
-     "warnings": ["math_row" | "gap" | "unit_fractional"]}
+     "warnings": ["math_row" | "gap" | "unit_fractional" | "unit_mismatch" | "section_inherited"]}
   ],
   "audit": {"auto_matched": 10, "confirmed_by_operator": 2, "new_positions": 1, "corrections": […]}
 }</pre>
+        <p class="prx-hint mt-2"><?php echo $code('header'); ?> — реквизиты изделия (тот же Header, что в XML); <?php echo $code('sections'); ?> группирует
+            позиции по разделам, повторяя состав сборок. <?php echo $code('in_catalog'); ?> = «найдено в НСИ» (есть <?php echo $code('catalog_id'); ?>/код);
+            <?php echo $code('section_source'); ?> = <?php echo $code('inherited'); ?> — раздел унаследован с прошлого листа.</p>
         <p class="prx-hint mt-2">Основная надпись — предварительный результат OCR; <?php echo $code('signed'); ?> равен null, поскольку наличие подписи по тексту не определяется. <?php echo $code('parse_warnings'); ?> содержит коды предупреждений о полноте разбора.</p>
         <p class="prx-hint mt-2">Иерархия BOM: <?php echo $code('position'); ?> — номер как в документе («1.2.3»), <?php echo $code('parent_row_id'); ?> — строка-сборка.
             Номер без точек и колонка «Уровень» тоже дают дерево. <?php echo $code('page'); ?> и <?php echo $code('file_no'); ?> ведут к месту в исходном PDF.</p>
@@ -94,7 +174,8 @@ Authorization: Bearer &lt;ключ&gt;
 
     <section class="prx-card mt-5">
         <h2 class="prx-h3"><i class="fas fa-file-export mr-1.5 text-gray-400"></i>3. Выгрузки и исходники</h2>
-        <pre class="<?php echo $pre; ?>">GET /api/v1/spec-extractions/42/export?format=json            (по умолчанию — как result)
+        <pre class="<?php echo $pre; ?>">GET /api/v1/spec-extractions/42/export?format=json            (по умолчанию — как result, с header и sections)
+GET /api/v1/spec-extractions/42/export?format=xml             (ProductSpecification)
 GET /api/v1/spec-extractions/42/export?format=csv | xlsx       (xlsx: «Позиции», «Закупка», «Сводка»)
 GET /api/v1/spec-extractions/42/export?format=aggregate&amp;bom=as_is | per_parent
 → 200 {"spec_id": 42, "bom": "per_parent", "items": [{"catalog_code": "NSI-1", "name": "…", "unit": "шт",

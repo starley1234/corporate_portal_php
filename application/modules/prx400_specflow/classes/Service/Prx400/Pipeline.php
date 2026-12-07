@@ -15,7 +15,6 @@
  */
 final class Service_Prx400_Pipeline
 {
-    private const FLAG_TYPES = ['math_row', 'gap', 'unit_fractional'];
     private const WARNING_PATTERN = '/\A[a-z0-9_]{1,48}\z/';
 
     public function read_pdf(int $job_id, int $attempt, int $file_no = 1): string
@@ -295,13 +294,8 @@ final class Service_Prx400_Pipeline
         $flags = [];
         foreach (array_slice(is_array($r['flags'] ?? NULL) ? $r['flags'] : [], 0, 10) as $f)
         {
-            $type = is_array($f) ? (string) ($f['type'] ?? '') : '';
-            if ( ! in_array($type, self::FLAG_TYPES, TRUE)) continue;
-            $clean = ['type' => $type];
-            if (isset($f['expected']) AND $num($f['expected']) !== NULL) $clean['expected'] = $num($f['expected']);
-            if (isset($f['after_pos']) AND (is_int($f['after_pos']) OR (is_string($f['after_pos']) AND preg_match(self::POS_PATH_PATTERN, $f['after_pos'])))) $clean['after_pos'] = $f['after_pos'];
-            if (isset($f['unit']) AND is_string($f['unit'])) $clean['unit'] = mb_substr($f['unit'], 0, 16);
-            $flags[] = $clean;
+            $clean = Prx400_Check::clean($f);
+            if ($clean !== NULL) $flags[] = $clean;
         }
 
         $row = [
@@ -320,11 +314,15 @@ final class Service_Prx400_Pipeline
             'unit_price' => $num($r['unit_price'] ?? NULL),
             'total_price' => $num($r['total_price'] ?? NULL),
             'origin' => 'parsed',
+            // Как получен раздел: рядом со строкой или унаследован с прошлого
+            // листа (только эти два значения; остальное — документ).
+            'section_source' => ($r['section_source'] ?? '') === 'inherited' ? 'inherited' : 'document',
         ];
         // Построчные флаги считает сервер (те же правила, что после правки
         // оператором); от воркера берётся только контекст документа — gap.
         $gaps = array_values(array_filter($flags, static fn (array $f): bool => $f['type'] === 'gap'));
-        $row['flags'] = array_merge(Service_Prx400_Checks::row_flags($row), $gaps);
+        $row['flags'] = array_merge(Service_Prx400_Checks::row_flags($row),
+            Service_Prx400_Checks::section_flags($row), $gaps);
 
         return $row;
     }
@@ -430,6 +428,40 @@ final class Service_Prx400_Pipeline
     }
 
     /** Математический отчёт + предупреждения разбора (усечение vision, пустые страницы). */
+    /**
+     * Header результата воркера: designation/name/spec_number/document_type/
+     * status/mass(+unit)/people. Масса — неотрицательное число; единица — kg|g|t
+     * (OCR печатает «кг/г/т», воркер приводит к SI-коду).
+     */
+    public static function clean_header(array $header): array
+    {
+        $text = static fn ($v, int $max): string => is_string($v) || is_int($v) || is_float($v)
+            ? mb_substr(trim((string) $v), 0, $max) : '';
+        $mass = Service_Prx400_Checks::number($header['mass'] ?? NULL);
+        $unit = strtolower($text($header['mass_unit'] ?? '', 8));
+        $people = [];
+        foreach (array_slice(is_array($header['people'] ?? NULL) ? $header['people'] : [], 0, 30) as $person)
+        {
+            if ( ! is_array($person)) continue;
+            $people[] = [
+                'role' => $text($person['role'] ?? '', 80),
+                'name' => $text($person['name'] ?? '', 160),
+                'signed' => NULL, // текстовый слой не подтверждает подпись
+            ];
+        }
+
+        return [
+            'designation' => $text($header['designation'] ?? '', 64),
+            'name' => $text($header['name'] ?? '', 255),
+            'spec_number' => $text($header['spec_number'] ?? '', 64),
+            'document_type' => $text($header['document_type'] ?? '', 64),
+            'status' => $text($header['status'] ?? '', 64),
+            'mass' => ($mass !== NULL AND $mass >= 0 AND $mass < 1e9) ? $mass : NULL,
+            'mass_unit' => in_array($unit, ['kg', 'g', 't'], TRUE) ? $unit : NULL,
+            'people' => $people,
+        ];
+    }
+
     public static function clean_math(array $body): array
     {
         $math = is_array($body['math'] ?? NULL) ? $body['math'] : [];
@@ -476,6 +508,10 @@ final class Service_Prx400_Pipeline
             'summary' => mb_substr(trim((string) ($math['summary'] ?? '')), 0, 500),
             'warnings' => array_values(array_unique($warnings)),
             'metadata' => $metadata,
+            // Header изделия: реквизиты основной надписи (не путать с metadata —
+            // человекочитаемой шапкой OCR). Значения — кандидаты, их проверяет
+            // оператор; source говорит, откуда они (worker = авторазбор).
+            'header' => self::clean_header(is_array($body['header'] ?? NULL) ? $body['header'] : []),
             'via' => in_array($stats['via'] ?? NULL, ['ocr', 'vision', 'mixed'], TRUE) ? $stats['via'] : 'ocr', // mixed — файлы разными путями
             'pages_processed' => isset($stats['pages_processed']) && is_int($stats['pages_processed']) ? $stats['pages_processed'] : NULL,
         ];

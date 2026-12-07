@@ -32,7 +32,22 @@ final class Service_Prx400_Checks
     }
 
     /** Флаги, которые считает сервер (пересчёт после правки); прочие (gap) — контекст документа. */
-    public const SERVER_FLAGS = ['math_row', 'unit_fractional', 'unit_mismatch'];
+    public const SERVER_FLAGS = ['math_row', 'unit_fractional', 'unit_mismatch', 'section_inherited'];
+
+    /**
+     * Раздел взят с прошлого листа (заголовок там, строка здесь). Нужен, чтобы
+     * оператор увидел, откуда раздел: продолжение таблицы на новом листе или
+     * действительно новый раздел. Считается по section_source строки, который
+     * сохраняет разборщик (parse.mark_section_source / html_table).
+     */
+    public static function section_flags(array $row): array
+    {
+        if ((string) ($row['section_source'] ?? '') !== 'inherited' OR (string) ($row['section'] ?? '') === '') return [];
+        $flag = ['type' => 'section_inherited', 'section' => mb_substr((string) $row['section'], 0, 255)];
+        if (isset($row['page']) AND (int) $row['page'] > 1) $flag['from_page'] = (int) $row['page'] - 1;
+
+        return [$flag];
+    }
 
     /** Единица строки расходится с единицей привязанной позиции НСИ (синонимы — Match::unit_key). */
     public static function match_flags(array $row, ?array $match): array
@@ -50,7 +65,7 @@ final class Service_Prx400_Checks
         $kept = array_values(array_filter((array) ($row['flags'] ?? []), static fn ($f): bool =>
             is_array($f) && ! in_array((string) ($f['type'] ?? ''), self::SERVER_FLAGS, TRUE)));
 
-        return array_merge($kept, self::row_flags($row), self::match_flags($row, $match));
+        return array_merge($kept, self::row_flags($row), self::match_flags($row, $match), self::section_flags($row));
     }
 
     public static function number($value): ?float

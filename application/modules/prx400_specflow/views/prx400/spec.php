@@ -301,7 +301,7 @@ $pos_label = static fn (array $r): string => $r['pos_path'] !== '' ? $r['pos_pat
                 </td>
                 <td class="max-w-[360px]" style="padding-left: <?php echo number_format(0.75 + 1.25 * $level, 2, '.', ''); ?>rem">
                     <span class="block text-sm text-gray-900 dark:text-white"><?php echo $level > 0 ? '<span class="mr-1 text-gray-300 dark:text-gray-600">└</span>' : ''; ?><?php echo isset($has_children[$rid]) ? '<i class="fas fa-cubes mr-1 text-xs text-gray-400" title="Сборка: в закупочную ведомость идут её составные части"></i>' : ''; ?><?php echo HTML::chars((string) $r['raw_name']); ?></span>
-<?php if ( ! empty($r['section'])): ?><span class="text-xs text-gray-400"><?php echo HTML::chars((string) $r['section']); ?></span><?php endif; ?>
+<?php if ( ! empty($r['section'])): ?><span class="text-xs text-gray-400"<?php echo ($r['section_source'] ?? '') === 'inherited' ? ' title="Раздел с прошлого листа: заголовок напечатан там, на этом листе не повторён"' : ''; ?>><?php echo ($r['section_source'] ?? '') === 'inherited' ? '↲ ' : ''; ?><?php echo HTML::chars((string) $r['section']); ?></span><?php endif; ?>
 <?php if (isset($origin_ru[$r['origin']])): ?><span class="ml-1 prx-count text-[11px]"><?php echo HTML::chars($origin_ru[$r['origin']]); ?></span><?php endif; ?>
                 </td>
                 <td class="text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars((string) $r['code_doc']); ?></td>

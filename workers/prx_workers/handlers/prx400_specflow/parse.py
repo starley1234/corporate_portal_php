@@ -30,6 +30,33 @@ _NUM_HEADER_RE = re.compile(r"^\s*\d{1,2}(?:\s+\d{1,2})+\s*$")
 # Единицы: дробное количество для штучных — предупреждение
 COUNT_UNITS = {"шт", "компл", "комплект", "пар"}
 
+# Разделы спецификации по ГОСТ 2.106 (порядок важен: первое совпадение).
+# Заголовок раздела в документе бывает и «Раздел 3. Детали», и просто «Детали»;
+# каноническое имя нужно, чтобы раздел, начатый на предыдущем листе, узнавался
+# по заголовку на новом (эхо-заголовок) и чтобы XML-выгрузка группировала
+# позиции стабильно.
+SECTION_CANON = (
+    ("документац", "Документация"),
+    ("комплекс", "Комплексы"),
+    ("сборочн", "Сборочные единицы"),
+    ("детал", "Детали"),
+    ("стандартн", "Стандартные изделия"),
+    ("прочие", "Прочие изделия"),
+    ("материал", "Материалы"),
+    ("комплект", "Комплекты"),
+)
+
+
+def section_canon(name) -> str | None:
+    """«Раздел 3. Детали (сборочные)» → «Детали»; неизвестный раздел — как есть."""
+    norm = _norm(str(name or ""))
+    if not norm:
+        return None
+    for needle, canon in SECTION_CANON:
+        if needle in norm:
+            return canon
+    return re.sub(r"\s+", " ", str(name)).strip()[:255] or None
+
 
 def _norm(s: str) -> str:
     """Нормализация для сравнения с синонимами: нижний регистр, ё→е, пунктуация → пробел.
@@ -202,6 +229,8 @@ def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
     skip_pats = [re.compile(p, re.I) for p in (rules.get("skip_line_patterns") or [])]
     totals_pats = [re.compile(p, re.I) for p in (rules.get("totals_patterns") or [])]
     section_pats = [re.compile(p, re.I) for p in (rules.get("section_patterns") or [])]
+    # Заголовки разделов ГОСТ 2.106 без «Раздел N» — отдельной строкой документа.
+    section_titles = bool(rules.get("section_titles"))
     tolerance = 0.01
 
     # (страница, строка): \f — граница страницы; splitlines сам режет и по \f.
@@ -236,9 +265,14 @@ def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
     rows: list[dict] = []
     totals: dict = {}
     section: str | None = None
+    sections_seen = 0  # сколько заголовков разделов напечатано в документе
+    page_of_row = None  # лист последней строки-position
+    at_page_start = False  # после шапки/эхо-шапки нового листа ещё нет строк
 
     for line_i, (page_no, line) in enumerate(paged[header_i + 1:], header_i + 1):
         stripped = line.strip()
+        if page_of_row is not None and page_no != page_of_row:
+            at_page_start = True
         if not stripped:
             mark(line_i, "empty")
             continue
@@ -246,8 +280,14 @@ def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
             mark(line_i, "skip")
             continue
         if any(p.search(_norm(stripped)) for p in section_pats):
-            section = re.sub(r"\s+", " ", stripped)[:255]
-            mark(line_i, "section")
+            found = re.sub(r"\s+", " ", stripped)[:255]
+            # Раздел начался на прошлом листе — продолжение не меняет раздел.
+            if continued_section(section, found, at_page_start):
+                mark(line_i, "section_inherited")
+            else:
+                section = found
+                sections_seen += 1
+                mark(line_i, "section")
             continue
         if any(p.search(_norm(stripped)) for p in totals_pats):
             values = [to_number(m.group(0)) for m in _NUM_RE.finditer(stripped)]
@@ -265,10 +305,12 @@ def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
             if remap:
                 mapping = remap
                 header_spans = _spans(line)
+            at_page_start = True
             mark(line_i, "echo_header")
             continue
         # шапка «1 2 3» (номера колонок вместо названий)
         if _NUM_HEADER_RE.match(stripped) and len(_cells(stripped)) >= len(mapping) - 1:
+            at_page_start = True
             mark(line_i, "num_header")
             continue
 
@@ -298,8 +340,23 @@ def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
                     row["level"] = level
             if multi_page:
                 row["page"] = page_no
+            page_of_row = page_no
+            at_page_start = False
             rows.append(row)
             mark(line_i, "row", row=len(rows) - 1, cells=first[:24])
+            continue
+
+        # имя раздела без «Раздел N» («Детали», «Стандартные изделия») —
+        # отдельная строка документа, а не продолжение наименования. Включается
+        # шаблоном (table_rules.section_titles = true), иначе любая короткая
+        # строка-продолжение («- высоковольтный выключатель») стала бы разделом.
+        if section_titles and _section_title(stripped):
+            if continued_section(section, stripped, at_page_start):
+                mark(line_i, "section_inherited")
+            else:
+                section = section_canon(stripped)
+                sections_seen += 1
+                mark(line_i, "section")
             continue
 
         # многострочное наименование: строка без номера — продолжение предыдущей
@@ -311,13 +368,237 @@ def parse(text: str, tpl: dict, trace: dict | None = None) -> dict:
 
     rows = rows[: max(1, int(tpl.get("_max_rows") or 2000))]
     normalize_levels(rows)
+    mark_section_source(rows)
     math = run_math_checks(rows, totals, rules)
     stats = {
         "rows": len(rows),
         "sections": len({r["section"] for r in rows if r["section"]}),
         "header_line": header_i + 1,
     }
-    return {"rows": rows, "totals": totals, "math": math, "stats": stats}
+    # Header — то, что напечатано до таблицы: номер, наименование изделия,
+    # обозначение из основной надписи и подписанты. Подписи по тексту OCR не
+    # подтверждаются (signed всегда None), значения — кандидаты на сверку.
+    before = "\n".join(lines[:header_i]) if header_i > 0 else ""
+    return {"rows": rows, "totals": totals, "math": math, "stats": stats,
+            "header": parse_header(before), "metadata": metadata_of(before)}
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+# Обозначение изделия: «АБВГ.301412.001», «КБ20.01.00.00», «41-ПЗ».
+_DESIGNATION_RE = re.compile(r"[A-Za-zА-Яа-яЁё]{2,8}(?:[.\-][A-Za-zА-Яа-яЁё0-9]{1,8}){2,}")
+_SPEC_NO_RE = re.compile(
+    r"(?:спецификац\w*|ведомост\w*)\s*(?:№|N|номер)?\s*[:.]?\s*"
+    r"([A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9._\-/]{1,63})", re.I)
+_DOC_TYPE_RE = re.compile(
+    r"^\s*(спецификац\w*|ведомост\w*\s+документов|ведомост\w*|перечень|сборочный\s+черт\w*)\b", re.I)
+_MASS_RE = re.compile(r"(?:масса|massa|mass|вес)\b[^\d\n]{0,24}?(\d+(?:[.,]\d+)?)\s*(кг|kg|г|g|т|t)\b", re.I)
+_STATUS_RE = re.compile(
+    r"^\s*(утвержд\w*|согласован\w*|разработан\w*|проект|аннулирован\w*|недействителен)\b", re.I)
+# Подписанты основной надписи: роль + фамилия с инициалами (или наоборот).
+_PERSON_ROLE = re.compile(
+    r"(разраб\w*|провер\w*|пров\.?|утв\w*|согласова\w*|н\.?\s*контр\w*|нач\s*отд\w*|"
+    r"главн\w*\s+(?:инженер|конструктор)\w*|нормоконтрол\w*|составил\w*|исполнител\w*)", re.I)
+# Роль — только отдельным «словом» строки («Пров.», «Разраб.»), не внутри
+# «Утверждено» или «Проверка»: иначе статус документа становился подписантом.
+_ROLE_TOKEN = re.compile(
+    r"^(?:разраб\.?|разработал|пров\.?|проверил|утв\.?|утвердил|"
+    r"согласовал|н\.?контр\.?|нормоконтрол\w*|нач\.?отд\w*|"
+    r"гл\.?инженер|составил|исполнитель)$", re.I)
+# Фамилия: «Иванов И.И.», «Иванов Иван Иванович», «И.И. Иванов».
+_NAME_RE = re.compile(
+    r"(?:[А-ЯЁ][а-яё]{2,}(?:\s+[А-ЯЁ]\.(?:\s?[А-ЯЁ]\.)?)?|[А-ЯЁ]\.\s?[А-ЯЁ]?\.?\s?[А-ЯЁ][а-яё]{2,})")
+
+
+def _header_people(text: str) -> list[dict]:
+    """Подписанты основной надписи: «роль — фамилия» в одной строке или в соседних.
+
+    Роль — отдельное слово («Разраб.», «Пров.», «Утв.»), не «Утверждено»:
+    статус документа не является подписантом. signed всегда None: текстовый
+    слой не доказывает ни наличие, ни отсутствие подписи (как в HTML-OCR).
+    """
+    lines = [_squash(ln) for ln in (text or "").splitlines() if _squash(ln)]
+    people: list[dict] = []
+    for i, line in enumerate(lines):
+        words = line.split()
+        for idx, word in enumerate(words):
+            role = word.strip(" .,:;")
+            if not role or not _ROLE_TOKEN.match(role):
+                continue
+            name = _NAME_RE.search(" ".join(words[idx + 1:]))
+            if not name and i + 1 < len(lines):
+                name = _NAME_RE.search(lines[i + 1])
+            if not name or _ROLE_TOKEN.match(name.group(0)):
+                continue
+            person = {"role": role[:80], "name": name.group(0).strip()[:160], "signed": None}
+            if person not in people:
+                people.append(person)
+    return people[:30]
+
+
+def metadata_of(text: str) -> list[dict]:
+    """Основная надпись → те же элементы, что HTML-OCR отдаёт в metadata."""
+    header = parse_header(text)
+    title = header["name"] or header["designation"]
+    if not (title or header["people"]):
+        return []
+
+    return [{"file_no": None, "page": None, "title": title[:255], "designation": header["designation"][:64],
+             "people": header["people"]}]
+
+
+def split_cells(line: str) -> list[str]:
+    """Ячейки OCR-строки: несколько пробелов или «|» разделяют ячейки таблицы."""
+    return [c.strip(" .,:;-") for c in re.split(r"\s{2,}|\s*\|\s*|\t+", line) if c.strip(" .,:;-")]
+
+
+def _looks_like_name(line: str) -> bool:
+    """Строка — наименование изделия, а не служебная (тип документа, статус, масса, штамп)."""
+    if not (3 <= len(line) <= 255) or not re.search(r"[А-Яа-яЁё]{3}", line):
+        return False
+    if _DOC_TYPE_RE.match(line) or _STATUS_RE.match(line) or _MASS_RE.match(line):
+        return False
+    if any(_ROLE_TOKEN.match(word.strip(" .,:;")) for word in line.split()):
+        return False
+    # «Иванов И.И.» / «Иванов Иван Иванович» — подписант, а не наименование;
+    # одно слово («Корпус») подписью не считается.
+    if _NAME_RE.fullmatch(line) and (" " in line or "." in line):
+        return False
+    if re.match(r"^(?:ООО|АО|ПАО|ЗАО|ИП|ФГУП|ОАО)\b", line):
+        return False
+    if re.search(r"(?:адрес|тел\.|телефон|факс|инн|огрн|масштаб|лист\s*\d)", line, re.I):
+        return False
+
+    return True
+
+
+def parse_header(text: str) -> dict:
+    """Реквизиты до таблицы: designation, name, spec_number, document_type, status, mass.
+
+    Значения — кандидаты из текста OCR, не документ-достоверные: оператор видит
+    их на карточке и может исправить (Header XML/JSON содержит их как есть плюс
+    поле source).
+    """
+    lines = [_squash(ln) for ln in (text or "").splitlines() if _squash(ln)]
+    area = " ".join(lines)[:6000]
+    designation = ""
+    spec_number = ""
+    name = ""
+    m = _SPEC_NO_RE.search(area)
+    if m:
+        spec_number = m.group(1).rstrip(".,;:-")[:64]
+        if _DESIGNATION_RE.fullmatch(spec_number):
+            designation = spec_number
+    document_type = ""
+    for line in lines:
+        doc = _DOC_TYPE_RE.match(line)
+        if doc:
+            document_type = _squash(doc.group(1)).capitalize()[:64]
+            break
+    if not designation:
+        for line in lines:
+            if _DOC_TYPE_RE.match(line) or _STATUS_RE.match(line):
+                continue
+            candidate = _DESIGNATION_RE.search(line)
+            if candidate and len(candidate.group(0)) >= 8:
+                designation = candidate.group(0)[:64]
+                break
+    if spec_number:
+        # Наименование — строка сразу после «СПЕЦИФИКАЦИЯ № …» (или в той же
+        # строке после номера), до первой служебной строки. В OCR-таблице
+        # основная надпись часто сжата в одну строку: «… № 41-ПЗ   Корпус   Разраб. Иванов И.И.»
+        for i, line in enumerate(lines):
+            if spec_number not in line:
+                continue
+            tail = line.split(spec_number, 1)[1].strip(" .,:;-")
+            for cell in split_cells(tail):
+                if _looks_like_name(cell):
+                    name = cell[:255]
+                    break
+            if not name:
+                for following in lines[i + 1:i + 4]:
+                    for cell in split_cells(following):
+                        if _looks_like_name(cell):
+                            name = cell[:255]
+                            break
+                    if name:
+                        break
+            break
+    if not name:
+        # Без номера: первая «похожая на наименование» строка после шапки-типа.
+        for i, line in enumerate(lines):
+            if _looks_like_name(line) and (i > 0 or document_type == ""):
+                name = line[:255]
+                break
+    status = ""
+    for line in lines:
+        st = _STATUS_RE.match(line)
+        if st:
+            status = _squash(st.group(1)).capitalize()[:64]
+            break
+    mass = None
+    mass_unit = "kg"
+    mm = _MASS_RE.search(area)
+    if mm:
+        try:
+            mass = float(mm.group(1).replace(",", "."))
+        except ValueError:
+            mass = None
+        if mm.group(2):
+            mass_unit = {"кг": "kg", "kg": "kg", "г": "g", "g": "g", "т": "t", "t": "t"}.get(mm.group(2).lower(), "kg")
+
+    return {
+        "designation": designation, "name": name, "spec_number": spec_number,
+        "document_type": document_type, "status": status,
+        "mass": mass, "mass_unit": mass_unit if mass is not None else None,
+        "people": _header_people(text),
+    }
+
+
+# --- Раздел (Section) между листами ------------------------------------------
+# Заголовок раздела может стоять один раз на листе, где раздел начинается, а
+# продолжение таблицы на следующем листе печатается без него (или с
+# «Продолжение таблицы»). Если такая строка — первая после шапки на новом
+# листе, раздел НЕ начинается заново: позиция относится к предыдущему разделу
+# (иначе «Материалы» первого листа «съедал» бы детали второго). Если на листе
+# повторно напечатан тот же заголовок раздела, раздел продолжается штатно.
+CONTINUATION_MARKS = re.compile(
+    r"^(?:продолжение(?:\s+таблицы)?|прод\.?\s*табл\w*|лист\s*\d+|таблица\s+\d+)\b", re.I)
+
+
+_SECTION_TITLES = {name for _, name in SECTION_CANON}
+
+
+def _section_title(text: str) -> bool:
+    """Строка — канонический заголовок раздела ГОСТ 2.106 («Детали», «Материалы»)?"""
+    stripped = text.strip(" .:;-")
+    if not (2 <= len(stripped) <= 64) or not re.fullmatch(r"[А-ЯЁа-яё][А-ЯЁа-яё\s\-()]{1,62}", stripped):
+        return False
+    return section_canon(stripped) in _SECTION_TITLES
+
+
+def continued_section(previous: str | None, found: str | None, at_page_top: bool) -> bool:
+    """Строка-раздел — хвост раздела с прошлого листа, а не новый раздел?"""
+    if not previous or not at_page_top:
+        return False
+    if not found:
+        # заголовок без распознаваемого имени — не повод менять раздел
+        return True
+    return section_canon(previous) == section_canon(found)
+
+
+def mark_section_source(rows: list[dict]) -> None:
+    """section_source: 'document' — раздел напечатан рядом со строкой, 'inherited' — с прошлого листа."""
+    previous_page = None
+    for row in rows:
+        page = row.get("page")
+        if page is not None and previous_page is not None and page != previous_page:
+            row["section_source"] = "inherited"
+        else:
+            row["section_source"] = "document"
+        previous_page = page if page is not None else previous_page
 
 
 def normalize_levels(rows: list[dict]) -> None:
