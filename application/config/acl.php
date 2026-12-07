@@ -53,6 +53,7 @@ return [
     'prx150.admin' => ['admin'],
     'prx450.view' => ['login'],
     'prx451.view' => ['login'],
+    'prx452.ui' => ['login'],
     'prx595.users.admin' => ['admin'],
     'prx597.admin' => ['admin'],
     'prx560.admin' => ['admin'],

@@ -328,5 +328,5 @@ python3 .tools/doc_budget_lint.py                          # бюджет док
   строке), `JOURNAL.md` — хронология по датам, `RULES.md` — полный текст
   правил с разбором случаев (пример: prx667_graph3d, prx676_mcphub). Читать
   спутники по разделам: `context_pack.py section "<заголовок>" --path <файл>`.
-* `docs/integrations/api.md` — внешние ключи, scope и журнал API; `document-ocr.md` — OCR-шлюз и Tesseract; `data-detection.md` — поиск секретов и ПДн через Presidio (prx451).
+* `docs/integrations/api.md` — внешние ключи, scope и журнал API; `document-ocr.md` — OCR-шлюз и Tesseract; `data-detection.md` — поиск секретов и ПДн через Presidio (prx451); `helpdesk-classification.md` — классификация заявок хелпдеска (prx452).
 * `docs/VALIDATION.md` — история проверок и инцидентов.

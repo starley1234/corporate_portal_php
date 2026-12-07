@@ -13,6 +13,7 @@ def test_only_active_handlers_are_registered():
         "doc.merge.audit",
         "specflow.parse",
         "specbench.run",
+        "helpdesk.classify",
         "echo",
         "embeddings.index",
         "llm.summarize",

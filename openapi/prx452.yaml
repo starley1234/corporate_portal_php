@@ -1,0 +1,223 @@
+openapi: 3.1.0
+info:
+  title: PRX helpdesk classification
+  version: 1.0.0
+  description: >-
+    Asynchronous classification of a helpdesk ticket: exactly one category in
+    every category slice. The LLM (prx120 worker, channel helpdesk.classify)
+    returns only an option number per slice; the category name is taken from
+    the client's own input, so an invented category is impossible. If the model
+    cannot pick a valid option for every slice after two repair passes, the job
+    fails with classification_incomplete — partial results are never returned.
+    Without category_slices the 41 default slices are used (GET default-slices).
+    Ticket text is kept in private storage for PRX452_TTL_HOURS and is never
+    logged. Requires the prx452.classify scope; jobs are visible only to the
+    key that created them.
+paths:
+  /api/v1/helpdesk-classifications:
+    post:
+      operationId: classifyTicket
+      summary: Queue a ticket for classification
+      security:
+        - ApiKey: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 8–128 chars [A-Za-z0-9._:-]. Same key and same normalized body → same job_id; same key, other body → 409.
+          schema: {type: string, pattern: '^[A-Za-z0-9._:-]{8,128}$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassifyRequest'
+            example:
+              ticket_data: {ticket_id: 1001, content: "Не запускается 1С ERP на складе, ошибка лицензии с утра."}
+              category_slices:
+                - {id: 6, name: Тип запроса по смыслу, categories: [Настройка ПО, Конфигурация системы, Поддержка]}
+                - {id: 30, name: Тип ПО/системы, categories: [1C ERP, CRM-система, Helpdesk]}
+      responses:
+        '202':
+          description: Queued (or the same job for an idempotent replay).
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Accepted'}
+              example: {job_id: 347, status: queued, status_url: /api/v1/helpdesk-classifications/347}
+        '400':
+          description: >-
+            invalid_json, invalid_idempotency_key, ticket_data_required, invalid_ticket_id,
+            content_required, invalid_encoding, invalid_category_slices (details.field, details.reason),
+            too_many_slices, too_many_categories.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '409':
+          description: idempotency_conflict, idempotency_key_expired.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '413':
+          description: content_too_large (details.max_chars), request_too_large. Text is never truncated.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '415':
+          description: json_required.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '429':
+          description: rate_limited (per-key limit, Retry-After) or budget_exceeded.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '503':
+          description: worker_not_configured, storage_unavailable.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  /api/v1/helpdesk-classifications/{job_id}:
+    get:
+      operationId: getClassification
+      summary: Job status and result
+      security:
+        - ApiKey: []
+      parameters:
+        - {name: job_id, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Poll until status is succeeded, failed or canceled.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Status'}
+              example:
+                job_id: 347
+                status: succeeded
+                attempt: 1
+                ticket_id: 1001
+                slices_count: 2
+                result:
+                  ticket_id: 1001
+                  assigned_categories:
+                    - {slice_id: 6, slice_name: Тип запроса по смыслу, selected_category: Поддержка}
+                    - {slice_id: 30, slice_name: Тип ПО/системы, selected_category: 1C ERP}
+                expires_at: '2026-12-08T07:20:22+00:00'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          description: not_found — unknown, expired or created by another key.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  /api/v1/helpdesk-classifications/default-slices:
+    get:
+      operationId: getDefaultSlices
+      summary: The 41 slices used when category_slices is omitted
+      security:
+        - ApiKey: []
+      responses:
+        '200':
+          description: Default slices.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [category_slices]
+                properties:
+                  category_slices: {type: array, items: {$ref: '#/components/schemas/Slice'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+components:
+  securitySchemes:
+    ApiKey:
+      type: http
+      scheme: bearer
+      description: prx150 key with prx452.classify scope and per-key rate limit.
+  responses:
+    Unauthorized:
+      description: unauthorized — missing, unknown, revoked or expired key.
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Forbidden:
+      description: forbidden — key lacks prx452.classify (details.required_scope); key_revoked, key_expired.
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    MethodNotAllowed:
+      description: method_not_allowed; see the Allow header.
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    ClassifyRequest:
+      type: object
+      required: [ticket_data]
+      properties:
+        ticket_data:
+          type: object
+          required: [ticket_id, content]
+          properties:
+            ticket_id:
+              description: Integer ≥ 0 or a string of digits without leading zeros.
+              oneOf: [{type: integer, minimum: 0}, {type: string, pattern: '^(0|[1-9][0-9]{0,17})$'}]
+            content:
+              type: string
+              description: Ticket text, up to PRX452_MAX_CONTENT_CHARS (default 20000) Unicode characters after trimming.
+        category_slices:
+          description: Omit or null for the defaults. Up to PRX452_MAX_SLICES (100) slices, unique ids.
+          type: [array, 'null']
+          minItems: 1
+          items: {$ref: '#/components/schemas/Slice'}
+    Slice:
+      type: object
+      required: [id, name, categories]
+      properties:
+        id: {type: integer, minimum: 0}
+        name: {type: string, minLength: 1, maxLength: 200}
+        categories:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: Unique labels; a single-option slice is filled without the model.
+          items: {type: string, minLength: 1, maxLength: 200}
+    Accepted:
+      type: object
+      required: [job_id, status, status_url]
+      properties:
+        job_id: {type: integer}
+        status: {type: string, enum: [queued]}
+        status_url: {type: string}
+    Status:
+      type: object
+      required: [job_id, status, attempt, ticket_id, slices_count, result, expires_at]
+      properties:
+        job_id: {type: integer}
+        status: {type: string, enum: [queued, running, succeeded, failed, canceled]}
+        attempt: {type: integer}
+        ticket_id: {type: integer}
+        slices_count: {type: integer}
+        result:
+          oneOf:
+            - {type: 'null'}
+            - $ref: '#/components/schemas/Result'
+        expires_at: {type: string, format: date-time}
+        error:
+          type: object
+          description: Present when status is failed.
+          properties:
+            code:
+              type: string
+              description: >-
+                classification_incomplete, llm_config, llm_unavailable, file_unavailable, worker_auth,
+                worker_endpoint_unavailable, worker_config, lease_lost, invalid_result, worker_lost,
+                worker_crash_loop, job_timeout, job_failed.
+    Result:
+      type: object
+      required: [ticket_id, assigned_categories]
+      properties:
+        ticket_id: {type: integer}
+        assigned_categories:
+          type: array
+          description: One entry per input slice, in input order.
+          items:
+            type: object
+            required: [slice_id, slice_name, selected_category]
+            properties:
+              slice_id: {type: integer}
+              slice_name: {type: string}
+              selected_category: {type: string}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code]
+          properties:
+            code: {type: string}
+            details: {type: object}
