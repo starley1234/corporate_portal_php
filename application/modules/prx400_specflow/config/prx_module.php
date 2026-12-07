@@ -17,7 +17,7 @@ return [
     'href' => '/prx400_specflow',
     'group' => 'ИИ-сервисы',
     'icon' => 'fas fa-table-list',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx400.view',
     'short' => 'Скан спецификации/BOM → шаблон → проверенная таблица и JSON для ERP',
     'status' => 'beta',

@@ -101,7 +101,7 @@ class SpecflowCatalogImportTest extends TestCase
 
             // Права: без prx400.run импорт закрыт до чтения файла.
             try {
-                Service_Prx400_CatalogImport::from_upload(new Prx_Actor(1, ['login']), ['error' => UPLOAD_ERR_OK, 'tmp_name' => $file], TRUE);
+                Service_Prx400_CatalogImport::from_upload(new Prx_Actor(1, ['hr_viewer']), ['error' => UPLOAD_ERR_OK, 'tmp_name' => $file], TRUE);
                 $this->fail('ожидался forbidden');
             } catch (Prx400_Error $e) {
                 $this->assertSame('forbidden', $e->getMessage());

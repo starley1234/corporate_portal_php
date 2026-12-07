@@ -18,7 +18,7 @@ class Controller_Prx400_Ui extends Controller_Base
         parent::before();
         if ( ! $this->can(Policy_Prx400_Spec::VIEW_ACL))
         {
-            throw HTTP_Exception::factory(403, 'Оцифровка спецификаций доступна администратору');
+            throw HTTP_Exception::factory(403, 'Нет доступа к разделу «Оцифровка спецификаций»');
         }
         $this->response->headers('Cache-Control', 'no-store');
         // Формы модуля шлют только скаляры (файлы — в $_FILES): массив в
@@ -109,6 +109,8 @@ class Controller_Prx400_Ui extends Controller_Base
             'filters' => Service_Prx400_Rows::FILTERS,
             'csrf' => Security::token(),
             'flash' => $this->flash(),
+            // Монитор воркеров — инструмент администратора.
+            'can_monitor' => $this->can('prx120.monitor'),
         ]);
     }
 

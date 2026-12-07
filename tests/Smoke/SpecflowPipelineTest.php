@@ -88,7 +88,8 @@ class SpecflowPipelineTest extends TestCase
             $user->create();
             $this->user_id = (int) $user->id;
             $admin = new Prx_Actor($this->user_id, ['admin']);
-            $plain = new Prx_Actor($this->user_id, ['login']);
+            $plain = new Prx_Actor($this->user_id, ['hr_viewer']); // роль без prx400.view
+            $employee = new Prx_Actor($this->user_id + 1, ['login']);
 
             [$key, $token] = Service_Prx150_Keys::create('specflow owner', [Service_Prx400_Specs::SCOPE], 600, NULL, $this->user_id);
             [$other, $other_token] = Service_Prx150_Keys::create('specflow other', [Service_Prx400_Specs::SCOPE], 600, NULL, $this->user_id);
@@ -115,6 +116,7 @@ class SpecflowPipelineTest extends TestCase
             $this->assertSame('queued', json_decode($response->body(), TRUE)['status']);
             $this->assertSame('queued', $service->card($admin, $spec_id)['spec']['status']);
             $this->expect_error(static fn () => $service->card($plain, $spec_id), 'forbidden', 403);
+            $this->assertSame('queued', $service->card($employee, $spec_id)['spec']['status']); // login — рабочее место
             $listed = array_column($service->listing($admin, ['per' => 200])['rows'], 'owner_name', 'id');
             $this->assertSame('API-ключ #'.$key, $listed[$spec_id] ?? NULL);
 

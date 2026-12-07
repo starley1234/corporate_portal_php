@@ -53,6 +53,8 @@ class Prx451DetectionTest extends TestCase
         $this->assertSame('Prx451_Page', ($page->matches(Request::factory('prx451_data_detection')) ?: [])['controller'] ?? NULL);
 
         $this->assertTrue(Prx_Acl::check(['admin'], 'prx451.view'));
-        $this->assertFalse(Prx_Acl::check(['login'], 'prx451.view'));
+        $this->assertTrue(Prx_Acl::check(['login'], 'prx451.view'));
+        $this->assertFalse(Prx_Acl::check([], 'prx451.view'));
+        $this->assertFalse(Prx_Acl::check(['login'], 'prx150.admin'));
     }
 }

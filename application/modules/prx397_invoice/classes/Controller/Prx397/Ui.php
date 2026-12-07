@@ -5,7 +5,7 @@ class Controller_Prx397_Ui extends Controller_Base
     public function before()
     {
         parent::before();
-        if ( ! $this->can('prx397.ui')) throw HTTP_Exception::factory(403, 'Поля из счёта доступны администратору');
+        if ( ! $this->can('prx397.ui')) throw HTTP_Exception::factory(403, 'Нет доступа к разделу «Поля из счёта»');
         $this->response->headers('Cache-Control', 'no-store');
         $this->set_title('Поля из счёта');
     }

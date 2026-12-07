@@ -7,7 +7,7 @@ return [
     'href' => '/prx396_pdf_chunks',
     'group' => 'ИИ-сервисы',
     'icon' => 'fas fa-file-pdf',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx396.ui',
     'short' => 'Асинхронный API: большой PDF → текст по частям с продолжением после сбоя',
     'status' => 'beta',

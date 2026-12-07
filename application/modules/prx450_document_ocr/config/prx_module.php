@@ -5,7 +5,7 @@
  *
  * Модуль работает главным образом как API: потребитель получает ключ prx150,
  * адрес /api/v1/document-ocr/parse и контракт «multipart file → Markdown».
- * Страница /prx450_document_ocr — админская проверка сервиса.
+ * Страница /prx450_document_ocr — проверка сервиса для сотрудников (сведения о шлюзе — только админу).
  */
 return [
     'id' => 450,
@@ -18,7 +18,7 @@ return [
     'group' => 'ИИ-сервисы',
     'sort' => 450,
     'status' => 'beta',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx450.view',
     'created_at' => '2026-11-23',
     'api' => ['/api/v1/document-ocr/parse'],

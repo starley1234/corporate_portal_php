@@ -15,6 +15,9 @@
  *       'lead'    => 'Что делает страница — одной-двумя фразами.', // необязательно
  *   ]); ?>
  *
+ * acl: необязательный ключ application/config/acl.php — кнопка видна только
+ * тем, у кого есть право (например 'prx150.admin' для ссылок в API-доступ).
+ *
  * role: cta — создать/сохранить, process — запустить/вычислить,
  * secondary — вторичное (по умолчанию), danger — удалить. Без href кнопка
  * становится <button type="button">. Тексты экранируются, html — как есть.
@@ -25,6 +28,34 @@ $ph_title = isset($title) ? (string) $title : '';
 $ph_pill = isset($pill) ? array_values((array) $pill) : [];
 $ph_actions = isset($actions) ? (array) $actions : [];
 $ph_lead = isset($lead) ? (string) $lead : '';
+// Право для необязательного 'acl' у кнопки: роли текущего пользователя
+// читаются один раз и только если кнопка с 'acl' есть.
+$ph_actor = NULL;
+$ph_can = function (string $ability) use (&$ph_actor): bool {
+    if ($ph_actor === NULL)
+    {
+        $ph_actor = Prx_Actor::guest();
+        try
+        {
+            $ph_user = Auth::instance()->get_user();
+            if ($ph_user)
+            {
+                $ph_user_roles = [];
+                foreach ($ph_user->roles->find_all() as $ph_role)
+                {
+                    $ph_user_roles[] = (string) $ph_role->name;
+                }
+                $ph_actor = Prx_Actor::fromUser($ph_user, $ph_user_roles);
+            }
+        }
+        catch (Throwable $e)
+        {
+            // сбой Auth — кнопка с 'acl' просто не показывается
+        }
+    }
+
+    return $ph_actor->can($ability);
+};
 $ph_roles = [
     'cta' => 'prx-btn-cta',
     'process' => 'prx-btn-process',
@@ -75,6 +106,7 @@ $ph_roles = [
         <div class="flex flex-wrap items-center gap-2">
 <?php foreach ($ph_actions as $ph_action): ?>
 <?php $ph_action = (array) $ph_action; ?>
+<?php if (isset($ph_action['acl']) && ! $ph_can((string) $ph_action['acl'])) continue; ?>
 <?php if (isset($ph_action['html'])): ?>
             <?php echo $ph_action['html']; ?>
 

@@ -32,7 +32,9 @@ extraction_check(Policy_Prx395_Extraction::ownerId($admin), -7);
 extraction_check(Policy_Prx395_Extraction::ownerId($key), 7);
 foreach ([new Prx_Actor(0, ['admin']), new Prx150_Principal(0, 'invalid', NULL, ['*']), new Prx150_Principal(-7, 'invalid', NULL, ['*'])] as $guest)
     extraction_denied(fn() => Policy_Prx395_Extraction::ownerId($guest), 401);
-foreach ([new Prx_Actor(7, ['login']), new Prx_Actor(7, ['hr_admin']), new Prx150_Principal(7, 'other', 2, ['prx450.parse']), new class implements Prx_Principal { public function organizationId(): ?int { return 2; } }] as $other)
+// Сотрудник (login, 03.12.2026) работает в UI и видит только свои задания.
+extraction_check(Policy_Prx395_Extraction::ownerId(new Prx_Actor(7, ['login'])), -7);
+foreach ([new Prx_Actor(7, ['hr_admin']), new Prx150_Principal(7, 'other', 2, ['prx450.parse']), new class implements Prx_Principal { public function organizationId(): ?int { return 2; } }] as $other)
     extraction_denied(fn() => Policy_Prx395_Extraction::ownerId($other), 403);
 extraction_check(Policy_Prx395_Extraction::ownerId(new Prx150_Principal(7, 'internal', NULL, ['*'])), 7);
 extraction_check($key->hasScope('prx395.extract'), TRUE);
@@ -45,7 +47,7 @@ extraction_denied(fn() => Service_Prx150_Keys::require_scope(['id' => 7, 'scopes
 // Без конструктора: отказ должен произойти до обращения к БД/очереди/файлам.
 $service = (new ReflectionClass(Service_Prx395_Extraction::class))->newInstanceWithoutConstructor();
 extraction_denied(fn() => $service->submit(Prx_Actor::guest(), 'x', NULL), 401);
-extraction_denied(fn() => $service->status(new Prx_Actor(7, ['login']), 1), 403);
+extraction_denied(fn() => $service->status(new Prx_Actor(7, ['hr_admin']), 1), 403);
 foreach ([7, -7, ['id' => 7]] as $forged) {
     try { $service->status($forged, 1); throw new RuntimeException('Scalar owner accepted'); }
     catch (TypeError $e) { $checks++; }

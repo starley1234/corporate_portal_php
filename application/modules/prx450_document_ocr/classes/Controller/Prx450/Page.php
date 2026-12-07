@@ -22,7 +22,7 @@ class Controller_Prx450_Page extends Controller_Base
 
         if ( ! $this->can('prx450.view'))
         {
-            throw HTTP_Exception::factory(403, 'Распознавание документов доступно администратору');
+            throw HTTP_Exception::factory(403, 'Нет доступа к разделу «Распознавание документов»');
         }
 
         $this->set_title('Распознавание документов');
@@ -67,6 +67,8 @@ class Controller_Prx450_Page extends Controller_Base
             'result' => $result,
             'error'  => $error,
             'csrf'   => Security::token(),
+            // Адрес шлюза, ключ и переменные .env — сведения администратора.
+            'show_infra' => $this->actor()->isAdmin(),
         ]);
     }
 }

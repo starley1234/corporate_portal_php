@@ -36,7 +36,7 @@ $check_labels = [
         'title' => 'Поля из счёта',
         'pill' => ['Асинхронный сервис · prx397', 'fa-file-invoice'],
         'lead' => 'PDF счёта или УПД → OCR → структурированные поля и проверки. Текст документа не сохраняется в БД.',
-        'actions' => [['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary']],
+        'actions' => [['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary', 'acl' => 'prx150.admin']],
     ]); ?>
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div class="min-w-0 space-y-5">
@@ -84,7 +84,7 @@ $check_labels = [
 <?php if ($pending AND ! empty($stale)): ?>
                 <div class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100" role="alert">
                     <i class="fas fa-triangle-exclamation mr-1.5" aria-hidden="true"></i><?php echo HTML::chars((string) $stale); ?>
-                    Проверьте воркеры (workers/.env: WORKER_API_URL и WORKER_API_TOKEN) или <a class="font-semibold underline" href="/prx120_jobs">монитор очереди</a>.
+                    <?php if ($can_monitor): ?>Проверьте воркеры (workers/.env: WORKER_API_URL и WORKER_API_TOKEN) или <a class="font-semibold underline" href="/prx120_jobs">монитор очереди</a>.<?php else: ?>Сообщите администратору: воркер не берёт задачу.<?php endif; ?>
                 </div>
 <?php endif; ?>
                 <?php if ($state==='queued'): ?><p class="prx-hint mt-2">Ожидаем воркер канала <code>invoice.extract</code>.</p><?php endif; ?>

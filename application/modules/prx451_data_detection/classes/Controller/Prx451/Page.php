@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * /prx451_data_detection — админская проверка поиска чувствительных данных.
+ * /prx451_data_detection — проверка текста и файлов для сотрудников.
  *
  * Та же услуга, что и в API, через сессию и CSRF: текст или файл → таблица
  * находок, подсветка в тексте и JSON-ответ. Ничего не сохраняется; страница
@@ -27,7 +27,7 @@ class Controller_Prx451_Page extends Controller_Base
         }
         parent::before();
 
-        $this->actor()->require('prx451.view', 'Поиск чувствительных данных доступен администратору');
+        $this->actor()->require('prx451.view', 'Нет доступа к разделу «Поиск чувствительных данных»');
 
         $this->set_title('Поиск чувствительных данных');
         $this->set_module_nav([
@@ -95,6 +95,8 @@ class Controller_Prx451_Page extends Controller_Base
             'preview' => $preview,
             'error' => $error,
             'csrf' => Security::token(),
+            // Адрес контейнера, ключ и переменные .env — сведения администратора.
+            'show_infra' => $this->actor()->isAdmin(),
         ]);
     }
 }

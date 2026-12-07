@@ -35,7 +35,7 @@ $next_part = $batch['next_part'] ?? NULL;
         'title' => 'Большие PDF по частям',
         'pill' => ['Асинхронный сервис · prx396', 'fa-file-pdf'],
         'lead' => 'Большой PDF → текст по частям через очередь и Python-воркер. Обработка продолжается с места остановки после таймаута или рестарта воркера.',
-        'actions' => [['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary']],
+        'actions' => [['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary', 'acl' => 'prx150.admin']],
     ]); ?>
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div class="min-w-0 space-y-5">
@@ -110,7 +110,7 @@ $next_part = $batch['next_part'] ?? NULL;
             <?php endif; ?>
         </div>
         <aside class="min-w-0 space-y-5" aria-label="Подключение API">
-<?php echo View::factory('prx396/api_help', ['limits' => $limits, 'rate_limit' => $rate_limit]); ?>
+<?php echo View::factory('prx396/api_help', ['limits' => $limits, 'rate_limit' => $rate_limit, 'admin_hints' => ! empty($can_monitor)]); ?>
         </aside>
     </div>
 </div>

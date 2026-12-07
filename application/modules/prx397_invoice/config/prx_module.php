@@ -8,7 +8,7 @@ return [
     'href' => '/prx397_invoice',
     'group' => 'ИИ-сервисы',
     'icon' => 'fas fa-file-invoice',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx397.ui',
     'short' => 'PDF счёта/УПД → распознавание → структурированные поля и проверки',
     'status' => 'beta',

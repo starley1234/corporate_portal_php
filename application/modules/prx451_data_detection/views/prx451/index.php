@@ -3,7 +3,7 @@
 /**
  * Проверка поиска чувствительных данных: текст или файл → находки, подсветка, JSON.
  *
- * Переменные: $config, $health, $result, $preview, $error, $old, $csrf.
+ * Переменные: $config, $health, $result, $preview, $error, $old, $csrf, $show_infra.
  */
 $fmt = function (int $bytes): string {
     return $bytes >= 1048576 ? number_format($bytes / 1048576, 0, ',', ' ').' МиБ' : number_format($bytes / 1024, 0, ',', ' ').' КиБ';
@@ -37,8 +37,8 @@ $json = $result ? json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_S
         'pill'   => ['prx451 · Microsoft Presidio', 'fa-user-secret'],
         'lead'   => 'Найдите пароли, токены, API-ключи, персональные, финансовые и сетевые данные в тексте или коде. Данные не маскируются и не сохраняются.',
         'actions'=> [
-            ['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary'],
-            ['label' => 'Документация', 'href' => '/prx150_api_hub/docs', 'icon' => 'fa-book', 'role' => 'secondary'],
+            ['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary', 'acl' => 'prx150.admin'],
+            ['label' => 'Документация', 'href' => '/prx150_api_hub/docs', 'icon' => 'fa-book', 'role' => 'secondary', 'acl' => 'prx150.admin'],
         ],
     ]); ?>
 
@@ -230,17 +230,23 @@ $json = $result ? json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_S
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Состояние</dt><dd><?php echo $health['ok']
                         ? '<span class="prx-badge prx-badge-ok"><span class="prx-dot"></span>отвечает · '.(int) $health['ms'].' мс</span>'
                         : '<span class="prx-badge prx-badge-err"><span class="prx-dot"></span>'.HTML::chars($health['code']).'</span>'; ?></dd></div>
+                    <?php if ( ! empty($show_infra)): ?>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Адрес</dt><dd class="break-all text-right font-mono text-xs text-gray-800 dark:text-gray-100"><?php echo HTML::chars($config['base_url']); ?>/analyze</dd></div>
+                    <?php endif; ?>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Таймаут</dt><dd class="tabular-nums"><?php echo (int) $config['timeout']; ?> с на фрагмент · <?php echo (int) $config['total_timeout']; ?> с всего</dd></div>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Фрагмент</dt><dd class="tabular-nums"><?php echo $fmt((int) $config['chunk_bytes']); ?> · ×<?php echo (int) $config['concurrency']; ?> параллельно</dd></div>
+                    <?php if ( ! empty($show_infra)): ?>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Ключ контейнера</dt><dd><?php echo $config['has_key'] ? '<span class="prx-badge prx-badge-ok"><span class="prx-dot"></span>задан</span>' : '<span class="prx-badge prx-badge-wait"><span class="prx-dot"></span>не нужен</span>'; ?></dd></div>
+                    <?php endif; ?>
                 </dl>
-                <p class="prx-hint mt-3">Меняется в <code>.env</code>: <code>PRX451_PRESIDIO_URL</code>, <code>PRX451_LANGUAGES</code>, <code>PRX451_PRESIDIO_TIMEOUT</code>. Контейнер — <code>docker compose --profile presidio up -d</code>.</p>
+                <?php if ( ! empty($show_infra)): ?>
+                <p class="prx-hint mt-3">Меняется в <code>.env</code>: <code>PRX451_PRESIDIO_URL</code>, <code>PRX451_LANGUAGES</code>, <code>PRX451_PRESIDIO_TIMEOUT</code>. Запуск контейнера — <code>docker run -d -p 4000:3000 mcr.microsoft.com/presidio-analyzer</code>, подробнее — <code>docs/integrations/data-detection.md</code>.</p>
+                <?php endif; ?>
             </section>
 
             <section class="prx-card">
                 <h2 class="prx-h3">API для потребителя</h2>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Ключ выдаётся в <a class="prx-link" href="/prx150_api_hub">API-доступе</a> со scope <code>prx451.analyze</code>.</p>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Ключ со scope <code>prx451.analyze</code> выдаёт администратор<?php if ( ! empty($show_infra)): ?> в <a class="prx-link" href="/prx150_api_hub">API-доступе</a><?php endif; ?>.</p>
                 <pre class="mt-3 overflow-auto rounded-lg bg-gray-900 p-3 text-xs leading-5 text-gray-100"><code>POST /api/v1/data-detection/analyze
 Authorization: Bearer prx_…
 Content-Type: application/json

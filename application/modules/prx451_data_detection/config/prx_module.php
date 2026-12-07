@@ -5,7 +5,7 @@
  *
  * Модуль работает главным образом как API: потребитель получает ключ prx150 со
  * scope prx451.analyze и адрес /api/v1/data-detection/analyze. Страница
- * /prx451_data_detection — админская проверка сервиса.
+ * /prx451_data_detection — проверка текста и файлов для сотрудников.
  */
 return [
     'id' => 451,
@@ -18,7 +18,7 @@ return [
     'group' => 'ИИ-сервисы',
     'sort' => 451,
     'status' => 'beta',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx451.view',
     'created_at' => '2026-12-03',
     'keywords' => 'presidio pii dlp секреты пароли токены api-ключи jwt персональные данные паспорт карты iban утечки',

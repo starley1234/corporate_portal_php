@@ -83,7 +83,7 @@ $job_stage_text = trim((string) ($job_stage['stage'] ?? ''));
     <div id="prx400-pipeline" class="prx-flash prx-flash-info mt-4<?php echo $pipeline_pending ? '' : ' hidden'; ?>" role="status">
         <i class="fas fa-circle-notch fa-spin"></i>
         <span>Разбор идёт: <?php echo $job_stage_text !== '' ? HTML::chars($job_stage_text) : 'задача в очереди воркера'; ?> — статусы обновляются автоматически. Время: <span data-prx-clock data-prx-from="<?php echo (int) $pipeline_since; ?>" class="font-mono tabular-nums"><?php echo $pipeline_clock; ?></span></span>
-        <a href="/prx120/monitor" class="prx-link ml-2 text-sm">Монитор воркеров →</a>
+        <?php if ( ! empty($can_monitor)): ?><a href="/prx120/monitor" class="prx-link ml-2 text-sm">Монитор воркеров →</a><?php endif; ?>
     </div>
 
     <div class="mt-5 flex flex-wrap items-center gap-3">
