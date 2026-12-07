@@ -31,7 +31,12 @@ final class Prx400_Format {
      */
     public static function negotiate(Request $request, array $supported = self::SUPPORTED): string
     {
-        $format = strtolower(trim((string) $request->query('format')));
+        $query_format = $request->query('format');
+        if ($query_format !== NULL && ! is_scalar($query_format))
+        {
+            throw new Prx400_Error('invalid_field', 400, ['field' => 'format']);
+        }
+        $format = strtolower(trim((string) ($query_format ?? '')));
         if ($format !== '')
         {
             if ( ! in_array($format, self::SUPPORTED, TRUE))

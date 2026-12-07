@@ -41,6 +41,8 @@ class Controller_Prx400_Api extends Controller_Prx150_Machine
     protected const SCOPE = Service_Prx400_Specs::SCOPE;
     /** Поля тела, где допустим список скаляров. */
     private const LIST_FIELDS = ['quantities', 'events'];
+    /** Режимы GET /export; csv/xlsx — бинарные, aggregate — JSON. */
+    private const EXPORT_FORMATS = ['json', 'xml', 'csv', 'xlsx', 'aggregate'];
 
     /** Формат текущего ответа (согласуется один раз на запрос). */
     private ?string $format = NULL;
@@ -52,7 +54,22 @@ class Controller_Prx400_Api extends Controller_Prx150_Machine
     public function _json_response($data, $code = 200)
     {
         $this->auto_render = FALSE;
-        $format = $this->format();
+        try
+        {
+            $format = $this->format();
+        }
+        catch (Prx400_Error $e)
+        {
+            // Не даём ошибке согласования формата сорвать сериализацию другой
+            // ошибки (например, invalid_field для ?format[]=xml). Если само
+            // действие прошло успешно — возвращаем ошибку формата как 400.
+            $format = $this->format ?? Prx400_Format::JSON;
+            if ((int) $code < 400)
+            {
+                $data = $e->payload();
+                $code = $e->getCode();
+            }
+        }
         if ($format === Prx400_Format::XML)
         {
             $this->response->status($code)
@@ -329,6 +346,9 @@ class Controller_Prx400_Api extends Controller_Prx150_Machine
                     ->body(Service_Prx400_Xml::render($spec, $rows));
                 return;
             case 'aggregate':
+                // `aggregate` selects a JSON report, not a response-format value.
+                // It is explicit, so it overrides Accept just like ?format=json.
+                $this->format = Prx400_Format::JSON;
                 $this->_json_response(['spec_id' => $id, 'bom' => $bom, 'items' => Service_Prx400_Export::aggregate($rows, $bom)]);
                 return;
             case 'csv':
@@ -339,7 +359,7 @@ class Controller_Prx400_Api extends Controller_Prx150_Machine
                     Service_Prx400_Export::xlsx($spec, $rows, $bom));
                 return;
         }
-        throw new Prx400_Error('invalid_format', 400);
+        throw new Prx400_Error('invalid_format', 400, ['allowed' => self::EXPORT_FORMATS]);
     }
 
     private function file(int $id): void
