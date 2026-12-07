@@ -63,11 +63,13 @@ return [
 
     // Справочник НСИ — подключаемый источник (Prx400_Catalog_Provider):
     //  local — таблица prx_400_catalog (импорт CSV/XLSX, правка в UI);
-    //  http  — внешний справочник по REST-контракту (README, «Внешний НСИ»):
+    //  http  — внешний справочник (README, «Внешний НСИ»): POST {url}
+    //          {"search": "…"} → массив позиций (≤15, nsi_erp_okb_*);
     //          только чтение; память сопоставлений и матчинг — те же.
     'catalog' => [
         // Неизвестное значение не подменяется на local: фабрика ответит catalog_config.
         'provider'   => trim((string) getenv('PRX400_CATALOG_PROVIDER')) ?: 'local',
+        // Полный адрес эндпоинта поиска, например https://nsi.local/rsc/nsi_search_api.
         'url'        => trim((string) getenv('PRX400_CATALOG_URL')),
         'token'      => trim((string) getenv('PRX400_CATALOG_TOKEN')),
         'timeout_ms' => $integer(getenv('PRX400_CATALOG_TIMEOUT_MS'), 3000, 200, 30000),

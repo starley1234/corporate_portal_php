@@ -15,7 +15,7 @@
  * XML в ответ отдаёт:
  *  - ровно документ ProductSpecification (сервис вызвал $subject('xml'));
  *  - оболочку ответа вместо JSON-конверта — {@see self::envelope()}
- *    (ошибки, статусы, списки): <Response><Error code=…/>…</Response>.
+ *    (ошибки, статусы, списки, rows, правки): <Response><error code=…/>…</Response>.
  */
 final class Prx400_Format {
 

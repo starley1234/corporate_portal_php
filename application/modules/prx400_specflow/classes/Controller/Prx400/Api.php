@@ -30,9 +30,11 @@
  * свои спецификации; чужая — 404. Ключ/scope/лимит/журнал — respond().
  *
  * Формат ответа: XML по ?format=xml или Accept: application/xml (см.
- * Prx400_Format). Документные ответы (spec, rows, export=json|xml) отдают
- * ProductSpecification, остальные — оболочку <Response>. По умолчанию JSON;
- * csv/xlsx — только у export (бинарный поток).
+ * Prx400_Format). Документ ProductSpecification отдают карточка
+ * разобранной спецификации (GET <id> после разбора) и export (json|xml);
+ * остальные ответы (статусы до разбора, rows, списки, правки, ошибки) —
+ * оболочка <Response>. По умолчанию JSON; csv/xlsx — только у export
+ * (бинарный поток).
  */
 class Controller_Prx400_Api extends Controller_Prx150_Machine
 {

@@ -15,13 +15,13 @@
 |   Работа оператора | 94 | 1,1 КБ |
 |   Цвета строк (Confidence Scoring) — `Service_Prx400_Match::row_status` | 105 | 0,8 КБ |
 |   Справочник НСИ | 116 | 1,1 КБ |
-|   Внешний НСИ | 128 | 0,8 КБ |
-|   Выгрузки | 138 | 0,4 КБ |
-|   Конфигурация | 144 | 0,4 КБ |
-|   Внешнее API (prx150) | 150 | 3,1 КБ |
-|   Хранение | 188 | 0,7 КБ |
-|   Тесты и качество | 196 | 1,2 КБ |
-|   Деплой | 209 | 0,8 КБ |
+|   Внешний НСИ | 128 | 1,3 КБ |
+|   Выгрузки | 142 | 0,8 КБ |
+|   Конфигурация | 152 | 0,4 КБ |
+|   Внешнее API (prx150) | 158 | 3,4 КБ |
+|   Хранение | 199 | 0,7 КБ |
+|   Тесты и качество | 207 | 1,2 КБ |
+|   Деплой | 220 | 0,8 КБ |
 <!-- context-index:end -->
 ## Режимы и шаблоны распознавания
 - `ocr`: текстовый слой/OCR → детерминированный поиск таблицы по шаблону.
@@ -126,11 +126,15 @@ CSV/XLSX (1С, MDM, Excel; `Service_Prx400_CatalogImport`). Первая стр�
 `PRX400_CATALOG_IMPORT_MAX_ROWS`, `PRX400_CATALOG_IMPORT_MAX_BYTES`.
 
 ## Внешний НСИ
-`PRX400_CATALOG_PROVIDER=http` + `PRX400_CATALOG_URL` (+ `_TOKEN`,
-`_TIMEOUT_MS`) — матчинг и подбор кодов идут во внешний справочник
-(MDM/1С/SAP-шлюз) по контракту:
-`GET {url}/search?q=&limit=` → `{"items": [{code, name, unit, okei_code?, keywords?}]}`,
-`GET {url}/items/<code>` → позиция | 404. Только чтение: добавление/импорт
+`PRX400_CATALOG_PROVIDER=http` + `PRX400_CATALOG_URL` (полный адрес
+эндпоинта поиска; `+ _TOKEN`, `_TIMEOUT_MS`) — матчинг, подбор и проверка
+кодов идут во внешний справочник (НСИ ERP) по контракту: `POST {url}` с телом
+`{"search": "<текст>"}` → массив найденных позиций, не больше 15 шт:
+код — `nsi_erp_okb_code`, наименование — `nsi_erp_okb_desc` (фолбэк —
+`nsi_erp_okb_name`), единица — `nsi_erp_okb_unit`; записи с
+`nsi_erp_okb_delete = "1"` пропускаются. Отдельного эндпоинта «позиция по
+коду» нет: `by_code` (ручной выбор кода, память сопоставлений) — тот же
+поиск с точным совпадением кода. Только чтение: добавление/импорт
 в prx400 отключены (409 `catalog_readonly`), сбой источника — 503
 `catalog_unavailable`, а не «все позиции новые». Память сопоставлений
 остаётся локальной. Другой источник — реализация `Prx400_Catalog_Provider`.
@@ -169,8 +173,11 @@ webhook) и `prx400.review` (работа с позициями); `Authorization
 3. Позиции: `GET …/<id>/rows?filter=`, `PATCH|DELETE …/rows/<row>`,
    `POST …/rows/<row>/verify|code|split`, `POST …/rows`, `POST
    …/<id>/rows-batch|verify-bulk|rematch|finish|relaunch`; выгрузки `GET
-   …/<id>/export?format=json|csv|xlsx|aggregate&bom=`, исходники `GET
-   …/<id>/files/<n>`; поиск в НСИ `GET /api/v1/spec-catalog?q=`.
+   …/<id>/export?format=json|xml|csv|xlsx|aggregate&bom=`, исходники `GET
+   …/<id>/files/<n>`; поиск в НСИ `GET /api/v1/spec-catalog?q=`. Формат
+   ответа — `?format=json|xml` или `Accept` (см. раздел «Выгрузки»;
+   документные ответы в XML — `ProductSpecification`, остальные —
+   `<Response>`), полный контракт с примерами — `/prx400_specflow/api-docs`.
    `rematch` — заново сопоставить с НСИ строки без решения оператора (после
    импорта/обновления справочника). Если НСИ не ответил во время разбора,
    строки принимаются без сопоставления с предупреждением `catalog_unavailable`
