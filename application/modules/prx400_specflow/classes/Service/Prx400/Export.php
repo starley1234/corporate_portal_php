@@ -1,9 +1,10 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * Экспорт спецификации: JSON по схеме приёмника (meta + positions + audit),
- * CSV для быстрой ручной выгрузки, XLSX (позиции, закупочная ведомость,
- * сводка) и агрегат «к закупке» (одинаковые позиции сложены).
+ * Экспорт спецификации: JSON по схеме приёмника (meta + header + sections +
+ * positions + audit), XML (ProductSpecification — Service_Prx400_Xml), CSV для
+ * быстрой ручной выгрузки, XLSX (позиции, закупочная ведомость, сводка) и
+ * агрегат «к закупке» (одинаковые позиции сложены).
  * Только детерминированные преобразования записанных строк.
  *
  * Иерархия BOM: position — номер «1.2.3», level, parent_row_id. Агрегат
@@ -40,11 +41,17 @@ final class Service_Prx400_Export {
             'match_score' => isset($match['score']) ? (float) $match['score'] : NULL,
             'match_via' => $code !== '' ? (string) ($match['via'] ?? (empty($match['manual']) ? 'fuzzy' : 'manual')) : NULL,
             'section' => (string) ($r['section'] ?? ''),
+            // Откуда взят раздел: 'inherited' — заголовок напечатан на прошлом
+            // листе спецификации (продолжение раздела), иначе — рядом со строкой.
+            'section_source' => (string) ($r['section_source'] ?? 'document'),
             'quantity' => $r['qty'] !== NULL ? (float) $r['qty'] : NULL,
             'unit' => (string) $r['unit'],
             'okei_unit_code' => (string) ($match['okei_code'] ?? ''),
             'unit_price' => $r['unit_price'] !== NULL ? (float) $r['unit_price'] : NULL,
             'total_price' => $r['total_price'] !== NULL ? (float) $r['total_price'] : NULL,
+            // Производный признак: найдена ли позиция в справочнике НСИ. Не
+            // колонка БД — считается из match, чтобы не расходиться с кодом.
+            'in_catalog' => (int) ($match['catalog_id'] ?? 0) > 0 OR $code !== '',
             'verification_status' => ! empty($r['verified']) ? 'verified' : (string) $r['status'],
             'warnings' => array_values(array_filter(array_map(
                 static fn ($f): string => is_array($f) ? (string) ($f['type'] ?? '') : '', $flags), static fn (string $w): bool => $w !== '')),
@@ -97,6 +104,9 @@ final class Service_Prx400_Export {
 
         return [
             'meta' => self::meta($spec),
+            // Реквизиты изделия (Header XML). Формат один на XML и JSON.
+            'header' => Service_Prx400_Xml::header($spec, $rows),
+            'sections' => Service_Prx400_Xml::sections(array_map(static fn (array $r): array => self::position($r), $rows)),
             'document_metadata' => is_array($math['metadata'] ?? NULL) ? $math['metadata'] : [],
             'parse_warnings' => is_array($math['warnings'] ?? NULL) ? $math['warnings'] : [],
             'positions' => array_map(static fn (array $r): array => self::position($r), $rows),

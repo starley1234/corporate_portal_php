@@ -82,6 +82,7 @@ def result_body(tpl: dict, hits: list[str], text: str, info: dict, pages: int, r
         "text_sha256": parse.text_sha256(text),
         "rows": result["rows"],
         "math": result["math"],
+        "header": result.get("header") or {},
         "metadata": result.get("metadata") or [],
         "warnings": sorted(set(warnings)),
         "stats": {"via": stats.get("via") or "ocr", "pages_processed": stats.get("pages_processed")},
@@ -229,6 +230,10 @@ async def _run(ctx: HandlerContext, payload: dict, headers: dict, url: str, job_
             result = {
                 "rows": rows,
                 "math": merge_math([p["result"]["math"] for p in parts]),
+                # Header — реквизиты изделия: у многофайловой спецификации они
+                # печатаются на первом листе, поэтому значения берутся из файла,
+                # где поле распознано (первое непустое), а не только из первого.
+                "header": merge_header([p["result"].get("header") or {} for p in parts]),
                 "metadata": [dict(m, file_no=p["file_no"]) for p in parts for m in p["result"].get("metadata", [])],
                 "stats": {"via": vias.pop() if len(vias) == 1 else "mixed",
                           "pages_processed": sum(p["result"]["stats"]["pages_processed"] for p in parts)
@@ -240,6 +245,31 @@ async def _run(ctx: HandlerContext, payload: dict, headers: dict, url: str, job_
             await ctx.progress("store")
             await job_api.post_result(client, url + "/result", body)
             return {"status": "done", "job_id": job_id, "files": len(parts)}
+
+
+HEADER_FIELDS = ("designation", "name", "spec_number", "document_type", "status", "mass", "mass_unit")
+
+
+def merge_header(headers: list[dict]) -> dict:
+    """Header многофайловой спецификации: первое непустое значение поля, подписанты — объединение."""
+    merged: dict = {}
+    for header in headers:
+        for key in HEADER_FIELDS:
+            value = (header or {}).get(key)
+            if merged.get(key) in (None, "", 0) and value not in (None, ""):
+                merged[key] = value
+        people = (header or {}).get("people") or []
+        if people:
+            merged.setdefault("people", [])
+            for person in people:
+                if isinstance(person, dict) and person not in merged["people"]:
+                    merged["people"].append(person)
+    if "mass" in merged and "mass_unit" not in merged:
+        merged["mass_unit"] = "kg"
+    if merged.get("mass") is None:
+        merged.pop("mass", None)
+        merged.pop("mass_unit", None)
+    return merged
 
 
 async def _parse_file(ctx: HandlerContext, path: Path, mode: str, templates: list[dict], forced_tpl: dict | None,
@@ -311,6 +341,9 @@ async def _parse_file(ctx: HandlerContext, path: Path, mode: str, templates: lis
         raise PermanentJobError("header_not_found")
     if result is None or not result["rows"]:
         raise PermanentJobError("no_rows")
+    # Заголовок документа есть и на vision-пути (реквизиты — не часть таблицы),
+    # поэтому пустой блок гарантирован, а не выпадает из контракта.
+    result.setdefault("header", {})
     if len(result["rows"]) > lim["max_rows"]:
         raise PermanentJobError("result_too_large")
 

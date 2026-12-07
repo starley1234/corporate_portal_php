@@ -7,6 +7,10 @@
  *                                                     без n — файл 1, совместимость)
  *   POST /prx400_specflow/worker/<job_id>/result  — позиции или {error_code}
  * Номер попытки X-PRX-Worker-Attempt обязателен и сверяется с очередью.
+ *
+ * Формат ответа — как у внешнего API (Prx400_Format): ?format=xml или
+ * Accept: application/xml отдают ту же структуру в оболочке <Response>.
+ * Сам воркер JSON не просит — поведение по умолчанию не меняется.
  */
 class Controller_Prx400_Worker extends Controller
 {
@@ -49,7 +53,7 @@ class Controller_Prx400_Worker extends Controller
     {
         $this->respond(function () {
             $this->require_method(Request::GET);
-            $this->_json_response(['ok' => TRUE, 'module' => Service_Prx400_Specs::MODULE]);
+            $this->respond_format(['ok' => TRUE, 'module' => Service_Prx400_Specs::MODULE]);
         });
     }
 
@@ -74,7 +78,7 @@ class Controller_Prx400_Worker extends Controller
             $body = json_decode($raw, TRUE);
             if ( ! is_array($body)) throw new Prx400_Error('invalid_result', 400);
 
-            $this->_json_response((new Service_Prx400_Pipeline)->store_result($job_id, $attempt, $body));
+            $this->respond_format((new Service_Prx400_Pipeline)->store_result($job_id, $attempt, $body));
         });
     }
 
@@ -82,5 +86,32 @@ class Controller_Prx400_Worker extends Controller
     {
         $this->response->status($status)->headers('Content-Type', 'application/json; charset=utf-8')
             ->body(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Ответ в формате запроса. Ошибки формата отдаём как есть (JSON): воркер —
+     * внутренний клиент, и разбирать <Response> ему незачем.
+     */
+    private function respond_format(array $data, int $status = 200): void
+    {
+        try
+        {
+            if (Prx400_Format::negotiate($this->request) === Prx400_Format::XML)
+            {
+                $this->response->status($status)
+                    ->headers('Content-Type', Prx400_Format::content_type(Prx400_Format::XML))
+                    ->body(Prx400_Format::envelope($data, Prx400_Format::XML));
+
+                return;
+            }
+        }
+        catch (Prx400_Error $e)
+        {
+            // Неизвестный формат: у воркера это протокольная ошибка клиента.
+            $this->_json_response($e->payload(), $e->getCode());
+
+            return;
+        }
+        $this->_json_response($data, $status);
     }
 }

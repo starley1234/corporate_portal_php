@@ -49,6 +49,9 @@ class _Row(BaseModel):
     unit: str = Field(default="", description="Единица измерения (шт., компл. …)")
     unit_price: float | None = Field(default=None, description="Цена за единицу, если есть")
     total_price: float | None = Field(default=None, description="Сумма, если есть")
+    mass: float | None = Field(default=None, description="Масса позиции, если в документе есть графа «Масса»")
+    material: str = Field(default="", description="Материал, если в документе есть графа «Материал»/«Марка материала»")
+    note: str = Field(default="", description="Примечание строки, если в документе есть графа «Примечание»")
 
 
 class _Page(BaseModel):
@@ -162,7 +165,8 @@ async def extract(path: Path, pages: int, tpl: dict | None, lim: dict, progress)
         image = await _render_page(path, page, "prx400_v")
         prompt = (
             f"Страница {page} из {pages} спецификации. {hint}. "
-            "Извлеки строки позиций (поля pos/pos_path/level/section/raw_name/code_doc/qty/unit/unit_price/total_price). "
+            "Извлеки строки позиций (поля pos/pos_path/level/section/raw_name/code_doc/qty/unit/unit_price/total_price"
+            "/mass/material/note, если такие графы есть). "
             "Раздел (section) неси из заголовков страницы; продолжение многострочного наименования — "
             "в raw_name той же строки."
         )
@@ -192,6 +196,12 @@ async def extract(path: Path, pages: int, tpl: dict | None, lim: dict, progress)
                 "unit_price": r.unit_price, "total_price": r.total_price,
                 "flags": [],
             }
+            if isinstance(r.mass, (int, float)) and 0 <= float(r.mass) < 1e9:
+                row["mass"] = float(r.mass)
+            for key, limit in (("material", 255), ("note", 255)):
+                value = (getattr(r, key) or "").strip()
+                if value:
+                    row[key] = value[:limit]
             if isinstance(r.level, int) and 0 <= r.level <= 20:
                 row["level"] = r.level
             rows.append(row)

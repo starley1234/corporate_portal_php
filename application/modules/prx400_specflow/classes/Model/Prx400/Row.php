@@ -37,11 +37,11 @@ class Model_Prx400_Row {
             'INSERT INTO prx_400_rows
                 (spec_id, seq, section, pos, raw_name, code_doc, qty, unit,
                  unit_price, total_price, flags, match, status,
-                 parent_id, level, pos_path, file_no, page, origin,
+                 parent_id, level, pos_path, file_no, page, origin, section_source,
                  verified, verified_by, verified_at)
              VALUES (:spec, :seq, :section, :pos, :name, :code, :qty, :unit,
                  :price, :total, CAST(:flags AS jsonb), CAST(:match AS jsonb), :status,
-                 :parent, :level, :path, :file_no, :page, :origin,
+                 :parent, :level, :path, :file_no, :page, :origin, :section_source,
                  :verified, :verified_by, CAST(:verified_at AS timestamptz))
              RETURNING id',
             [
@@ -64,6 +64,7 @@ class Model_Prx400_Row {
                 ':file_no' => max(1, (int) ($r['file_no'] ?? 1)),
                 ':page' => isset($r['page']) ? (int) $r['page'] : NULL,
                 ':origin' => (string) ($r['origin'] ?? 'parsed'),
+                ':section_source' => ($r['section_source'] ?? '') === 'inherited' ? 'inherited' : 'document',
                 ':verified' => ! empty($r['verified']),
                 ':verified_by' => ! empty($r['verified']) && isset($r['verified_by']) ? (int) $r['verified_by'] : NULL,
                 ':verified_at' => ! empty($r['verified']) ? (string) ($r['verified_at'] ?? date('c')) : NULL,
@@ -134,6 +135,13 @@ class Model_Prx400_Row {
     }
 
     /** Флаги, сопоставление и статус после пересчёта сервисом. */
+    /** Откуда раздел строки (document|inherited) — см. pgMigration_010. */
+    public static function set_section_source(int $id, string $source): int
+    {
+        return Prx_Db::execute('UPDATE prx_400_rows SET section_source = :s WHERE id = :id',
+            [':id' => $id, ':s' => $source === 'inherited' ? 'inherited' : 'document']);
+    }
+
     public static function set_assessment(int $id, array $flags, ?array $match, string $status): int
     {
         return Prx_Db::execute(
@@ -238,6 +246,7 @@ class Model_Prx400_Row {
         }
         $r['pos_path'] = (string) ($r['pos_path'] ?? '');
         $r['origin'] = (string) ($r['origin'] ?? 'parsed');
+        $r['section_source'] = (string) ($r['section_source'] ?? 'document') === 'inherited' ? 'inherited' : 'document';
 
         return $r;
     }

@@ -134,8 +134,10 @@ def parse_html(text, tpl):
     mapping = None
     width = None
     section = None
+    section_page = None  # лист, где раздел напечатан в последний раз
     found = False
     for page, chunk in enumerate(text.split('\f'), 1):
+        page_start = True  # до первой строки таблицы на этом листе
         parser = Tables()
         parser.feed(chunk)
         for table in parser.tables:
@@ -180,11 +182,21 @@ def parse_html(text, tpl):
                 texts = [c['text'] for c in original]
                 if any(re.match(r'^(?:разраб|разряд|пров|проб|нач\s*отд|нач\s*сам|н\s*контр|утв|учб|умб)', p._norm(t)) for t in texts):
                     break
-                if not pos and name and p._norm(name) in {'документация', 'комплексы', 'сборочные единицы', 'детали', 'стандартные изделия', 'прочие изделия', 'материалы', 'комплекты'}:
-                    section = name
+                if not pos and name and p.section_canon(name) in {
+                        'Документация', 'Комплексы', 'Сборочные единицы', 'Детали',
+                        'Стандартные изделия', 'Прочие изделия', 'Материалы', 'Комплекты'}:
+                    # Раздел, начатый на прошлом листе, продолжается: заголовок
+                    # на новом листе (эхо) не должен «переоткрывать» раздел.
+                    if p.continued_section(section, name, page_start) and section_page != page:
+                        pass
+                    else:
+                        section = p.section_canon(name)
+                        section_page = page
+                    page_start = False
                 elif pos:
                     path = pos.group(1)
                     row = {'pos': int(path.rsplit('.', 1)[-1]), 'pos_path': path, 'section': section,
+                           'section_source': 'inherited' if section_page is not None and section_page < page else 'document',
                            'raw_name': name, 'code_doc': vals.get('code_doc', ''), 'qty': p.to_number(vals.get('qty')),
                            'unit': vals.get('unit') or columns.get('unit', {}).get('default', ''),
                            'unit_price': p.to_number(vals.get('unit_price')), 'total_price': p.to_number(vals.get('total_price')),
@@ -195,6 +207,7 @@ def parse_html(text, tpl):
                             row['level'] = level
                     rows.append(row)
                     row_pages.add(page)
+                    page_start = False
                 elif name and not vals.get('code_doc') and rows and rows[-1]['page'] == page and rows[-1]['section'] == section:
                     rows[-1]['raw_name'] = (rows[-1]['raw_name'] + ' ' + name).strip()[:4000]
     if not found:

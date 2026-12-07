@@ -28,12 +28,79 @@
  *
  * Тело — JSON (Content-Type: application/json) или форма. Ключ видит только
  * свои спецификации; чужая — 404. Ключ/scope/лимит/журнал — respond().
+ *
+ * Формат ответа: XML по ?format=xml или Accept: application/xml (см.
+ * Prx400_Format). Документные ответы (spec, rows, export=json|xml) отдают
+ * ProductSpecification, остальные — оболочку <Response>. По умолчанию JSON;
+ * csv/xlsx — только у export (бинарный поток).
  */
 class Controller_Prx400_Api extends Controller_Prx150_Machine
 {
     protected const SCOPE = Service_Prx400_Specs::SCOPE;
     /** Поля тела, где допустим список скаляров. */
     private const LIST_FIELDS = ['quantities', 'events'];
+
+    /** Формат текущего ответа (согласуется один раз на запрос). */
+    private ?string $format = NULL;
+
+    /**
+     * Ответ в согласованном формате: JSON — как Base::_json_response, XML —
+     * тот же JSON-конверт в оболочке <Response>. Base не трогаем: он общий.
+     */
+    public function _json_response($data, $code = 200)
+    {
+        $this->auto_render = FALSE;
+        $format = $this->format();
+        if ($format === Prx400_Format::XML)
+        {
+            $this->response->status($code)
+                ->headers('Content-Type', Prx400_Format::content_type(Prx400_Format::XML))
+                ->headers('Vary', 'Accept')
+                ->body(Prx400_Format::envelope(is_array($data) ? $data : ['value' => $data], Prx400_Format::XML));
+
+            return;
+        }
+        $this->response->status($code)
+            ->headers('Content-Type', Prx400_Format::content_type(Prx400_Format::JSON))
+            ->headers('Vary', 'Accept')
+            ->body(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /** Формат для этого запроса; ошибка invalid_format — тоже в нём. */
+    private function format(): string
+    {
+        if ($this->format === NULL)
+        {
+            try
+            {
+                $this->format = Prx400_Format::negotiate($this->request);
+            }
+            catch (Prx400_Error $e)
+            {
+                // Клиент просил неизвестный формат: ответ — XML, если он им назван,
+                // иначе JSON; иначе потребитель не прочитает причину.
+                $this->format = Prx400_Format::accept($this->request) === Prx400_Format::XML ? Prx400_Format::XML : Prx400_Format::JSON;
+                throw $e;
+            }
+        }
+
+        return $this->format;
+    }
+
+    /** Ответ-документ спецификации в выбранном формате (JSON — схема приёмника). */
+    private function document_response(array $spec, array $rows, int $code = 200): void
+    {
+        if ($this->format() === Prx400_Format::XML)
+        {
+            $this->response->status($code)
+                ->headers('Content-Type', Prx400_Format::content_type(Prx400_Format::XML))
+                ->headers('Vary', 'Accept')
+                ->body(Service_Prx400_Xml::render($spec, $rows));
+
+            return;
+        }
+        $this->_json_response(Service_Prx400_Export::json($spec, $rows), $code);
+    }
 
     public function action_index(): void
     {
@@ -163,7 +230,22 @@ class Controller_Prx400_Api extends Controller_Prx150_Machine
             return;
         }
         $this->require_method(Request::GET);
-        $this->_json_response($service->status($this->principal(), $id));
+        $status = $service->status($this->principal(), $id);
+        if ($this->format() === Prx400_Format::XML)
+        {
+            // Статус до разбора — оболочка (результата ещё нет); после —
+            // ProductSpecification, а статус работы приезжает в атрибутах корня.
+            if ( ! isset($status['result']))
+            {
+                $this->_json_response($status);
+                return;
+            }
+            // Спецификация уже прочитана status() с проверкой прав — второй
+            // запрос к БД не нужен, строки берём как в JSON-схеме.
+            $this->document_response(Model_Prx400_Spec::get($id), Model_Prx400_Row::for_spec($id));
+            return;
+        }
+        $this->_json_response($status);
     }
 
     private function rows(int $id): void
@@ -226,12 +308,23 @@ class Controller_Prx400_Api extends Controller_Prx150_Machine
     {
         $this->require_method(Request::GET);
         [$spec, $rows] = (new Service_Prx400_Specs)->export($this->principal(), $id);
-        $format = (string) ($this->request->query('format') ?: 'json');
+        $format = strtolower(trim((string) ($this->request->query('format'))));
+        if ($format === '')
+        {
+            // ?format пуст — формат выбирает Accept (как у остальных методов).
+            $this->document_response($spec, $rows);
+            return;
+        }
         $bom = (string) ($this->request->query('bom') ?: 'as_is');
         switch ($format)
         {
             case 'json':
                 $this->_json_response(Service_Prx400_Export::json($spec, $rows));
+                return;
+            case 'xml':
+                $this->response->status(200)
+                    ->headers('Content-Type', Prx400_Format::content_type(Prx400_Format::XML))
+                    ->body(Service_Prx400_Xml::render($spec, $rows));
                 return;
             case 'aggregate':
                 $this->_json_response(['spec_id' => $id, 'bom' => $bom, 'items' => Service_Prx400_Export::aggregate($rows, $bom)]);

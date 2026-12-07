@@ -59,9 +59,11 @@ foreach (['JobQueue/Maintenance', 'JobQueue/Monitor', 'JobQueue'] as $part) {
 require $root.'/application/modules/prx120_jobs/classes/Prx120/JobOutcome.php';
 require $module.'/classes/Prx400/Error.php';
 require $module.'/classes/Prx400/Messages.php';
+require $module.'/classes/Prx400/Check.php';
 require $module.'/classes/Prx400/Xlsx.php';
+require $module.'/classes/Prx400/Xml.php';
 require $root.'/application/classes/Prx/Spreadsheet.php';
-foreach (['Limits', 'Templates', 'Match', 'Checks', 'Pipeline', 'Specs', 'Export', 'Rows'] as $class) {
+foreach (['Limits', 'Templates', 'Match', 'Checks', 'Pipeline', 'Specs', 'Export', 'Xml', 'Rows'] as $class) {
     require $module.'/classes/Service/Prx400/'.$class.'.php';
 }
 Kohana::$config = new ContractConfig(require $module.'/config/prx400_specflow.php');

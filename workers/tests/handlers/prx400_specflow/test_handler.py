@@ -319,3 +319,29 @@ async def test_forced_template_reaches_ocr_parser(monkeypatch, tmp_path):
     out = await h._parse_file(_ctx(), tmp_path / "x.pdf", "ocr", [TPL], TPL, None, limits())
     assert out["tpl"] is TPL and out["hits"] == ["forced"]
     assert out["result"]["stats"]["via"] == "ocr"
+
+
+# --- Header многофайловой спецификации ---------------------------------------
+
+def test_merge_header_takes_first_non_empty_and_joins_people():
+    """Реквизиты напечатаны на первом листе; поля не теряются из-за пустого файла."""
+    merged = h.merge_header([
+        {},
+        {"designation": "АБВГ.301412.001", "name": "", "mass": None, "mass_unit": None,
+         "people": [{"role": "Разраб.", "name": "Иванов И.И.", "signed": None}]},
+        {"name": "Корпус прибора", "mass": 1.45, "mass_unit": "kg",
+         "people": [{"role": "Пров.", "name": "Петров П.П.", "signed": None}]},
+    ])
+    assert merged["designation"] == "АБВГ.301412.001" and merged["name"] == "Корпус прибора"
+    assert merged["mass"] == 1.45 and merged["mass_unit"] == "kg"
+    assert [p["name"] for p in merged["people"]] == ["Иванов И.И.", "Петров П.П."]
+    assert "mass" not in h.merge_header([{"mass": None}]), "нет массы — нет поля с единицей"
+    assert h.merge_header([{"mass": 2.0}])["mass_unit"] == "kg", "масса без единицы — килограммы"
+
+
+def test_result_body_always_has_header_block():
+    """Header есть в теле результата всегда: пустой блок не ломает приёмник."""
+    body = h.result_body(TPL, ["спецификация"], "текст", {}, 1, {"rows": [], "math": {}}, [])
+    assert body["header"] == {}
+    body = h.result_body(TPL, [], "", {}, 1, {"rows": [], "math": {}, "header": {"mass": 1.0}}, [])
+    assert body["header"] == {"mass": 1.0}

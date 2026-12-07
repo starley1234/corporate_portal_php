@@ -180,6 +180,9 @@ final class Service_Prx400_Rows
             }
             $flags = Service_Prx400_Checks::refresh($row, $match);
             Model_Prx400_Row::set_assessment($row_id, $flags, $match, Service_Prx400_Match::row_status($flags, $match));
+            // Оператор задал раздел сами — он теперь напечатан рядом со строкой,
+            // и «раздел с прошлого листа» больше не про эту позицию.
+            if (in_array('section', $changed, TRUE)) Model_Prx400_Row::set_section_source($row_id, 'document');
 
             return (int) $row['spec_id'];
         });

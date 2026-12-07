@@ -21,6 +21,7 @@
     "skip_line_patterns": ["^лист\\s", "^продолжение", "^форма\\s", "^утверждаю"],
     "totals_patterns": ["^итого", "^всего по ведомости", "^всего по разделу"],
     "section_patterns": ["^раздел\\s+\\d", "^секция\\s+\\d"],
+    "section_titles": true,
     "math_checks": [
       {"rule": "qty * unit_price == total_price", "tolerance": 0.01},
       {"rule": "sum(total_price) == totals.total_price", "tolerance": 0.01},

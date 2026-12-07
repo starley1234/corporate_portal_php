@@ -136,10 +136,14 @@ CSV/XLSX (1С, MDM, Excel; `Service_Prx400_CatalogImport`). Первая стр�
 остаётся локальной. Другой источник — реализация `Prx400_Catalog_Provider`.
 
 ## Выгрузки
-JSON (`meta, positions, audit`), CSV, XLSX (листы «Позиции», «Закупка»,
-«Сводка»), закупочная ведомость `aggregate`: одинаковые коды НСИ суммируются,
-сборки с составом не закупаются; `bom=per_parent` умножает количество на
-количество сборок выше.
+JSON (`meta, header, sections, positions, audit`) и XML (`ProductSpecification`:
+`Header` + `BillOfMaterials/Section/Item`), CSV, XLSX (листы «Позиции»,
+«Закупка», «Сводка»), закупочная ведомость `aggregate`: одинаковые коды НСИ
+суммируются, сборки с составом не закупаются; `bom=per_parent` умножает
+количество на количество сборок выше. Формат выбирает `?format=` (сильнее)
+или `Accept`; `Header` — реквизиты изделия, `Item@catalogMatched` — найдено ли
+в НСИ. Раздел, заголовок которого остался на прошлом листе, наследуется
+(`Section@source="inherited"`, флаг `section_inherited`).
 
 ## Конфигурация
 `config/prx400_specflow.php` — пороги матчинга и пределы из env с границами

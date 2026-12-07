@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from prx_workers.handlers.prx400_specflow import parse
+from prx_workers.handlers.prx400_specflow import html_table, parse
 
 TPL = json.loads("""
 {
@@ -196,3 +196,121 @@ def test_level_column_sap_style_normalized_from_minimum():
     rows = parse.parse(text, tpl)["rows"]
     assert [r["level"] for r in rows] == [0, 1, 1, 0]
     assert parse._level("3") == 3 and parse._level("...") == 3 and parse._level("abc") is None
+
+
+# --- Section между листами и Header документа --------------------------------
+
+SECTION_TEXT = """\
+СПЕЦИФИКАЦИЯ № АБВГ.301412.001
+Корпус прибора в сборе
+Масса: 1,45 кг
+Утверждено
+Разраб. Иванов И.И.
+Пров. Петров П.П.
+
+№      Наименование                        Тип, марка      Кол-во   Ед. изм.
+Детали
+1      Основание корпуса                   АБВГ.301412.002   1      шт.
+2      Втулка распорная                    АБВГ.711141.005   4      шт.
+\fЛист 2
+
+№      Наименование                        Тип, марка      Кол-во   Ед. изм.
+3      Крышка верхняя                      АБВГ.301412.010   1      шт.
+Материалы
+7      Клей герметизирующий                ГОСТ 18829-2017   15     г
+"""
+
+
+def _section_template():
+    tpl = json.loads(json.dumps(TPL))
+    tpl["table_rules"]["section_titles"] = True
+    return tpl
+
+
+def test_section_continues_across_pages_without_header_repeat():
+    """Заголовок раздела остался на предыдущем листе — строки не теряют раздел."""
+    rows = parse.parse(SECTION_TEXT, _section_template())["rows"]
+    assert [(r["pos_path"], r["section"], r["section_source"]) for r in rows] == [
+        ("1", "Детали", "document"),
+        ("2", "Детали", "document"),
+        ("3", "Детали", "inherited"),   # лист 2, заголовок остался на листе 1
+        ("7", "Материалы", "document"),  # новый раздел — снова document
+    ]
+    assert all(r["page"] == 1 for r in rows[:2]) and rows[2]["page"] == 2
+
+
+def test_section_titles_only_when_template_allows():
+    """Без section_titles короткая строка-продолжение не становится разделом."""
+    rows = parse.parse(SECTION_TEXT, TPL)["rows"]
+    assert [r["section"] for r in rows] == [None, None, None, None]
+    # «Детали» без номера не стало разделом — и не приклеилось к наименованию
+    assert rows[0]["raw_name"] == "Основание корпуса"
+
+
+def test_continued_section_rules():
+    assert parse.continued_section("Детали", "Детали", True) is True, "тот же раздел на новом листе"
+    assert parse.continued_section("Детали", "Раздел 3. Детали", True) is True, "канон по ГОСТ 2.106"
+    assert parse.continued_section("Детали", "Материалы", True) is False, "другой раздел — новый"
+    assert parse.continued_section("Детали", None, True) is True, "заголовок без имени не сбрасывает раздел"
+    assert parse.continued_section("Детали", "Детали", False) is False, "не на границе листа — обычный раздел"
+    assert parse.continued_section(None, "Детали", True) is False, "первый раздел документа"
+
+
+def test_section_canon():
+    assert parse.section_canon("Раздел 3. Детали") == "Детали"
+    assert parse.section_canon("СБОРОЧНЫЕ ЕДИНИЦЫ") == "Сборочные единицы"
+    assert parse.section_canon("Стандартные изделия (крепёж)") == "Стандартные изделия"
+    assert parse.section_canon("Особый раздел заказчика") == "Особый раздел заказчика"
+
+
+def test_header_of_document():
+    """Header: реквизиты до таблицы — обозначение, наименование, тип, статус, масса, подписанты."""
+    out = parse.parse(SECTION_TEXT, _section_template())
+    header = out["header"]
+    assert header["designation"] == "АБВГ.301412.001"
+    assert header["name"] == "Корпус прибора в сборе"
+    assert header["document_type"] == "Спецификация"
+    assert header["status"] == "Утверждено"
+    assert (header["mass"], header["mass_unit"]) == (1.45, "kg")
+    assert [(p["role"], p["name"]) for p in header["people"]] == [
+        ("Разраб", "Иванов И.И."), ("Пров", "Петров П.П.")]
+    assert all(p["signed"] is None for p in header["people"]), "подпись текстом не подтверждается"
+
+
+def test_header_status_is_not_signer():
+    """«Утверждено» — статус документа, а не роль подписанта."""
+    header = parse.parse_header("СПЕЦИФИКАЦИЯ № 41-ПЗ\nВентиляция цеха\nУтверждено\nРазраб. Сидоров А.Б.")
+    assert header["status"] == "Утверждено"
+    assert header["people"] == [{"role": "Разраб", "name": "Сидоров А.Б.", "signed": None}]
+    assert header["name"] == "Вентиляция цеха" and header["designation"] == ""
+
+
+def test_header_mass_units_and_absence():
+    assert parse.parse_header("Масса изделия 320 г")["mass_unit"] == "g"
+    assert parse.parse_header("Масса изделия 0,32 т")["mass_unit"] == "t"
+    assert parse.parse_header("СПЕЦИФИКАЦИЯ № 1")["mass"] is None
+
+
+def test_metadata_mirrors_header_for_html_path():
+    doc = parse.metadata_of("СПЕЦИФИКАЦИЯ № 41-ПЗ\nКорпус\nРазраб. Иванов И.И.")
+    assert doc[0]["designation"] == ""
+    assert doc[0]["title"] == "Корпус"
+    assert doc[0]["people"][0]["name"] == "Иванов И.И."
+
+
+def test_html_table_section_inherited_between_pages():
+    """HTML-OCR: раздел, начатый на листе 1, продолжается на листе 2 (заголовок повторён)."""
+    html = """<table>
+<tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед. изм.</th></tr>
+<tr><td></td><td>Детали</td><td></td><td></td></tr>
+<tr><td>1</td><td>Крышка</td><td>1</td><td>шт</td></tr>
+\f<table>
+<tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед. изм.</th></tr>
+<tr><td></td><td>Детали</td><td></td><td></td></tr>
+<tr><td>2</td><td>Основание</td><td>1</td><td>шт</td></tr>
+"""
+    rows = html_table.parse_html(html, TPL)["rows"]
+    assert [(r["pos_path"], r["section"], r["section_source"], r["page"]) for r in rows] == [
+        ("1", "Детали", "document", 1),
+        ("2", "Детали", "inherited", 2),  # заголовок повторился, но раздел тот же
+    ]
