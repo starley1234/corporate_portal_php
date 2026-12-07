@@ -48,6 +48,8 @@ return [
     'prx399.run' => ['login'],
     'prx400.view' => ['login'],
     'prx400.run' => ['login'],
+    // Все спецификации (не только свои) и правка справочника НСИ, памяти сопоставлений, шаблонов.
+    'prx400.admin' => ['admin'],
     'prx447.view' => ['login'],
     'prx447.run' => ['login'],
     'prx150.admin' => ['admin'],

@@ -6,15 +6,15 @@
  * человека и откуда код, замены автокодов оператором (ошибки матчинга), какие
  * поля правят (ошибки распознавания), кандидаты в НСИ.
  *
- * Данные по всем владельцам — только для UI с prx400.view (рабочее место),
- * не для API-ключа (ключ видит лишь свои записи).
+ * $owner — фильтр владельца (Policy_Prx400_Spec::list_owner): сотрудник видит
+ * качество по своим спецификациям, администратор и CLI (NULL) — по всем.
  */
 final class Service_Prx400_Quality
 {
-    public static function report(int $days): array
+    public static function report(int $days, ?int $owner = NULL): array
     {
-        $q = Model_Prx400_Edit::quality($days);
-        $journal = Model_Prx400_Edit::analytics($days);
+        $q = Model_Prx400_Edit::quality($days, $owner);
+        $journal = Model_Prx400_Edit::analytics($days, $owner);
         $rows = $q['rows'];
         $total = max(1, (int) ($rows['total'] ?? 0));
         $auto = (int) ($rows['via_code'] ?? 0) + (int) ($rows['via_memory'] ?? 0) + (int) ($rows['via_fuzzy'] ?? 0);
@@ -34,7 +34,7 @@ final class Service_Prx400_Quality
             ],
             'edited_fields' => array_map(static fn (array $f): array => ['field' => (string) $f['field'], 'edits' => (int) $f['n'], 'specs' => (int) $f['specs']], $journal['fields']),
             'code_changes' => array_map(static fn (array $c): array => ['from' => (string) $c['old_code'], 'to' => (string) $c['new_code'], 'n' => (int) $c['n']], $journal['code_changes']),
-            'catalog_gaps' => Model_Prx400_Edit::catalog_gaps($days),
+            'catalog_gaps' => Model_Prx400_Edit::catalog_gaps($days, 20, $owner),
         ];
     }
 }

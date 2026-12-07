@@ -7,7 +7,7 @@
  * пользовательские JSON — загрузка/удаление. Изменения применяются с новой
  * задачи разбора (шаблоны уезжают в payload).
  *
- * Переменные: $registry, $can_edit, $flash, $csrf.
+ * Переменные: $registry, $can_manage, $flash, $csrf.
  */
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
@@ -53,7 +53,7 @@
                             <pre class="mt-2 max-h-72 max-w-xl overflow-auto rounded-lg border border-gray-200 bg-white p-3 text-xs dark:border-gray-700 dark:bg-gray-900"><?php echo HTML::chars((string) json_encode($t['json'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre>
                         </details>
 <?php endif; ?>
-<?php if ($can_edit): ?>
+<?php if ($can_manage): ?>
                         <form method="post" action="/prx400_specflow/template_enable" class="inline">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                             <input type="hidden" name="code" value="<?php echo HTML::chars($t['code']); ?>">
@@ -78,8 +78,8 @@
 
         <aside class="prx-card">
             <h2 class="prx-h3">Загрузить шаблон</h2>
-<?php if ( ! $can_edit): ?>
-            <p class="prx-hint mt-3">Изменение библиотеки доступно с правом prx400.run.</p>
+<?php if ( ! $can_manage): ?>
+            <p class="prx-hint mt-3">Шаблоны загружает, включает и удаляет только администратор.</p>
 <?php else: ?>
             <form method="post" action="/prx400_specflow/templates" enctype="multipart/form-data" class="mt-4 space-y-3">
                 <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">

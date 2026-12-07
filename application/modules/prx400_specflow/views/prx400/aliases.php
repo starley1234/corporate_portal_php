@@ -7,7 +7,7 @@
  * решение забывается здесь (отзыв, история сохраняется).
  *
  * Переменные: $aliases, $total, $query, $page_no, $pages, $actor_names,
- * $can_edit, $flash, $csrf.
+ * $can_manage, $flash, $csrf.
  */
 $source_ru = ['operator' => 'оператор', 'api' => 'API', 'import' => 'импорт'];
 ?>
@@ -47,7 +47,7 @@ $source_ru = ['operator' => 'оператор', 'api' => 'API', 'import' => 'и�
                 <td class="tabular-nums"><?php echo (int) $a['hits']; ?></td>
                 <td class="whitespace-nowrap text-xs text-gray-500 dark:text-gray-400"><?php echo date('d.m.Y H:i', strtotime((string) $a['updated_at'])); ?></td>
                 <td class="text-right">
-<?php if ($can_edit): ?>
+<?php if ($can_manage): ?>
                     <form method="post" action="/prx400_specflow/alias_revoke/<?php echo (int) $a['id']; ?>" class="inline"><input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>"><button type="submit" class="prx-btn-secondary prx-btn-sm" data-prx-confirm="Следующие разборы перестанут подставлять этот код автоматически." data-prx-title="Забыть сопоставление?" data-prx-ok="Забыть"><i class="fas fa-eraser"></i>Забыть</button></form>
 <?php endif; ?>
                 </td>

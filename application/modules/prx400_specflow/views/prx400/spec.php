@@ -8,7 +8,7 @@
  * Переменные: $spec (status/error — действующие, с учётом очереди), $rows,
  * $files, $duplicates, $edits, $actor_names, $templates, $parse_modes,
  * $catalog_count, $catalog_provider, $catalog_writable, $bulk_verify_min,
- * $job_stage, $math, $file_ok, $can_edit, $filter, $filters, $csrf, $flash.
+ * $job_stage, $math, $file_ok, $can_edit, $can_manage (справочник НСИ), $filter, $filters, $csrf, $flash.
  */
 $mode_ru = ['ocr' => 'Точный OCR (без LLM)', 'ocr_vision' => 'OCR + Vision (фолбэк)', 'vision' => 'Vision (по страницам)'];
 $rows_editable = $can_edit && in_array($spec['status'], ['review', 'done'], TRUE);
@@ -340,7 +340,7 @@ $pos_label = static fn (array $r): string => $r['pos_path'] !== '' ? $r['pos_pat
                             <input type="search" name="code" autocomplete="off" required class="prx-input w-full text-xs" placeholder="наименование или код, Enter — назначить код" data-prx400-search data-seed="<?php echo HTML::chars(mb_substr((string) $r['raw_name'], 0, 80)); ?>">
                             <div class="mt-1 max-h-64 space-y-0.5 overflow-y-auto" data-prx400-results></div>
                         </form>
-<?php if ($catalog_writable AND $code === ''): ?>
+<?php if ($catalog_writable AND $code === '' AND $can_manage): ?>
                         <details class="mt-1">
                             <summary class="cursor-pointer text-gray-500 hover:underline">нет в справочнике — создать позицию</summary>
                             <form method="post" action="/prx400_specflow/catalog_item/<?php echo $rid; ?>" class="mt-1 w-72 space-y-1.5">

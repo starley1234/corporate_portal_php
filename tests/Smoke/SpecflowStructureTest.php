@@ -292,6 +292,14 @@ class SpecflowStructureTest extends TestCase
                 $this->assertStringContainsString('Узел крепления', $html, $filter);
             }
             $this->assertStringContainsString('sheet2.pdf', $html);
+            // «Создать позицию в НСИ» из строки — только администратору (prx400.admin).
+            $render = static fn (bool $manage): string => View::factory('prx400/spec', array_replace($service->card($admin, $spec_id), ['can_manage' => $manage]) + [
+                'filter' => 'all', 'filters' => Service_Prx400_Rows::FILTERS, 'csrf' => 'smoke', 'flash' => NULL,
+            ])->render();
+            $this->assertStringContainsString('/prx400_specflow/catalog_item/', $render(TRUE));
+            $plain = $render(FALSE);
+            $this->assertStringNotContainsString('/prx400_specflow/catalog_item/', $plain);
+            $this->assertStringContainsString('/prx400_specflow/code/', $plain, 'код из НСИ сотрудник назначает по-прежнему');
             $this->assertStringContainsString('/prx400_specflow/file/'.$spec_id.'?n=2#page=1', $html);
             $this->assertStringContainsString('Гайка М16', $html, 'журнал: добавленная строка');
             $html = View::factory('prx400/index', [
@@ -311,7 +319,7 @@ class SpecflowStructureTest extends TestCase
             $this->assertNotSame([], $aliases['rows'], 'ручной код запомнен как алиас');
             $html = View::factory('prx400/aliases', ['aliases' => $aliases['rows'], 'total' => $aliases['total'], 'query' => '', 'page_no' => 1,
                 'pages' => 1, 'actor_names' => Service_Prx400_Specs::actor_names(array_column($aliases['rows'], 'actor_id')),
-                'can_edit' => TRUE, 'csrf' => 'smoke', 'flash' => NULL])->render();
+                'can_manage' => TRUE, 'csrf' => 'smoke', 'flash' => NULL])->render();
             $this->assertStringContainsString('alias_revoke/', $html);
 
             // ---- Повторный разбор из review: решения переносятся, ручная строка остаётся
@@ -337,7 +345,7 @@ class SpecflowStructureTest extends TestCase
             $this->assertGreaterThan(0, $report['rates']['auto_coded']);
             $this->assertContains('split', array_column($report['edited_fields'], 'field'));
             $this->assertIsArray($report['catalog_gaps']);
-            $html = View::factory('prx400/quality', ['days' => 1, 'report' => $report, 'can_edit' => TRUE, 'catalog_writable' => TRUE])->render();
+            $html = View::factory('prx400/quality', ['days' => 1, 'report' => $report, 'can_manage' => TRUE, 'catalog_writable' => TRUE])->render();
             $this->assertStringContainsString('Кандидаты в НСИ', $html);
             $this->assertStringContainsString('Откуда коды НСИ', $html);
         }
@@ -394,7 +402,7 @@ class SpecflowStructureTest extends TestCase
             $html = View::factory('prx400/catalog', [
                 'catalog' => $provider->search('болт', 100), 'total' => 1, 'query' => 'болт', 'page_no' => 1, 'per' => 100,
                 'per_options' => [100], 'pages' => 1, 'import_report' => NULL, 'max_import' => '1 МБ', 'max_import_rows' => 10,
-                'can_edit' => TRUE, 'flash' => NULL, 'csrf' => 'smoke',
+                'can_manage' => TRUE, 'flash' => NULL, 'csrf' => 'smoke',
                 'catalog_provider' => $provider->name(), 'catalog_writable' => FALSE, 'catalog_count' => NULL,
             ])->render();
             $this->assertStringContainsString('EXT-1', $html);

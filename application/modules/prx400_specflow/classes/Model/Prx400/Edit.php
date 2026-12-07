@@ -29,20 +29,21 @@ class Model_Prx400_Edit {
      * Аналитика журнала за N дней (prx400:eval --journal): какие поля правят,
      * как часто меняют код НСИ после автопривязки.
      */
-    public static function analytics(int $days): array
+    public static function analytics(int $days, ?int $owner = NULL): array
     {
-        $params = [':d' => max(1, $days)];
-        $since = 'e.created_at >= now() - (CAST(:d AS int) * interval \'1 day\')';
+        $params = [':d' => max(1, $days), ':owner' => $owner];
+        $from = ' FROM prx_400_edits e JOIN prx_400_specs s ON s.id = e.spec_id';
+        $since = 'e.created_at >= now() - (CAST(:d AS int) * interval \'1 day\') AND (CAST(:owner AS BIGINT) IS NULL OR s.owner_id = CAST(:owner AS BIGINT))';
 
         return [
             'fields' => Prx_Db::select(
-                'SELECT e.field, count(*) AS n, count(DISTINCT e.spec_id) AS specs FROM prx_400_edits e
+                'SELECT e.field, count(*) AS n, count(DISTINCT e.spec_id) AS specs'.$from.'
                   WHERE '.$since.' GROUP BY e.field ORDER BY n DESC, e.field', $params),
             'code_changes' => Prx_Db::select(
-                'SELECT coalesce(e.old_value, \'\') AS old_code, coalesce(e.new_value, \'\') AS new_code, count(*) AS n
-                   FROM prx_400_edits e WHERE '.$since.' AND e.field = \'code\'
+                'SELECT coalesce(e.old_value, \'\') AS old_code, coalesce(e.new_value, \'\') AS new_code, count(*) AS n'.$from.'
+                  WHERE '.$since.' AND e.field = \'code\'
                   GROUP BY 1, 2 ORDER BY n DESC LIMIT 20', $params),
-            'specs' => (int) (Prx_Db::one('SELECT count(DISTINCT e.spec_id) AS c FROM prx_400_edits e WHERE '.$since, $params)['c'] ?? 0),
+            'specs' => (int) (Prx_Db::one('SELECT count(DISTINCT e.spec_id) AS c'.$from.' WHERE '.$since, $params)['c'] ?? 0),
         ];
     }
 
@@ -51,10 +52,10 @@ class Model_Prx400_Edit {
      * и происхождение кода у строк разобранных спецификаций. Ручная правка
      * после автопривязки — главный сигнал ошибок матчинга.
      */
-    public static function quality(int $days): array
+    public static function quality(int $days, ?int $owner = NULL): array
     {
-        $params = [':d' => max(1, $days)];
-        $since = 's.created_at >= now() - (CAST(:d AS int) * interval \'1 day\')';
+        $params = [':d' => max(1, $days), ':owner' => $owner];
+        $since = 's.created_at >= now() - (CAST(:d AS int) * interval \'1 day\') AND (CAST(:owner AS BIGINT) IS NULL OR s.owner_id = CAST(:owner AS BIGINT))';
         $specs = Prx_Db::select(
             'SELECT s.status, coalesce(s.error, \'\') AS error, count(*) AS n FROM prx_400_specs s
               WHERE '.$since.' GROUP BY 1, 2 ORDER BY n DESC', $params);
@@ -87,7 +88,7 @@ class Model_Prx400_Edit {
      * разных спецификациях, — их выгоднее всего завести в справочник.
      * Подтверждённые «как есть» тоже считаются: кода у них всё равно нет.
      */
-    public static function catalog_gaps(int $days, int $limit = 20): array
+    public static function catalog_gaps(int $days, int $limit = 20, ?int $owner = NULL): array
     {
         return array_map(static fn (array $r): array => [
             'name' => (string) $r['name'], 'unit' => (string) $r['unit'], 'rows' => (int) $r['rows'],
@@ -97,10 +98,11 @@ class Model_Prx400_Edit {
                     count(DISTINCT r.spec_id) AS specs, max(r.spec_id) AS last_spec_id
                FROM prx_400_rows r JOIN prx_400_specs s ON s.id = r.spec_id
               WHERE s.created_at >= now() - (CAST(:d AS int) * interval \'1 day\')
+                AND (CAST(:owner AS BIGINT) IS NULL OR s.owner_id = CAST(:owner AS BIGINT))
                 AND coalesce(r.match->>\'code\', \'\') = \'\' AND btrim(r.raw_name) <> \'\'
               GROUP BY lower(regexp_replace(btrim(r.raw_name), \'\\s+\', \' \', \'g\'))
               ORDER BY count(DISTINCT r.spec_id) DESC, count(*) DESC, 1
               LIMIT '.max(1, min(100, $limit)),
-            [':d' => max(1, $days)]));
+            [':d' => max(1, $days), ':owner' => $owner]));
     }
 }

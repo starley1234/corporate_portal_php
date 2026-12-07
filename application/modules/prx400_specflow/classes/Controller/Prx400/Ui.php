@@ -1,7 +1,9 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * UI prx400_specflow. Просмотр — prx400.view, действия — prx400.run
+ * UI prx400_specflow. Просмотр — prx400.view, действия — prx400.run;
+ * сотрудник видит только свои спецификации, администратор (prx400.admin) —
+ * все и один правит справочник НСИ, память сопоставлений и шаблоны
  * (Policy_Prx400_Spec; ключи — application/config/acl.php). CSRF всех
  * POST проверяет Prx_PostGuard глобально; GET ничего не пишет.
  * Доменные ошибки: действия — flash и PRG-редирект, страницы — HTTP-статус.
@@ -271,8 +273,8 @@ class Controller_Prx400_Ui extends Controller_Base
 
         $this->template->content = View::factory('prx400/quality', [
             'days' => $days,
-            'report' => Service_Prx400_Quality::report($days),
-            'can_edit' => $this->can(Policy_Prx400_Spec::EDIT_ACL),
+            'report' => Service_Prx400_Quality::report($days, $this->page(fn () => Policy_Prx400_Spec::list_owner($this->actor()))),
+            'can_manage' => $this->can_manage(),
             'catalog_writable' => $this->page(static fn (): bool => Service_Prx400_Catalog::provider()->writable()),
         ]);
     }
@@ -292,7 +294,7 @@ class Controller_Prx400_Ui extends Controller_Base
             'page_no' => $page_no,
             'pages' => max(1, (int) ceil($page['total'] / $per)),
             'actor_names' => Service_Prx400_Specs::actor_names(array_column($page['rows'], 'actor_id')),
-            'can_edit' => $this->can(Policy_Prx400_Spec::EDIT_ACL),
+            'can_manage' => $this->can_manage(),
             'flash' => $this->flash(),
             'csrf' => Security::token(),
         ]);
@@ -364,7 +366,7 @@ class Controller_Prx400_Ui extends Controller_Base
             'import_report' => Session::instance()->get_once(self::IMPORT_REPORT),
             'max_import' => Service_Prx400_Limits::pdf_label('catalog_import_max_bytes'),
             'max_import_rows' => Service_Prx400_Limits::get('catalog_import_max_rows'),
-            'can_edit' => $this->can(Policy_Prx400_Spec::EDIT_ACL),
+            'can_manage' => $this->can_manage(),
             'flash' => $this->flash(),
             'csrf' => Security::token(),
         ]);
@@ -416,7 +418,7 @@ class Controller_Prx400_Ui extends Controller_Base
 
         $this->template->content = View::factory('prx400/templates', [
             'registry' => Service_Prx400_Templates::registry(),
-            'can_edit' => $this->can(Policy_Prx400_Spec::EDIT_ACL),
+            'can_manage' => $this->can_manage(),
             'flash' => $this->flash(),
             'csrf' => Security::token(),
         ]);
@@ -455,6 +457,12 @@ class Controller_Prx400_Ui extends Controller_Base
     }
 
     // ------------------------------------------------------------------
+
+    /** Правка общих справочника НСИ, памяти сопоставлений и шаблонов — только администратор. */
+    private function can_manage(): bool
+    {
+        return $this->can(Policy_Prx400_Spec::EDIT_ACL) && Policy_Prx400_Spec::sees_all($this->actor());
+    }
 
     /** Разрешённые методы действия; прочие — 405 с Allow. */
     private function allow(string ...$methods): void

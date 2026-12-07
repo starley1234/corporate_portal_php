@@ -35,10 +35,10 @@ final class Service_Prx400_CatalogImport
 
     private const MAX_LENGTH = ['code' => 64, 'name' => 4000, 'unit' => 16, 'okei_code' => 8, 'keywords' => 500];
 
-    /** UI: загруженный файл + право prx400.run. */
+    /** UI: загруженный файл, только администратор (prx400.admin). */
     public static function from_upload(Prx_Principal $principal, $upload, bool $apply): array
     {
-        Policy_Prx400_Spec::require_edit($principal);
+        Policy_Prx400_Spec::require_manage($principal);
         if ( ! $principal instanceof Prx_Actor) throw new Prx400_Error('forbidden', 403);
         Service_Prx400_Catalog::require_writable(); // внешний НСИ ведётся в своей системе
 
