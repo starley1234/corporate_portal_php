@@ -102,13 +102,15 @@ class FavoritesTest extends TestCase
                 $this->publication('prx400_specflow', 'wip');
                 $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx400_specflow', TRUE, $admin));
                 $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx400_specflow/spec/5', TRUE, $admin, 'Спецификация №5'));
-                $this->assertFalse(Service_Prx110_Favorites::set($first, '/prx400_specflow', TRUE, $login), 'аудитория admin');
+                // Сервис «в работе» открыт и сотруднику (audience auth, 03.12.2026),
+                // а админский раздел (prx150, audience admin) — нет.
+                $this->assertFalse(Service_Prx110_Favorites::set($first, '/prx150_api_hub', TRUE, $login), 'аудитория admin');
                 $items = array_column(Service_Prx110_Favorites::items($first, $admin), NULL, 'href');
                 $this->assertSame(['/prx400_specflow', '/prx400_specflow/spec/5'], array_keys($items));
                 $this->assertSame('Оцифровка спецификаций', $items['/prx400_specflow']['title'], 'метаданные корня — из манифеста');
                 $this->assertSame('fas fa-table-list', $items['/prx400_specflow']['icon']);
                 $this->assertSame('Спецификация №5', $items['/prx400_specflow/spec/5']['title']);
-                $this->assertSame([], Service_Prx110_Favorites::items($first, $login), 'чужой аудитории не видно');
+                $this->assertSame(['/prx400_specflow', '/prx400_specflow/spec/5'], array_column(Service_Prx110_Favorites::items($first, $login), 'href'), 'сотрудник видит сервис «в работе»');
 
                 // Сняли с публикации или отправили в архив — закладки скрыты и не создаются.
                 foreach (['unpublished', 'archived'] as $state) {

@@ -120,7 +120,7 @@ final class Service_Prx400_Templates
     /** Загрузка пользовательского шаблона (страница «Шаблоны»). */
     public static function upload(Prx_Actor $actor, $file): string
     {
-        Policy_Prx400_Spec::require_edit($actor);
+        Policy_Prx400_Spec::require_manage($actor);
         if ( ! is_array($file) OR ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
             OR ! is_string($file['tmp_name'] ?? NULL) OR ! is_uploaded_file($file['tmp_name']))
         {
@@ -143,7 +143,7 @@ final class Service_Prx400_Templates
 
     public static function set_enabled(Prx_Actor $actor, string $code, bool $enabled): void
     {
-        Policy_Prx400_Spec::require_edit($actor);
+        Policy_Prx400_Spec::require_manage($actor);
         $code = trim($code);
         $builtin = isset(self::builtin()[$code]);
         if ( ! $builtin AND Model_Prx400_Template::get($code) === NULL) throw new Prx400_Error('template_not_found', 404);
@@ -154,7 +154,7 @@ final class Service_Prx400_Templates
 
     public static function delete(Prx_Actor $actor, string $code): void
     {
-        Policy_Prx400_Spec::require_edit($actor);
+        Policy_Prx400_Spec::require_manage($actor);
         if (Model_Prx400_Template::delete_custom(trim($code)) < 1) throw new Prx400_Error('template_not_found', 404);
         self::$cache = NULL;
         Prx400_Audit::log($actor, 'template_deleted', trim($code));

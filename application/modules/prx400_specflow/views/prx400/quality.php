@@ -4,9 +4,9 @@
  * /prx400_specflow/quality — качество разбора в бою (то же, что prx400:eval):
  * исходы спецификаций, откуда коды НСИ, замены автокодов оператором, какие
  * поля правят и кандидаты в НСИ (позиции без кода, повторяющиеся в разных
- * спецификациях). Только чтение; данные — по всем владельцам (prx400.view).
+ * спецификациях). Только чтение; администратор видит данные по всем спецификациям, сотрудник — по своим.
  *
- * Переменные: $days, $report (Service_Prx400_Quality::report), $can_edit, $catalog_writable.
+ * Переменные: $days, $report (Service_Prx400_Quality::report), $can_manage, $catalog_writable.
  */
 $rows = $report['rows'];
 $rates = $report['rates'];
@@ -121,8 +121,8 @@ $via = [
         </table>
         <?php if ( ! $catalog_writable): ?>
         <p class="prx-hint px-4 py-3">Подключён внешний справочник: позиции заводятся в нём (MDM/1С), портал подхватит их при следующем разборе или по «Пересопоставить с НСИ».</p>
-        <?php elseif ( ! $can_edit): ?>
-        <p class="prx-hint px-4 py-3">Заводить позиции в НСИ может оператор с правом prx400.run.</p>
+        <?php elseif ( ! $can_manage): ?>
+        <p class="prx-hint px-4 py-3">Заводить позиции в НСИ может только администратор.</p>
         <?php endif; ?>
 <?php endif; ?>
     </section>

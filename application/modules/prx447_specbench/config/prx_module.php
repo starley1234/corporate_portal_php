@@ -19,7 +19,7 @@ return [
     'href' => '/prx447_specbench',
     'group' => 'ИИ-сервисы',
     'icon' => 'fas fa-microscope',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx447.view',
     'short' => 'PDF → OCR → шаблон → LLM по этапам: где именно разбор спецификации ошибается',
     'status' => 'beta',

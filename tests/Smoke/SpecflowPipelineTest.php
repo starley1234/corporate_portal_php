@@ -88,7 +88,9 @@ class SpecflowPipelineTest extends TestCase
             $user->create();
             $this->user_id = (int) $user->id;
             $admin = new Prx_Actor($this->user_id, ['admin']);
-            $plain = new Prx_Actor($this->user_id, ['login']);
+            $plain = new Prx_Actor($this->user_id, ['hr_viewer']); // роль без prx400.view
+            $employee = new Prx_Actor($this->user_id + 1, ['login']);
+            $colleague = new Prx_Actor($this->user_id + 2, ['login']);
 
             [$key, $token] = Service_Prx150_Keys::create('specflow owner', [Service_Prx400_Specs::SCOPE], 600, NULL, $this->user_id);
             [$other, $other_token] = Service_Prx150_Keys::create('specflow other', [Service_Prx400_Specs::SCOPE], 600, NULL, $this->user_id);
@@ -105,7 +107,7 @@ class SpecflowPipelineTest extends TestCase
             $service = new Service_Prx400_Specs;
             $pipeline = new Service_Prx400_Pipeline;
 
-            // ---- Видимость: ключ — только своё; UI с prx400.view — всё; без права — 403
+            // ---- Видимость: ключ и сотрудник — только своё; администратор — всё; без права — 403
             $uri = 'api/v1/spec-extractions/'.$spec_id;
             $this->assertSame(401, $this->api($uri, NULL)->status());
             $this->assertSame(403, $this->api($uri, $wrong_token)->status());
@@ -115,8 +117,36 @@ class SpecflowPipelineTest extends TestCase
             $this->assertSame('queued', json_decode($response->body(), TRUE)['status']);
             $this->assertSame('queued', $service->card($admin, $spec_id)['spec']['status']);
             $this->expect_error(static fn () => $service->card($plain, $spec_id), 'forbidden', 403);
+            // Спецификация API-ключа сотруднику не видна (как несуществующая), администратору — видна.
+            $this->expect_error(static fn () => $service->card($employee, $spec_id), 'not_found', 404);
             $listed = array_column($service->listing($admin, ['per' => 200])['rows'], 'owner_name', 'id');
             $this->assertSame('API-ключ #'.$key, $listed[$spec_id] ?? NULL);
+            $this->assertArrayNotHasKey($spec_id, array_column($service->listing($employee, ['per' => 200])['rows'], 'id', 'id'));
+
+            // Своя спецификация сотрудника: видна ему и администратору, коллеге — 404 везде.
+            [$own_id] = $this->queued_spec(-($this->user_id + 1), "%PDF-1.4\n% own ".$suffix."\n%%EOF\n");
+            $this->assertSame('queued', $service->card($employee, $own_id)['spec']['status']);
+            $this->assertSame('queued', $service->card($admin, $own_id)['spec']['status']);
+            $this->assertSame([$own_id], array_map('intval', array_column($service->listing($employee, ['per' => 200])['rows'], 'id')));
+            $this->assertArrayHasKey($own_id, array_column($service->listing($admin, ['per' => 200])['rows'], 'id', 'id'));
+            $this->assertSame([], $service->listing($colleague, ['per' => 200])['rows']);
+            $this->expect_error(static fn () => $service->card($colleague, $own_id), 'not_found', 404);
+            $this->expect_error(static fn () => $service->pdf($colleague, $own_id, 1), 'not_found', 404);
+            $this->expect_error(static fn () => $service->export($colleague, $own_id), 'not_found', 404);
+            $this->expect_error(static fn () => $service->delete($colleague, $own_id), 'not_found', 404);
+            $this->expect_error(static fn () => $service->launch($colleague, $own_id), 'not_found', 404);
+            $this->assertSame(0, Service_Prx400_Quality::report(1, Policy_Prx400_Spec::list_owner($colleague))['rows']['total']);
+            $this->assertNull(Policy_Prx400_Spec::list_owner($admin));
+
+            // Справочник НСИ, память сопоставлений и шаблоны меняет только администратор.
+            $this->expect_error(static fn () => $service->catalog_add($employee, ['code' => 'NOPE-'.$suffix, 'name' => 'x']), 'admin_only', 403);
+            $this->expect_error(static fn () => $service->catalog_delete($employee, 1), 'admin_only', 403);
+            $this->expect_error(static fn () => Service_Prx400_Catalog::revoke_alias($employee, 1), 'admin_only', 403);
+            $this->expect_error(static fn () => Service_Prx400_Templates::set_enabled($employee, 'spec_generic_v1', FALSE), 'admin_only', 403);
+            $this->expect_error(static fn () => Service_Prx400_Templates::delete($employee, 'x'), 'admin_only', 403);
+            $this->expect_error(static fn () => Service_Prx400_CatalogImport::from_upload($employee, NULL, FALSE), 'admin_only', 403);
+            $this->assertTrue(Policy_Prx400_Spec::sees_all($admin));
+            $this->assertFalse(Policy_Prx400_Spec::sees_all($employee));
 
             // ---- GET не пишет: отменённая задача видна как failed/job_canceled, запись не тронута
             // ---- Lease: чужая попытка и незахваченная задача — 409

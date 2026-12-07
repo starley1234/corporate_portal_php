@@ -27,7 +27,7 @@ $elapsed = max(0, (int) ($progress['elapsed_sec'] ?? 0));
         'title' => 'Распознавание PDF',
         'pill' => ['Асинхронный сервис · prx395', 'fa-file-pdf'],
         'lead' => 'PDF → текст через очередь и Python-воркер. Проверьте сервис здесь или подключите свою систему по API.',
-        'actions' => [['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary']],
+        'actions' => [['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary', 'acl' => 'prx150.admin']],
     ]); ?>
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div class="min-w-0 space-y-5">
@@ -104,7 +104,7 @@ $elapsed = max(0, (int) ($progress['elapsed_sec'] ?? 0));
             <?php endif; ?>
         </div>
         <aside class="min-w-0 space-y-5" aria-label="Подключение API">
-<?php echo View::factory('prx395/api_help', ['limits' => $limits, 'rate_limit' => $rate_limit]); ?>
+<?php echo View::factory('prx395/api_help', ['limits' => $limits, 'rate_limit' => $rate_limit, 'admin_hints' => ! empty($can_monitor)]); ?>
         </aside>
     </div>
 </div>

@@ -112,7 +112,7 @@ final class Service_Prx400_Specs
     {
         Policy_Prx400_Spec::require_view($principal, Model_Prx400_Spec::get($spec_id));
         $shas = array_column(Model_Prx400_File::for_spec($spec_id), 'file_sha256');
-        $owner = $principal instanceof Prx_Actor ? NULL : Policy_Prx400_Spec::ownerId($principal);
+        $owner = Policy_Prx400_Spec::list_owner($principal);
 
         return array_map(static fn (array $d): array => [
             'spec_id' => (int) $d['spec_id'], 'file_no' => (int) $d['file_no'], 'original_name' => (string) $d['original_name'],
@@ -240,7 +240,7 @@ final class Service_Prx400_Specs
     const PER_PAGE = [20, 50, 100, 200];
 
     /**
-     * Список: рабочее место видит всё, API-ключ — своё. Фильтры: status,
+     * Список: сотрудник и API-ключ видят свои, администратор — все. Фильтры: status,
      * q (имя файла, шифр, подразделение, шаблон), from/to (YYYY-MM-DD),
      * page/per. Имена владельцев — через prx102.
      *
@@ -248,11 +248,11 @@ final class Service_Prx400_Specs
      */
     public function listing(Prx_Principal $principal, array $query = []): array
     {
-        $owner = Policy_Prx400_Spec::ownerId($principal);
+        $owner = Policy_Prx400_Spec::list_owner($principal);
         $filter = self::list_filter($query);
         $per = in_array((int) ($query['per'] ?? 0), self::PER_PAGE, TRUE) ? (int) $query['per'] : 50;
         $page = max(1, min(100000, (int) ($query['page'] ?? 1)));
-        $result = Model_Prx400_Spec::listing($principal instanceof Prx_Actor ? NULL : $owner, $per, ($page - 1) * $per, $filter);
+        $result = Model_Prx400_Spec::listing($owner, $per, ($page - 1) * $per, $filter);
         $rows = $result['rows'];
 
         $user_ids = [];
@@ -355,6 +355,8 @@ final class Service_Prx400_Specs
             'math' => is_string($spec['math'] ?? NULL) ? json_decode($spec['math'], TRUE) : NULL,
             'file_ok' => (int) ($spec['file_id'] ?? 0) > 0 && Storage::metadata((int) $spec['file_id']) !== NULL,
             'can_edit' => $principal instanceof Prx_Actor && $principal->can(Policy_Prx400_Spec::EDIT_ACL),
+            // Новая позиция в общий справочник НСИ — только администратор.
+            'can_manage' => Policy_Prx400_Spec::sees_all($principal),
             'actor_names' => self::actor_names(array_merge(array_column($edits, 'actor_id'), array_column($rows, 'verified_by'))),
         ];
     }
@@ -503,13 +505,13 @@ final class Service_Prx400_Specs
     /** Добавить/обновить позицию локального справочника НСИ. */
     public function catalog_add(Prx_Principal $principal, array $post): void
     {
-        Policy_Prx400_Spec::require_review($principal);
+        Policy_Prx400_Spec::require_manage($principal);
         Service_Prx400_Catalog::save(Service_Prx400_Catalog::fields($post));
     }
 
     public function catalog_delete(Prx_Principal $principal, int $id): void
     {
-        Policy_Prx400_Spec::require_review($principal);
+        Policy_Prx400_Spec::require_manage($principal);
         Service_Prx400_Catalog::delete($id);
         Prx400_Audit::log($principal, 'catalog_item_deleted', $id);
     }

@@ -5,7 +5,7 @@ class Controller_Prx396_Ui extends Controller_Base
     public function before()
     {
         parent::before();
-        if ( ! $this->can('prx396.ui')) throw HTTP_Exception::factory(403, 'Большие PDF по частям доступны администратору');
+        if ( ! $this->can('prx396.ui')) throw HTTP_Exception::factory(403, 'Нет доступа к разделу «Большие PDF по частям»');
         $this->response->headers('Cache-Control', 'no-store');
         $this->set_title('Большие PDF по частям');
     }

@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 155,
+  "count": 162,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -1243,6 +1243,69 @@
       "action": "index",
       "module": "prx450_document_ocr",
       "file": "application/modules/prx450_document_ocr/classes/Controller/Prx450/Page.php"
+    },
+    {
+      "name": "prx451_data_detection_api",
+      "uri": "api/v1/data-detection/analyze",
+      "regex": "",
+      "controller": "Prx451_Api",
+      "action": "analyze",
+      "module": "prx451_data_detection",
+      "file": "application/modules/prx451_data_detection/classes/Controller/Prx451/Api.php"
+    },
+    {
+      "name": "prx451_data_detection",
+      "uri": "prx451_data_detection",
+      "regex": "",
+      "controller": "Prx451_Page",
+      "action": "index",
+      "module": "prx451_data_detection",
+      "file": "application/modules/prx451_data_detection/classes/Controller/Prx451/Page.php"
+    },
+    {
+      "name": "prx452_helpdesk_slices",
+      "uri": "api/v1/helpdesk-classifications/default-slices",
+      "regex": "",
+      "controller": "Prx452_Api",
+      "action": "slices",
+      "module": "prx452_helpdesk_classify",
+      "file": "application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Api.php"
+    },
+    {
+      "name": "prx452_helpdesk_api",
+      "uri": "api/v1/helpdesk-classifications(/<id>)",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx452_Api",
+      "action": "index",
+      "module": "prx452_helpdesk_classify",
+      "file": "application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Api.php"
+    },
+    {
+      "name": "prx452_worker_health",
+      "uri": "prx452_helpdesk_classify/worker/health",
+      "regex": "",
+      "controller": "Prx452_Worker",
+      "action": "health",
+      "module": "prx452_helpdesk_classify",
+      "file": "application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Worker.php"
+    },
+    {
+      "name": "prx452_worker",
+      "uri": "prx452_helpdesk_classify/worker/<id>/<action>",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}', 'action' => 'input|result',\n]",
+      "controller": "Prx452_Worker",
+      "action": "index",
+      "module": "prx452_helpdesk_classify",
+      "file": "application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Worker.php"
+    },
+    {
+      "name": "prx452_helpdesk_classify",
+      "uri": "prx452_helpdesk_classify(/<id>)",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx452_Page",
+      "action": "index",
+      "module": "prx452_helpdesk_classify",
+      "file": "application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Page.php"
     },
     {
       "name": "prx560_knowledge",

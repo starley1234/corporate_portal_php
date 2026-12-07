@@ -3,7 +3,7 @@
 /**
  * Проверка распознавания документов: параметры шлюза → пробный запрос → ответ.
  *
- * Переменные: $config, $result, $error, $csrf.
+ * Переменные: $config, $result, $error, $csrf, $show_infra.
  */
 $fmt = function (int $bytes): string {
     return $bytes >= 1048576 ? number_format($bytes / 1048576, 0, ',', ' ').' МиБ' : number_format($bytes / 1024, 0, ',', ' ').' КиБ';
@@ -17,8 +17,8 @@ $old = $old ?? [];
         'pill'   => ['prx450 · внешний OCR-шлюз', 'fa-file-lines'],
         'lead'   => 'Загрузите PDF или скан, чтобы получить текст в Markdown. Подключение для других систем доступно через API.',
         'actions'=> [
-            ['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary'],
-            ['label' => 'Документация', 'href' => '/prx150_api_hub/docs', 'icon' => 'fa-book', 'role' => 'secondary'],
+            ['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary', 'acl' => 'prx150.admin'],
+            ['label' => 'Документация', 'href' => '/prx150_api_hub/docs', 'icon' => 'fa-book', 'role' => 'secondary', 'acl' => 'prx150.admin'],
         ],
     ]); ?>
 
@@ -166,17 +166,23 @@ $old = $old ?? [];
             <section class="prx-card" aria-labelledby="prx450-upstream">
                 <h2 id="prx450-upstream" class="prx-h3">Шлюз</h2>
                 <dl class="mt-3 space-y-2 text-sm">
+                    <?php if ( ! empty($show_infra)): ?>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Адрес</dt><dd class="break-all text-right font-mono text-xs text-gray-800 dark:text-gray-100"><?php echo HTML::chars($config['base_url']); ?><?php echo HTML::chars($config['parse_path']); ?></dd></div>
+                    <?php endif; ?>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Таймаут</dt><dd class="tabular-nums"><?php echo (int) $config['timeout']; ?> с</dd></div>
+                    <?php if ( ! empty($show_infra)): ?>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Ключ шлюза</dt><dd><?php echo $config['has_key'] ? '<span class="prx-badge prx-badge-ok"><span class="prx-dot"></span>задан</span>' : '<span class="prx-badge prx-badge-wait"><span class="prx-dot"></span>не задан</span>'; ?></dd></div>
+                    <?php endif; ?>
                     <div class="flex items-center justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Движок по умолчанию</dt><dd><code class="text-xs"><?php echo HTML::chars($config['defaults']['engine']); ?></code></dd></div>
                 </dl>
+                <?php if ( ! empty($show_infra)): ?>
                 <p class="prx-hint mt-3">Меняется в <code>.env</code>: <code>PRX450_OCR_BASE_URL</code>, <code>PRX450_OCR_API_KEY</code>, <code>PRX450_OCR_TIMEOUT</code>. Для локального Tesseract — <a class="prx-link" href="/prx150_api_hub/docs">инструкция</a>.</p>
+                <?php endif; ?>
             </section>
 
             <section class="prx-card">
                 <h2 class="prx-h3">API для потребителя</h2>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Ключ выдаётся в <a class="prx-link" href="/prx150_api_hub">API-доступе</a> со scope <code>prx450.parse</code>.</p>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Ключ со scope <code>prx450.parse</code> выдаёт администратор<?php if ( ! empty($show_infra)): ?> в <a class="prx-link" href="/prx150_api_hub">API-доступе</a><?php endif; ?>.</p>
                 <pre class="mt-3 overflow-auto rounded-lg bg-gray-900 p-3 text-xs leading-5 text-gray-100"><code>POST /api/v1/document-ocr/parse
 Authorization: Bearer prx_…
 Content-Type: multipart/form-data
@@ -185,6 +191,7 @@ file=@document.pdf</code></pre>
                 <p class="prx-hint mt-2">Ответ: <code class="break-all">{"file","content","cached","engine_used","llm_fixed","raw_result"}</code>.</p>
             </section>
 
+            <?php if ( ! empty($show_infra)): ?>
             <section class="prx-card">
                 <h2 class="prx-h3">Что проверить</h2>
                 <ul class="mt-2 space-y-1.5 text-sm text-gray-600 dark:text-gray-300">
@@ -194,6 +201,7 @@ file=@document.pdf</code></pre>
                     <li><i class="fas fa-chart-line mr-1.5 w-4 text-gray-400"></i>Запросы видны в <a class="prx-link" href="/prx150_api_hub/usage">журнале API</a>.</li>
                 </ul>
             </section>
+            <?php endif; ?>
         </aside>
     </div>
 </div>

@@ -16,7 +16,7 @@ class Controller_Prx447_Ui extends Controller_Base
         parent::before();
         if ( ! $this->can(Policy_Prx447_Bench::VIEW_ACL))
         {
-            throw HTTP_Exception::factory(403, 'Стенд разбора спецификаций доступен администратору');
+            throw HTTP_Exception::factory(403, 'Нет доступа к разделу «Стенд разбора спецификаций»');
         }
         $this->response->headers('Cache-Control', 'no-store');
         foreach ([(array) $this->request->query(), (array) $this->request->post()] as $params)

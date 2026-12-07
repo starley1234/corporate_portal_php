@@ -8,7 +8,7 @@ return [
     'href' => '/prx398_doc_router',
     'group' => 'ИИ-сервисы',
     'icon' => 'fas fa-route',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx398.ui',
     'short' => 'PDF → классификация → извлечение → валидация → маршрут/ручная проверка',
     'status' => 'beta',

@@ -128,7 +128,7 @@ final class Service_Prx400_Rows
     /** Завести позицию в локальном НСИ из строки и сразу привязать её. */
     public function create_catalog_item(Prx_Principal $principal, int $row_id, array $post): int
     {
-        $actor = Policy_Prx400_Spec::require_review($principal);
+        $actor = Policy_Prx400_Spec::require_manage($principal);
         Service_Prx400_Catalog::require_writable();
 
         return Prx_Db::transaction(function () use ($principal, $actor, $row_id, $post): int {

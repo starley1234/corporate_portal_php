@@ -7,7 +7,7 @@ $labels = $limits['labels'];
         <span class="prx-badge prx-badge-info">v1 · async</span>
     </div>
     <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-gray-700 dark:text-gray-200">
-        <li>В <a class="prx-link" href="/prx150_api_hub">API-доступе</a> создайте ключ с правом <code>prx396.extract</code>. Сохраните ключ сразу: повторно он не показывается.</li>
+        <li>Получите у администратора ключ с правом <code>prx396.extract</code> (раздел <?php if ( ! empty($admin_hints)): ?><a class="prx-link" href="/prx150_api_hub">API-доступ</a><?php else: ?>«API-доступ»<?php endif; ?>). Сохраните ключ сразу: повторно он не показывается.</li>
         <li>Отправьте PDF с <code>Authorization: Bearer</code> и уникальным <code>Idempotency-Key</code>. Ответ <strong>202</strong> содержит <code>batch_id</code>, <code>status_url</code> и <code>result_url</code>.</li>
         <li>Опрашивайте <code>status_url</code> тем же ключом. При <code>succeeded</code> скачайте текст по <code>result_url</code> (поток <code>text/plain</code>).</li>
     </ol>
@@ -49,6 +49,7 @@ $labels = $limits['labels'];
         <div class="flex justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Срок хранения</dt><dd class="text-right">доступен <?php echo HTML::chars($labels['ttl']); ?>, затем удаляется при очистке</dd></div>
         <div class="flex justify-between gap-3"><dt class="text-gray-500 dark:text-gray-400">Скорость</dt><dd class="text-right">до <?php echo (int) $rate_limit; ?> запросов в минуту по умолчанию · настраивается на ключе</dd></div>
     </dl>
+<?php if ( ! empty($admin_hints)): // настройки сервера — только администратору ?>
     <details class="mt-3">
         <summary class="prx-hint cursor-pointer font-semibold">Где менять лимиты и что учитывать</summary>
         <p class="prx-hint mt-2">Задайте <code>PRX396_*</code> в корневом <code>.env</code>. Значения по умолчанию и диапазоны PHP описаны в <code class="break-all">application/modules/prx396_pdf_chunks/config/prx396_pdf_chunks.php</code>. После изменений перезапустите PHP и воркер. <code>workers/.env</code> переопределяет настройки только для воркера.</p>
@@ -63,6 +64,7 @@ $labels = $limits['labels'];
             <li><code>PRX396_PROBE_TIMEOUT_SEC</code> — таймаут изолированного разбора PDF (проба страниц, нарезка части).</li>
         </ul>
     </details>
+<?php endif; ?>
     <p class="prx-hint mt-3"><code>Idempotency-Key</code>: 1–128 символов <code>A–Z a–z 0–9 . _ : -</code>. Тот же ключ и файл возвращают ту же партию. Другой файл — 409; истёкший ключ — 409 <code>idempotency_key_expired</code>. Для нового документа используйте новый ключ.</p>
     <p class="prx-hint mt-3">401/403 — ключ или право доступа; 404 — задание недоступно; 413/415 — размер или формат; 429 — лимит; 503 — инфраструктура. Исходник и текст приватны, не публикуйте их в логах.</p>
     <p class="prx-hint mt-3">Для обработки нужен воркер <code>pdf.chunks</code>. Этот API не использует LLM.</p>

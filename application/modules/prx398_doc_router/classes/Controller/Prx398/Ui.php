@@ -5,7 +5,7 @@ class Controller_Prx398_Ui extends Controller_Base
     public function before()
     {
         parent::before();
-        if ( ! $this->can('prx398.ui')) throw HTTP_Exception::factory(403, 'Маршрутизация документов доступна администратору');
+        if ( ! $this->can('prx398.ui')) throw HTTP_Exception::factory(403, 'Нет доступа к разделу «Маршрутизация документов»');
         $this->response->headers('Cache-Control', 'no-store');
         $this->set_title('Маршрутизация документов');
     }

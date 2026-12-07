@@ -7,7 +7,7 @@ return [
     'href' => '/prx395_document_extract',
     'group' => 'ИИ-сервисы',
     'icon' => 'fas fa-file-pdf',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx395.ui',
     'short' => 'Асинхронный API для корпоративных систем: PDF → текст',
     'status' => 'beta',

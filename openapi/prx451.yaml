@@ -1,0 +1,229 @@
+openapi: 3.1.0
+info:
+  title: PRX data detection
+  version: 1.0.0
+  description: >-
+    Stateless synchronous search for sensitive data (credentials, tokens,
+    API keys, personal, financial and network data) in text, code, JSON, XML,
+    HTML and Markdown. Backed by Microsoft Presidio Analyzer v2.x plus the
+    module's own rules. Content is never modified, masked, stored or logged;
+    every finding is returned with its original value and character offsets.
+    Requires the prx451.analyze scope.
+paths:
+  /api/v1/data-detection/analyze:
+    post:
+      operationId: analyzeContent
+      summary: Find sensitive data in a text or a file
+      security:
+        - ApiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TextRequest'
+            example:
+              text: "password = 'admin123'\nkey: sk_live_abc123xyz456\nmail: user@example.com"
+              input_type: code
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileRequest'
+            encoding:
+              categories:
+                style: form
+                explode: true
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TextRequest'
+      responses:
+        '200':
+          description: Analysis finished. found_count may be 0.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+              example:
+                status: success
+                input_type: code
+                input_length: 70
+                encoding: ascii
+                language: en
+                found_count: 3
+                truncated: false
+                categories: {credentials: 1, tokens: 0, api_keys: 1, personal_data: 1, financial: 0, network: 0}
+                details:
+                  - {type: password_pattern, category: credentials, start_index: 0, end_index: 21, original_value: "password = 'admin123'", score: 0.85, rule: password_assignment, line: 1}
+                  - {type: api_key, category: api_keys, start_index: 27, end_index: 47, original_value: sk_live_abc123xyz456, score: 0.95, rule: stripe_secret_key, line: 2}
+                  - {type: email, category: personal_data, start_index: 54, end_index: 70, original_value: user@example.com, score: 1, rule: 'presidio:EMAIL_ADDRESS', line: 3}
+        '400':
+          description: invalid_json, text_required.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '401':
+          description: unauthorized — missing or unknown key.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '403':
+          description: The key has no prx451.analyze scope.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '405':
+          description: method_not_allowed — only POST.
+          headers:
+            Allow: {schema: {type: string, const: POST}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '413':
+          description: text_too_large — more than 10 MiB of text or the request body limit.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '415':
+          description: unsupported_encoding (UTF-16/32 BOM), unsupported_file (binary).
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '422':
+          description: invalid_option, invalid_encoding (bytes do not match the requested encoding), invalid_text.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '429':
+          description: rate_limited — per-key limit.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '502':
+          description: presidio_error, presidio_rejected, presidio_invalid_response — the container answered, but not with a valid analysis.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '503':
+          description: presidio_unavailable, presidio_auth, presidio_config, rules_unavailable, service_unavailable. Retry-After is set.
+          headers:
+            Retry-After: {schema: {type: integer}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '504':
+          description: presidio_timeout — a chunk or the whole analysis exceeded its timeout. Retry-After is set.
+          headers:
+            Retry-After: {schema: {type: integer}}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+components:
+  securitySchemes:
+    ApiKey:
+      type: http
+      scheme: bearer
+      description: prx150 key with prx451.analyze scope and per-key rate limit.
+  schemas:
+    Options:
+      type: object
+      properties:
+        input_type:
+          type: string
+          enum: [auto, text, code, json, xml, html, markdown]
+          default: auto
+          description: auto — by file extension, then by content.
+        language:
+          type: string
+          default: en
+          description: One of the languages configured with PRX451_LANGUAGES (a spaCy model must exist in the container).
+        categories:
+          description: Search only these categories; a list or a comma-separated string. Default — all.
+          oneOf:
+            - type: array
+              items: {$ref: '#/components/schemas/Category'}
+            - type: string
+        min_score:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Drop findings below this confidence. Default — PRX451_MIN_SCORE (0.4).
+    TextRequest:
+      allOf:
+        - $ref: '#/components/schemas/Options'
+        - type: object
+          required: [text]
+          properties:
+            text:
+              type: string
+              minLength: 1
+              description: UTF-8 text, up to 10 MiB. JSON strings are always Unicode, so no encoding option here.
+    FileRequest:
+      allOf:
+        - $ref: '#/components/schemas/Options'
+        - type: object
+          required: [file]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: Text file up to 10 MiB.
+            encoding:
+              type: string
+              enum: [auto, utf-8, ascii, iso-8859-1]
+              default: auto
+              description: auto — ASCII, then UTF-8 (BOM allowed), otherwise ISO-8859-1.
+    Category:
+      type: string
+      enum: [credentials, tokens, api_keys, personal_data, financial, network]
+    Detail:
+      type: object
+      required: [type, category, start_index, end_index, original_value, score, rule, line]
+      properties:
+        type:
+          type: string
+          description: >-
+            password_pattern, secret_key, private_key, connection_string, basic_auth,
+            jwt, bearer_token, access_token, oauth_token, api_key, email, phone,
+            person, passport, snils, ssn, birth_date, date, credit_card, iban,
+            swift_bic, bank_account, crypto_wallet, ip_address, url, domain, port,
+            mac_address. New types may be added.
+        category: {$ref: '#/components/schemas/Category'}
+        start_index:
+          type: integer
+          minimum: 0
+          description: Offset in Unicode characters (code points) of the decoded text, inclusive.
+        end_index:
+          type: integer
+          description: Exclusive. original_value == text[start_index:end_index].
+        original_value:
+          type: string
+          description: Exactly as in the input, not masked.
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+        rule:
+          type: string
+          description: Module rule id or presidio:<ENTITY_TYPE>.
+        line:
+          type: integer
+          minimum: 1
+    Result:
+      type: object
+      required: [status, input_type, input_length, encoding, language, found_count, truncated, categories, details]
+      properties:
+        status:
+          type: string
+          const: success
+        input_type:
+          type: string
+          description: text, code, json, xml, html, markdown; a file gets the _file suffix (code_file).
+        input_length:
+          type: integer
+          description: Length of the decoded text in Unicode characters.
+        encoding:
+          type: string
+          enum: [ascii, utf-8, iso-8859-1]
+        language:
+          type: string
+        found_count:
+          type: integer
+          description: All findings, even when details is truncated.
+        truncated:
+          type: boolean
+          description: details holds only the first PRX451_MAX_FINDINGS findings.
+        categories:
+          type: object
+          description: Findings per category (before truncation).
+          additionalProperties: {type: integer}
+        details:
+          type: array
+          description: Sorted by start_index. Nested duplicates are removed (a domain inside an email, a key inside a password assignment of another category stays).
+          items: {$ref: '#/components/schemas/Detail'}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code]
+          properties:
+            code: {type: string}
+            details: {type: object}

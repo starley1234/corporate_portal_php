@@ -22,7 +22,7 @@ return [
     'group' => 'Документооборот',
     'sort' => 399,
     'status' => 'beta',
-    'audience' => 'admin',
+    'audience' => 'auth',
     'acl' => 'prx399.view',
     'keywords' => 'договор допсоглашение слияние консолидация дельты редакция риски аудит llm docmerge',
     'api' => ['/prx399/api/health'],

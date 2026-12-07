@@ -14,10 +14,10 @@
  * ведётся в своей системе, здесь только подбор кодов.
  *
  * Переменные: $catalog (страница), $total, $query, $page_no, $pages, $per,
- * $per_options, $import_report, $max_import, $max_import_rows, $can_edit, $flash, $csrf,
+ * $per_options, $import_report, $max_import, $max_import_rows, $can_manage, $flash, $csrf,
  * $catalog_provider, $catalog_writable, $catalog_count (NULL — неизвестно).
  */
-$editable = $can_edit && $catalog_writable;
+$editable = $can_manage && $catalog_writable;
 $field_ru = ['code' => 'код', 'name' => 'наименование', 'unit' => 'ед. изм.', 'okei_code' => 'ОКЕИ', 'keywords' => 'ключевые слова'];
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
@@ -154,8 +154,8 @@ $field_ru = ['code' => 'код', 'name' => 'наименование', 'unit' =>
 <?php if ($catalog_writable): ?>
         <div class="prx-card">
             <h2 class="prx-h3">Добавить позицию</h2>
-<?php if ( ! $can_edit): ?>
-            <p class="prx-hint mt-3">Изменение справочника доступно с правом prx400.run.</p>
+<?php if ( ! $can_manage): ?>
+            <p class="prx-hint mt-3">Справочник меняет только администратор; искать и выгружать в CSV может любой сотрудник.</p>
 <?php else: ?>
             <form method="post" action="/prx400_specflow/catalog" class="mt-4 space-y-3">
                 <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">

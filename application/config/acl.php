@@ -1,6 +1,14 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 // Deny by default. Роль admin имеет полный доступ через Prx_Actor::can().
-// login — техническая роль входа, а не должность сотрудника.
+// login — роль любого вошедшего сотрудника.
+//
+// Правило (03.12.2026): прикладные сервисы, в том числе «в работе», открыты
+// роли login — и просмотр, и работа в них (исключение — документооборот
+// prx390–prx393, см. ниже). Только admin остаётся то, что
+// управляет порталом: пользователи и роли, ключи API, меню и каталог,
+// миграции, очередь и воркеры, модули, файлы, события, логи и диагностика,
+// индексы и база знаний платформы. Чужие записи по-прежнему закрывает
+// объектная политика сервиса (владелец, гриф, организация), а не ACL.
 return [
     'portal.access' => ['login'],
     'admin.access' => ['admin'],
@@ -22,24 +30,32 @@ return [
     'prx300.manage' => ['hr_admin'],
     'prx300.import' => ['hr_admin'],
     'prx300.identity' => ['hr_admin'],
+    // Документооборот prx390–prx393 пока только админу: списки ИИ-разбора
+    // (prx392) и входящие (prx390) не фильтруются по грифу документа —
+    // открыть login можно только после этой доработки (см. prx392/AGENTS.md).
     'prx390.view' => ['admin'],
     'prx391.view' => ['admin'],
     'prx392.view' => ['admin'],
     'prx393.view' => ['admin'],
     'prx597.view' => ['login'],
     'prx599.view' => ['login'],
-    'prx395.ui' => ['admin'],
-    'prx396.ui' => ['admin'],
-    'prx397.ui' => ['admin'],
-    'prx398.ui' => ['admin'],
-    'prx399.view' => ['admin'],
-    'prx399.run' => ['admin'],
-    'prx400.view' => ['admin'],
-    'prx400.run' => ['admin'],
-    'prx447.view' => ['admin'],
-    'prx447.run' => ['admin'],
+    // Прикладные сервисы документов и спецификаций.
+    'prx395.ui' => ['login'],
+    'prx396.ui' => ['login'],
+    'prx397.ui' => ['login'],
+    'prx398.ui' => ['login'],
+    'prx399.view' => ['login'],
+    'prx399.run' => ['login'],
+    'prx400.view' => ['login'],
+    'prx400.run' => ['login'],
+    // Все спецификации (не только свои) и правка справочника НСИ, памяти сопоставлений, шаблонов.
+    'prx400.admin' => ['admin'],
+    'prx447.view' => ['login'],
+    'prx447.run' => ['login'],
     'prx150.admin' => ['admin'],
-    'prx450.view' => ['admin'],
+    'prx450.view' => ['login'],
+    'prx451.view' => ['login'],
+    'prx452.ui' => ['login'],
     'prx595.users.admin' => ['admin'],
     'prx597.admin' => ['admin'],
     'prx560.admin' => ['admin'],

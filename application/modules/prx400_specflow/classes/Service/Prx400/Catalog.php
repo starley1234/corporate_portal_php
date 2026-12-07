@@ -126,7 +126,7 @@ final class Service_Prx400_Catalog
 
     public static function revoke_alias(Prx_Principal $principal, int $id): void
     {
-        Policy_Prx400_Spec::require_review($principal);
+        Policy_Prx400_Spec::require_manage($principal);
         if (Model_Prx400_Alias::revoke($id) < 1) throw new Prx400_Error('not_found', 404);
         Prx400_Audit::log($principal, 'alias_revoked', $id);
     }

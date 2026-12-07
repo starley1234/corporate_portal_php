@@ -12,7 +12,7 @@ class Controller_Prx399_Ui extends Controller_Base {
         parent::before();
         if ( ! $this->can('prx399.view'))
         {
-            throw HTTP_Exception::factory(403, 'Слияние договоров доступно администратору');
+            throw HTTP_Exception::factory(403, 'Нет доступа к разделу «Слияние договоров»');
         }
         $this->response->headers('Cache-Control', 'no-store');
         $this->set_title('Слияние договоров');

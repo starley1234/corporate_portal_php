@@ -31,7 +31,7 @@ $type_labels = ['invoice'=>'Счёт', 'contract'=>'Договор', 'letter'=>'
         'title' => 'Маршрутизация документов',
         'pill' => ['Асинхронный сервис · prx398', 'fa-route'],
         'lead' => 'PDF → классификация → извлечение → валидация → маршрут или ручная проверка. Состояние графа чекпойнтится.',
-        'actions' => [['label'=>'API-доступ','href'=>'/prx150_api_hub','icon'=>'fa-key','role'=>'secondary']],
+        'actions' => [['label'=>'API-доступ','href'=>'/prx150_api_hub','icon'=>'fa-key','role'=>'secondary','acl'=>'prx150.admin']],
     ]); ?>
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div class="min-w-0 space-y-5">

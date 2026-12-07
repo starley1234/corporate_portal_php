@@ -193,7 +193,7 @@ if (count(Audit::$calls) !== $audit_before + 1 || Audit::$calls[$audit_before][1
 $approved_pdf = Service_Prx110_Catalog::get('prx395_document_extract');
 if (Service_Prx110_Catalog::resolve_manifest_state($approved_pdf) !== 'wip'
  || !Service_Prx110_Catalog::can_see($approved_pdf, $admin)
- || Service_Prx110_Catalog::can_see($approved_pdf, $user)
+ || !Service_Prx110_Catalog::can_see($approved_pdf, $user) // audience auth: сервис «в работе» открыт сотрудникам
  || Prx_Db::$rows['prx395_document_extract']['decided_by'] !== 1) {
  throw new RuntimeException('Approval mutated the manifest, ACL or original approver');
 }
@@ -224,7 +224,7 @@ $staff_plan = Service_Prx112_Plan::domains(Prx_Actor::fromArray($user));
 $staff_items = array_column(array_merge(...array_values($staff_plan)), NULL, 'title');
 if (($staff_items[$notifications['title']]['href'] ?? NULL) !== $notifications['href']
  || ($staff_items[$notifications['title']]['publication_module'] ?? NULL) !== NULL
- || isset($staff_items[$approved_pdf['title']])
+ || ($staff_items[$approved_pdf['title']]['href'] ?? NULL) !== $approved_pdf['href'] // audience auth — ссылка есть
  || ($staff_items[$unpublished['title']]['state'] ?? NULL) !== 'unpublished'
  || ($staff_items[$unpublished['title']]['href'] ?? NULL) !== NULL) {
  throw new RuntimeException('Plan links must include accessible WIP and respect audience, ACL and no-page entries');
