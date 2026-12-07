@@ -371,7 +371,8 @@ class SpecflowStructureTest extends TestCase
 
     /**
      * Внешний НСИ (провайдер только для чтения): поиск оператора и страница
-     * справочника идут в него, запись из prx400 запрещена, сбой — 503, а не пусто.
+     * справочника идут в него (POST {"search": …} → массив nsi_erp_okb_*),
+     * запись из prx400 запрещена, сбой — 503, а не пусто.
      *
      * @runInSeparateProcess
      * @preserveGlobalState disabled
@@ -380,23 +381,28 @@ class SpecflowStructureTest extends TestCase
     {
         $calls = [];
         $down = FALSE;
-        $provider = new Prx400_Catalog_Http(['url' => 'https://nsi.example/api/', 'token' => 't'], static function (string $url) use (&$calls, &$down): array {
-            $calls[] = $url;
+        $provider = new Prx400_Catalog_Http(['url' => 'https://nsi.example/rsc/nsi_search_api', 'token' => 't'], static function (string $url, string $body) use (&$calls, &$down): array {
+            $calls[] = [$url, $body];
             if ($down) return [0, ''];
-            if (str_contains($url, '/items/')) return [404, '{}'];
-            return [200, json_encode(['items' => [
-                ['code' => 'EXT-1', 'name' => 'Болт M16x60 ГОСТ 7798', 'unit' => 'шт', 'okei_code' => '796'],
-                ['code' => '', 'name' => 'без кода — отброшен'],
-            ]])];
+            // Контракт НСИ: POST {"search": …} → массив позиций; ответ сервера
+            // не зависит от запроса (транспорт — заглушка).
+            return [200, json_encode([
+                ['nsi_erp_okb_code' => 'EXT-1', 'nsi_erp_okb_desc' => 'Болт M16x60 ГОСТ 7798', 'nsi_erp_okb_unit' => 'шт', 'nsi_erp_okb_delete' => '0'],
+                ['nsi_erp_okb_code' => '', 'nsi_erp_okb_desc' => 'без кода — отброшен'],
+                ['nsi_erp_okb_code' => 'EXT-DEL', 'nsi_erp_okb_desc' => 'удалена в НСИ', 'nsi_erp_okb_delete' => '1'],
+            ])];
         });
         Service_Prx400_Catalog::use_provider($provider);
         try
         {
             $admin = new Prx_Actor(1, ['admin']);
             $found = Service_Prx400_Catalog::search($admin, 'болт м16', 10);
-            $this->assertSame(['EXT-1'], array_column($found['items'] ?? $found, 'code'));
-            $this->assertStringStartsWith('https://nsi.example/api/search?q=', $calls[0]);
-            $this->assertNull(Service_Prx400_Catalog::by_code('EXT-404'));
+            $this->assertSame(['EXT-1'], array_column($found['items'] ?? $found, 'code'), 'коды без кода и удалённые не выдаются');
+            $this->assertSame('Болт M16x60 ГОСТ 7798', ($found['items'] ?? $found)[0]['name'], 'наименование — из nsi_erp_okb_desc');
+            $this->assertSame('https://nsi.example/rsc/nsi_search_api', $calls[0][0], 'POST на URL из конфига, без суффиксов');
+            $this->assertSame('болт м16', json_decode($calls[0][1], TRUE)['search'], 'тело {"search": …}');
+            $this->assertNull(Service_Prx400_Catalog::by_code('EXT-404'), 'точного совпадения кода нет');
+            $this->assertSame('EXT-1', Service_Prx400_Catalog::by_code('EXT-1')['code'], 'by_code — точное совпадение nsi_erp_okb_code');
             $this->expect_error(static fn () => Service_Prx400_Catalog::save(['code' => 'X', 'name' => 'Y', 'unit' => '', 'okei_code' => '', 'keywords' => '']), 'catalog_readonly', 409);
 
             $html = View::factory('prx400/catalog', [
@@ -412,7 +418,11 @@ class SpecflowStructureTest extends TestCase
             $html = View::factory('prx400/api_docs', ['scope' => Service_Prx400_Specs::SCOPE, 'parse_modes' => Service_Prx400_Limits::parse_modes(),
                 'templates' => Service_Prx400_Templates::options(), 'max_pdf' => '50 МиБ', 'max_files' => 20, 'max_total' => '200 МиБ',
                 'catalog_provider' => $provider->name(), 'can_keys' => FALSE])->render();
-            foreach (['files[]', '/rows?filter=', 'rows-batch', 'verify-bulk', 'X-PRX-Signature', 'bom=as_is', 'spec-catalog'] as $needle) $this->assertStringContainsString($needle, $html);
+            foreach (['files[]', '/rows?filter=', 'rows-batch', 'verify-bulk', 'X-PRX-Signature', 'bom=as_is', 'spec-catalog',
+                'format=xml', 'ProductSpecification', 'application/xml'] as $needle)
+            {
+                $this->assertStringContainsString($needle, $html, 'api-docs: '.$needle);
+            }
 
             $down = TRUE;
             $this->expect_error(static fn () => Service_Prx400_Catalog::search($admin, 'гайка', 10), 'catalog_unavailable', 503);
@@ -431,12 +441,11 @@ class SpecflowStructureTest extends TestCase
     {
         $calls = 0;
         $down = FALSE;
-        $url = 'https://nsi-cache-'.bin2hex(random_bytes(4)).'.example/api';
-        $transport = static function (string $u) use (&$calls, &$down): array {
+        $url = 'https://nsi-cache-'.bin2hex(random_bytes(4)).'.example/rsc/nsi_search_api';
+        $transport = static function (string $u, string $b) use (&$calls, &$down): array {
             $calls++;
             if ($down) return [503, ''];
-            if (str_contains($u, '/items/')) return [200, json_encode(['code' => 'EXT-7', 'name' => 'Гайка М16', 'unit' => 'шт'])];
-            return [200, json_encode(['items' => [['code' => 'EXT-7', 'name' => 'Гайка М16', 'unit' => 'шт']]])];
+            return [200, json_encode([['nsi_erp_okb_code' => 'EXT-7', 'nsi_erp_okb_desc' => 'Гайка М16', 'nsi_erp_okb_unit' => 'шт']])];
         };
         $config = ['url' => $url, 'cache_ttl' => 3600, 'stale_ttl' => 86400];
         try

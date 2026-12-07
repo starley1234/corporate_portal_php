@@ -31,7 +31,7 @@ $pre = 'mt-3 overflow-x-auto rounded-lg border border-gray-200 bg-white p-3 text
     <section class="prx-card mt-5">
         <h2 class="prx-h3"><i class="fas fa-exchange-alt mr-1.5 text-gray-400"></i>Формат ответа: JSON или XML</h2>
         <pre class="<?php echo $pre; ?>">GET /api/v1/spec-extractions/42            → JSON (как раньше)
-GET /api/v1/spec-extractions/42?format=xml → ProductSpecification (XML)
+GET /api/v1/spec-extractions/42?format=xml → ProductSpecification (XML; до разбора — &lt;Response&gt; со статусом)
 GET /api/v1/spec-extractions/42            с Accept: application/xml → XML
 GET /api/v1/spec-extractions/42/export?format=xml | csv | xlsx | aggregate
 GET /api/v1/spec-extractions/42/export     без format — по Accept (по умолчанию JSON)</pre>
@@ -39,10 +39,11 @@ GET /api/v1/spec-extractions/42/export     без format — по Accept (по �
             Порядок выбора: параметр <?php echo $code('?format='); ?> сильнее заголовка <?php echo $code('Accept'); ?>; поддерживаются
             <?php echo $code('xml'); ?> и <?php echo $code('json'); ?>. Без указаний — JSON (старые клиенты не меняются), ответ содержит
             <?php echo $code('Vary: Accept'); ?>. Неизвестный формат — 400 <?php echo $code('invalid_format'); ?> в списке допустимых.
-            Документные ответы (карточка разобранной спецификации, <?php echo $code('rows'); ?>, <?php echo $code('export?format=xml'); ?>)
-            отдают <?php echo $code('ProductSpecification'); ?>; остальные (ошибки, статусы до разбора, списки) — оболочку
+            Документные ответы — карточка разобранной спецификации (<?php echo $code('GET /<id>'); ?> после разбора) и
+            <?php echo $code('export?format=xml'); ?> — отдают <?php echo $code('ProductSpecification'); ?>; остальные (ошибки, статусы
+            до разбора, <?php echo $code('rows'); ?>, списки, <?php echo $code('rows-batch'); ?> и правки) — оболочку
             <?php echo $code('<Response>'); ?> с тем же содержимым, что JSON. <?php echo $code('csv'); ?> и <?php echo $code('xlsx'); ?> — только у
-            <?php echo $code('export'); ?> (двоичный поток), <?php echo $code('rows-batch'); ?> и правки — только JSON.
+            <?php echo $code('export'); ?> (двоичный поток); у прочих методов <?php echo $code('?format=csv'); ?> — 400 <?php echo $code('invalid_format'); ?>.
         </p>
     </section>
 
@@ -232,7 +233,8 @@ X-PRX-Signature: t=1795780800,v1=&lt;hex HMAC-SHA256(secret, "t.тело")&gt;
     <section class="prx-card mt-5">
         <h2 class="prx-h3"><i class="fas fa-triangle-exclamation mr-1.5 text-gray-400"></i>Ошибки запроса</h2>
         <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
-            Тело ошибки — <?php echo $code('{"error": {"code": "…"}}'); ?>.
+            Тело ошибки в JSON — <?php echo $code('{"error": {"code": "…"}}'); ?>; в XML тот же ответ —
+            <?php echo $code('<Response><error code="…"/></Response>'); ?> (причина и детали — теми же элементами).
             401 — нет/неверный ключ; 403 — у ключа нет scope; 404 — спецификация или строка не найдена либо чужая; 409 — конфликт ключа идемпотентности;
             400 — неверные параметры (<?php echo $code('invalid_parse_mode'); ?>, <?php echo $code('qty_invalid'); ?>, <?php echo $code('invalid_filter'); ?>, <?php echo $code('invalid_field'); ?> — массив вместо строки…); 405 — метод не поддерживается;
             409 — состояние не позволяет (<?php echo $code('wrong_state'); ?>, <?php echo $code('issues_pending'); ?>, <?php echo $code('row_has_children'); ?>, <?php echo $code('split_sum_mismatch'); ?>);

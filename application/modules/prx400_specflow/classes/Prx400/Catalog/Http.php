@@ -1,11 +1,18 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * Внешний справочник НСИ по REST (MDM/1С/SAP-шлюз) — только чтение.
+ * Внешний справочник НСИ (НСИ ERP) — только чтение.
  *
  * Контракт (README модуля, «Внешний НСИ»):
- *   GET {url}/search?q=<текст>&limit=<N> → {"items": [{code, name, unit, okei_code?, keywords?}]}
- *   GET {url}/items/<code>              → {code, name, unit, …} | 404
+ *   POST {url}            PRX400_CATALOG_URL — полный адрес эндпоинта поиска
+ *   Content-Type: application/json
+ *   {"search": "<текст>"} → массив найденных позиций, не больше 15 шт:
+ *   [{nsi_erp_okb_id, nsi_erp_okb_code, nsi_erp_okb_desc, nsi_erp_okb_unit,
+ *     nsi_erp_okb_delete, …}]
+ * Код позиции — nsi_erp_okb_code (идентичность в любом источнике), наименование —
+ * nsi_erp_okb_desc (фолбэк — nsi_erp_okb_name), единица — nsi_erp_okb_unit;
+ * записи с nsi_erp_okb_delete = "1" пропускаются. Отдельного эндпоинта
+ * «позиция по коду» нет — by_code ищет код и берёт точное совпадение.
  * Авторизация — Authorization: Bearer PRX400_CATALOG_TOKEN (если задан).
  *
  * Сбой источника — доменная ошибка catalog_unavailable (503), а не «пустой
@@ -18,6 +25,8 @@
 final class Prx400_Catalog_Http implements Prx400_Catalog_Provider
 {
     private const MAX_RESPONSE_BYTES = 2097152;
+    /** Справочник отдаёт не больше 15 позиций на запрос — больше и не просим. */
+    private const RESULT_LIMIT = 15;
 
     /** @var array<string, array> */
     private array $memo = [];
@@ -27,7 +36,7 @@ final class Prx400_Catalog_Http implements Prx400_Catalog_Provider
     private int $cache_ttl;
     private int $stale_ttl;
     private int $stale = 0;
-    /** @var callable|null тестовый транспорт: fn(string $url): array{0: int, 1: string} */
+    /** @var callable|null тестовый транспорт: fn(string $url, string $body): array{0: int, 1: string} */
     private $transport;
 
     public function __construct(array $config, ?callable $transport = NULL)
@@ -67,37 +76,34 @@ final class Prx400_Catalog_Http implements Prx400_Catalog_Provider
     {
         $query = mb_substr(trim($query), 0, 500);
         if ($query === '') return [];
-        $limit = max(1, min(200, $limit));
-        $key = 's:'.$limit.':'.$query;
+        $limit = max(1, min(self::RESULT_LIMIT, $limit));
+        // Ответ справочника от limit не зависит — кеш и memo один на запрос.
+        $key = 's:'.$query;
         if ( ! isset($this->memo[$key]))
         {
-            $this->memo[$key] = $this->cached($key, function () use ($query, $limit): array {
-                [$status, $body] = $this->get('/search?'.http_build_query(['q' => $query, 'limit' => $limit]));
-                if ($status !== 200) throw new Prx400_Error('catalog_unavailable', 503);
-                $items = is_array($body['items'] ?? NULL) ? $body['items'] : NULL;
-                if ($items === NULL) throw new Prx400_Error('catalog_unavailable', 503);
-
-                return ['items' => array_slice(array_values(array_filter(array_map([self::class, 'item'], $items))), 0, $limit)];
+            $this->memo[$key] = $this->cached($key, function () use ($query): array {
+                return ['items' => $this->fetch($query)];
             })['items'];
         }
 
-        return $this->memo[$key];
+        return array_slice($this->memo[$key], 0, $limit);
     }
 
     public function by_code(string $code): ?array
     {
         $code = trim($code);
         if ($code === '') return NULL;
+        // Эндпоинта «позиция по коду» нет: ищем код и требуем точного совпадения.
         $key = 'c:'.$code;
         if ( ! array_key_exists($key, $this->memo))
         {
             $this->memo[$key] = $this->cached($key, function () use ($code): array {
-                [$status, $body] = $this->get('/items/'.rawurlencode($code));
-                if ($status === 404) return ['item' => NULL];
-                if ($status !== 200 OR ! is_array($body)) throw new Prx400_Error('catalog_unavailable', 503);
-                $item = self::item($body);
+                foreach ($this->fetch($code) as $item)
+                {
+                    if ($item['code'] === $code) return ['item' => $item];
+                }
 
-                return ['item' => $item !== NULL && $item['code'] === $code ? $item : NULL];
+                return ['item' => NULL];
             })['item'];
         }
 
@@ -111,6 +117,21 @@ final class Prx400_Catalog_Http implements Prx400_Catalog_Provider
         $this->stale = 0;
 
         return $n;
+    }
+
+    /**
+     * Поисковый запрос к справочнику → нормализованные позиции (≤15).
+     * Не-200 и не-массив (HTML вместо JSON, объект вместо списка) — тоже
+     * catalog_unavailable: это сбой источника, а не «ничего не найдено».
+     *
+     * @return array<int, array>
+     */
+    private function fetch(string $query): array
+    {
+        [$status, $body] = $this->post(['search' => $query]);
+        if ($status !== 200 OR ! is_array($body) OR ! array_is_list($body)) throw new Prx400_Error('catalog_unavailable', 503);
+
+        return array_slice(array_values(array_filter(array_map([self::class, 'item'], $body))), 0, self::RESULT_LIMIT);
     }
 
     /**
@@ -150,39 +171,53 @@ final class Prx400_Catalog_Http implements Prx400_Catalog_Provider
         return $payload;
     }
 
-    /** Позиция внешнего ответа → позиция prx400; без кода/наименования — NULL. */
+    /**
+     * Позиция внешнего ответа (nsi_erp_okb_*) → позиция prx400; без кода или
+     * наименования — NULL; удалённая в НСИ (delete = "1") не выдаётся.
+     */
     public static function item($raw): ?array
     {
         if ( ! is_array($raw)) return NULL;
+        if (trim((string) ($raw['nsi_erp_okb_delete'] ?? '0')) === '1') return NULL;
         $text = static fn ($v, int $max): string => is_string($v) || is_int($v) ? mb_substr(trim((string) $v), 0, $max) : '';
-        $code = $text($raw['code'] ?? '', 64);
-        $name = $text($raw['name'] ?? '', 4000);
+        $code = $text($raw['nsi_erp_okb_code'] ?? '', 64);
+        // desc обычно несёт обозначение и полное наименование — основной текст
+        // для матчинга; name — фолбэк, когда desc не заполнен.
+        $name = $text($raw['nsi_erp_okb_desc'] ?? '', 4000) ?: $text($raw['nsi_erp_okb_name'] ?? '', 4000);
         if ($code === '' OR $name === '') return NULL;
+        // Обозначение/наименование отдельными полями — в ключевые слова для скоринга.
+        $keywords = mb_substr(trim(implode(' ', array_filter([
+            $text($raw['nsi_erp_okb_designation'] ?? '', 255),
+            $text($raw['nsi_erp_okb_designation_full'] ?? '', 255),
+            $text($raw['nsi_erp_okb_name'] ?? '', 4000),
+        ]))), 0, 500);
 
         return [
             'id' => 0, 'code' => $code, 'name' => $name,
-            'unit' => $text($raw['unit'] ?? '', 16),
-            'okei_code' => $text($raw['okei_code'] ?? '', 8),
-            'keywords' => $text($raw['keywords'] ?? '', 500),
+            'unit' => $text($raw['nsi_erp_okb_unit'] ?? '', 16),
+            'okei_code' => '',
+            'keywords' => $keywords,
         ];
     }
 
     /** @return array{0: int, 1: mixed} HTTP-статус и разобранный JSON (NULL — не JSON) */
-    private function get(string $path): array
+    private function post(array $payload): array
     {
-        $url = $this->url.$path;
+        $body = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
         if ($this->transport !== NULL)
         {
-            [$status, $raw] = ($this->transport)($url);
+            [$status, $raw] = ($this->transport)($this->url, $body);
             return [(int) $status, json_decode((string) $raw, TRUE)];
         }
 
-        $headers = ['Accept: application/json'];
+        $headers = ['Accept: application/json', 'Content-Type: application/json'];
         if ($this->token !== '') $headers[] = 'Authorization: Bearer '.$this->token;
         $raw = '';
-        $ch = curl_init($url);
+        $ch = curl_init($this->url);
         curl_setopt_array($ch, [
             CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_POST => TRUE,
+            CURLOPT_POSTFIELDS => $body,
             CURLOPT_TIMEOUT_MS => $this->timeout_ms,
             CURLOPT_CONNECTTIMEOUT_MS => min(2000, $this->timeout_ms),
             CURLOPT_FOLLOWLOCATION => FALSE,
