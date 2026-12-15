@@ -62,7 +62,8 @@ env_set() { # env_set <файл> <ключ> <значение> — замени�
 # --- 1. .env ------------------------------------------------------------------
 if [[ ! -f .env ]]; then
     msg "Создаю .env из .env.example"
-    cp .env.example .env
+    (umask 077; cp .env.example .env)
+    chmod 600 .env
 
     # Токены тоже генерируем: в .env.example у них пустое значение И
     # inline-комментарий. Если оставить строку как есть, парсер .env раньше
@@ -72,8 +73,10 @@ if [[ ! -f .env ]]; then
         env_set .env "$key" "$(gen_secret)"
     done
 
+    chmod 600 .env
     msg "Секреты COOKIE_SALT/AUTH_HASH_KEY и токены (MIGRATIONS/WORKER_API/SITE_UPDATE) сгенерированы"
 else
+    chmod 600 .env
     msg ".env уже существует — пропускаю"
 fi
 

@@ -92,9 +92,10 @@ if (isset($_SERVER['SERVER_PROTOCOL']))
  * Note: If you supply an invalid environment name, a PHP warning will be thrown
  * saying "Couldn't find constant Kohana::<INVALID_ENV_NAME>"
  */
-if (isset($_SERVER['KOHANA_ENV']))
+$kohana_env = getenv('KOHANA_ENV');
+if ($kohana_env !== FALSE && $kohana_env !== '')
 {
-	Kohana::$environment = constant('Kohana::'.strtoupper($_SERVER['KOHANA_ENV']));
+	Kohana::$environment = constant('Kohana::'.strtoupper($kohana_env));
 }
 
 /**
@@ -166,9 +167,15 @@ catch (Throwable $e)
 Kohana::$config->attach(new Config_File);
 
 Cookie::$salt = Kohana::$config->load('cookie')->get('salt');
-
+Cookie::$httponly = TRUE;
+$https_request = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+    || strtolower((string) (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? $_SERVER['HTTP_X_FORWARDED_PROTO'] : '')) === 'https';
+Cookie::$secure = ($https_request || Kohana::$environment === Kohana::PRODUCTION);
 
 ini_set('session.save_path', APPPATH.'sessions');
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_secure', Cookie::$secure ? '1' : '0');
+ini_set('session.use_strict_mode', '1');
 // Session::$default = 'database';
 
 

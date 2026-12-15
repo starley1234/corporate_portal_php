@@ -212,7 +212,6 @@ if ( ! function_exists('prx_env_load'))
 
             putenv($key.'='.$value);
             $_ENV[$key]    = $value;
-            $_SERVER[$key] = $value;
 
             $report['loaded'][] = $key;
         }
