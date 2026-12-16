@@ -35,6 +35,8 @@ $modules = [
     'prx398_doc_router' => APPPATH.'modules/prx398_doc_router',
     'prx399_docmerge' => APPPATH.'modules/prx399_docmerge',
     'prx400_specflow' => APPPATH.'modules/prx400_specflow',
+    // Разбор писем на запчасти: версия промпта/JSON-схемы, async LLM и внешний API.
+    'prx406_spare_parts' => APPPATH.'modules/prx406_spare_parts',
     // prx447 — после prx400: стенд берёт библиотеку шаблонов Service_Prx400_Templates.
     'prx447_specbench' => APPPATH.'modules/prx447_specbench',
     'prx450_document_ocr' => APPPATH.'modules/prx450_document_ocr',

@@ -6,8 +6,12 @@ Prx_Route::register_ui_alias('/documents', '/prx391_documents');
 Route::set('prx391_documents_legacy', 'documents(/<path>)', ['path' => '[a-z0-9_/]*'])
     ->defaults(['controller' => 'Prx391_Legacy', 'action' => 'index']);
 
-Route::set('prx391_documents_api', 'prx391_documents/api(/<action>)', ['action' => '[a-z_]+'])
-    ->defaults(['controller' => 'Prx39x_Api', 'action' => 'health']);
+// Старый health endpoint — worker-only. Внешний клиентский API на /api/v1.
+Route::set('prx391_documents_worker_health', 'prx391_documents/api(/<action>)', ['action' => '[a-z_]+'])
+    ->defaults(['controller' => 'Prx391_Worker', 'action' => 'health']);
+
+Route::set('prx391_documents_machine_api', 'api/v1/incoming-documents(/<id>)', ['id' => '[1-9][0-9]{0,17}'])
+    ->defaults(['controller' => 'Prx391_Api', 'action' => 'index']);
 
 Route::set('prx391_documents_file', 'prx391_documents/file/<id>', ['id' => '\\d+'])
     ->defaults(['controller' => 'Prx391_Documents', 'action' => 'download']);

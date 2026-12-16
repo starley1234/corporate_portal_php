@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 208,
+  "count": 215,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -1020,13 +1020,22 @@
       "file": "application/modules/prx391_documents/classes/Controller/Prx391/Legacy.php"
     },
     {
-      "name": "prx391_documents_api",
+      "name": "prx391_documents_worker_health",
       "uri": "prx391_documents/api(/<action>)",
       "regex": "['action' => '[a-z_]+']",
-      "controller": "Prx39x_Api",
+      "controller": "Prx391_Worker",
       "action": "health",
       "module": "prx391_documents",
-      "file": "application/modules/prx390_intake/classes/Controller/Prx39x/Api.php"
+      "file": "application/modules/prx391_documents/classes/Controller/Prx391/Worker.php"
+    },
+    {
+      "name": "prx391_documents_machine_api",
+      "uri": "api/v1/incoming-documents(/<id>)",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx391_Api",
+      "action": "index",
+      "module": "prx391_documents",
+      "file": "application/modules/prx391_documents/classes/Controller/Prx391/Api.php"
     },
     {
       "name": "prx391_documents_file",
@@ -1513,6 +1522,60 @@
       "action": "index",
       "module": "prx400_specflow",
       "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Ui.php"
+    },
+    {
+      "name": "prx406_spare_parts_api",
+      "uri": "api/v1/spare-parts-requests(/<id>)",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx406_Api",
+      "action": "index",
+      "module": "prx406_spare_parts",
+      "file": "application/modules/prx406_spare_parts/classes/Controller/Prx406/Api.php"
+    },
+    {
+      "name": "prx406_spare_parts_worker_health",
+      "uri": "prx406_spare_parts/worker/health",
+      "regex": "",
+      "controller": "Prx406_Worker",
+      "action": "health",
+      "module": "prx406_spare_parts",
+      "file": "application/modules/prx406_spare_parts/classes/Controller/Prx406/Worker.php"
+    },
+    {
+      "name": "prx406_spare_parts_worker",
+      "uri": "prx406_spare_parts/worker/<id>/<action>",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}', 'action' => 'input|result',\n]",
+      "controller": "Prx406_Worker",
+      "action": "index",
+      "module": "prx406_spare_parts",
+      "file": "application/modules/prx406_spare_parts/classes/Controller/Prx406/Worker.php"
+    },
+    {
+      "name": "prx406_spare_parts_status",
+      "uri": "prx406_spare_parts/status/<id>",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx406_Page",
+      "action": "status",
+      "module": "prx406_spare_parts",
+      "file": "application/modules/prx406_spare_parts/classes/Controller/Prx406/Page.php"
+    },
+    {
+      "name": "prx406_spare_parts_settings",
+      "uri": "prx406_spare_parts/settings",
+      "regex": "",
+      "controller": "Prx406_Page",
+      "action": "settings",
+      "module": "prx406_spare_parts",
+      "file": "application/modules/prx406_spare_parts/classes/Controller/Prx406/Page.php"
+    },
+    {
+      "name": "prx406_spare_parts",
+      "uri": "prx406_spare_parts(/<id>)",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx406_Page",
+      "action": "index",
+      "module": "prx406_spare_parts",
+      "file": "application/modules/prx406_spare_parts/classes/Controller/Prx406/Page.php"
     },
     {
       "name": "prx412_example_api",

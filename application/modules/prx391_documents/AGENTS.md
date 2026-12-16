@@ -6,22 +6,25 @@
 <!-- Индекс разделов. Генерируется: python3 .tools/context_pack.py index application/modules/prx391_documents/AGENTS.md --write. Руками не править. -->
 | Раздел | Строка | Размер |
 |---|---|---|
-|   Состояние | 20 | 0,4 КБ |
-|   Границы | 26 | 0,4 КБ |
-|   Маршруты | 33 | 0,5 КБ |
-|   Права | 41 | 0,9 КБ |
-|   Структура сервиса | 52 | 0,6 КБ |
-|   Публичные методы | 62 | 1,8 КБ |
-|   Правила данных | 84 | 0,5 КБ |
-|   Проверки | 92 | 0,8 КБ |
-|   Batch-заголовки для анализа | 105 | 1,0 КБ |
-|   Автоматизация (25.11.2026): `bin/console documents:auto` | 116 | 1,2 КБ |
+|   Состояние | 21 | 0,6 КБ |
+|   Границы | 29 | 0,4 КБ |
+|   Маршруты | 36 | 1,1 КБ |
+|   Права | 50 | 1,1 КБ |
+|   Структура сервиса | 64 | 0,6 КБ |
+|   Публичные методы | 74 | 1,8 КБ |
+|   Правила данных | 96 | 0,5 КБ |
+|   Machine read API | 104 | 1,5 КБ |
+|   Проверки | 122 | 1,2 КБ |
+|   Batch-заголовки для анализа | 138 | 1,0 КБ |
+|   Автоматизация (25.11.2026): `bin/console documents:auto` | 149 | 1,2 КБ |
 <!-- context-index:end -->
 ## Состояние
 
 MVP: регистрация из конверта prx390, карточка с реквизитами, типы,
 корреспонденты, провенанс полей и журнал. Применение предложений prx392 и
 снимок срока от prx393 — через публичные методы, не чтением чужих таблиц.
+Добавлен внешний read-only API `/api/v1/incoming-documents`; machine scopes
+сопоставлены с `Policy_Prx391_Document` и отделены от actor ACL.
 
 ## Границы
 
@@ -36,15 +39,24 @@ MVP: регистрация из конверта prx390, карточка с р
 - `/prx391_documents/<id>` — карточка, вложения, текст, предложение ИИ, сроки, ответы.
 - `POST /prx391_documents/save/<id>`, `/prx391_documents/close/<id>`, `/prx391_documents/reopen/<id>`.
 - `/prx391_documents/file/<file_id>` — скачивание вложения после проверки доступа.
-- `/prx391_documents/api/health`.
+- `/prx391_documents/api/health` (worker-only legacy probe).
+- `GET /api/v1/incoming-documents` и `GET /api/v1/incoming-documents/<id>` —
+  внешний read-only API через ключ prx150; `prx391.read` обязателен.
+  Ключ с `organization_id` видит только свою организацию; ключ без неё
+  получает 403, если администратор отдельно не выдал `prx391.read_all`.
+  `prx391.read_sensitive` отдельно разрешает грифы `personal|commercial` и
+  allowlist полей отправителя/сводки. Архив всегда исключён.
 
 ## Права
 
-Текущий `acl.php` — admin-only; этот спринт не открывает контур другим ролям.
-`Policy_Prx391_Document` проверяет view/edit/admin и гриф. При разрешённом
-`prx391.view` документы `personal|commercial` доступны юристу/руководителю/admin;
-обычный читатель видит только `public|internal`. Списки, stats, history и
-карточка используют одно правило (в том числе для юриста без admin).
+Текущий `acl.php` — admin-only; внешний API не меняет ACL UI. Для actor
+`Policy_Prx391_Document` сохраняет прежнюю матрицу: обычный читатель видит
+`public|internal`, docflow lawyer/manager/admin — также `personal|commercial`.
+Machine principal не получает actor-роли: `machineAccess()` требует
+`prx391.read`, организацию ключа (либо отдельный `prx391.read_all` при NULL),
+а `prx391.read_sensitive` — независимый гриф/field gate. Org-bound ключ не
+становится глобальным даже при `read_all`. Неизвестные значения sensitivity
+в machine API закрыты; SQL-list, count и карточка используют тот же allowlist.
 Пользовательские методы принимают `Prx_Actor`; NULL — гость, массивы не принимаются.
 Без права чтения `document()` возвращает NULL, `visible_ids/history` — пусто,
 `list_documents/stats` требуют право до чтения БД.
@@ -89,8 +101,29 @@ MVP: регистрация из конверта prx390, карточка с р
   перечисляются в результате применения.
 - Секретов и полных текстов писем в `prx_391_history` нет.
 
+## Machine read API
+
+`Controller_Prx391_Api` наследует `Controller_Prx150_Machine`: ключ, scope,
+rate limit, usage log и request id проверяются централизованно. `Service_Prx391_Api`
+нормализует фильтры и вызывает allowlist-only `Model_Prx391_Api`; модель
+применяет org/sensitivity/archived predicates к list, count и detail, отдаёт
+только базовые поля без текста письма, истории и `file_id`. `read_sensitive`
+добавляет отправителя, ИНН/email, summary, сумму, договор и assignee. Пагинация
+ограничена 100 записями, ID и query параметры проверяются строго.
+
+`prx390_messages` изначально не имел org. Новая миграция 390_002 добавляет
+nullable organization_id и tenant-aware SHA dedupe. Внешний отправитель не
+является источником tenant; папка получает `PRX390_ORGANIZATION_ID`, а UI upload
+— organization проверенного actor. `register_from_message()` копирует только
+проверенную организацию конверта в `prx_391_documents`. Старые строки без
+достоверного tenant не backfill-ятся догадкой: org-bound API их не выдаёт,
+а глобальный ключ требует отдельного `prx391.read_all`.
+
 ## Проверки
 
+`php tests/Contracts/prx391_read_api.php` удерживает policy/scopes, отсутствие
+межорганизационного доступа, чувствительность и SQL-фильтры. `php tests/Contracts/docflow_org_scope.php`
+проверяет tenant-перенос из конверта и tenant-aware дедупликацию.
 `python3 .tools/portal_check.py`, `bash .tools/php_check_all.sh`,
 `python3 -m pytest workers/tests/handlers/prx390_intake/test_docflow.py`.
 

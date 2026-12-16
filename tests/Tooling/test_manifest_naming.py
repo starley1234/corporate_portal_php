@@ -35,6 +35,15 @@ class ManifestNamingTest(unittest.TestCase):
         self.assertTrue(self.check_manifest('llm', base + ", 'id'=>102"))
         self.assertTrue(self.check_manifest('core', "'kind'=>'platform', 'title'=>'x', 'short'=>'x', 'id'=>102, 'slug'=>'core'"))
 
+    def test_manifest_ids_are_unique_across_platform_and_module_kinds(self):
+        ids = {}
+        lint.ERRORS.clear()
+        lint.register_unique_id('prx102_core', 102, ids)
+        lint.register_unique_id('prx406_spare_parts', 406, ids)
+        self.assertEqual([], lint.ERRORS)
+        lint.register_unique_id('prx999_collision', 406, ids)
+        self.assertTrue(any('already' in error or 'уже занят' in error for error in lint.ERRORS))
+
 
 if __name__ == '__main__':
     unittest.main()

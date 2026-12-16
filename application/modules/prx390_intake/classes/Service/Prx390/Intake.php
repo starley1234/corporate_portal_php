@@ -236,7 +236,10 @@ class Service_Prx390_Intake
         }
 
         $sha = hash_file('sha256', $path);
-        $existing = self::_row('SELECT id FROM prx_390_messages WHERE sha256 = :sha', [':sha' => $sha]);
+        $organization_id = self::_organization_id_for_intake($source, $actor);
+        $existing = $organization_id === NULL
+            ? self::_row('SELECT id FROM prx_390_messages WHERE sha256 = :sha AND organization_id IS NULL', [':sha' => $sha])
+            : self::_row('SELECT id FROM prx_390_messages WHERE sha256 = :sha AND organization_id = :org', [':sha' => $sha, ':org' => $organization_id]);
         if ($existing)
         {
             Log_Plain::event(Log::INFO, 'prx390_diag stage=intake result=duplicate message_id=:id', [
@@ -250,21 +253,39 @@ class Service_Prx390_Intake
 
         $row = self::_row("
             INSERT INTO prx_390_messages
-                (channel_id, source, source_ref, sha256, subject, status, created_by)
+                (channel_id, organization_id, source, source_ref, sha256, subject, status, created_by)
             VALUES (
                 (SELECT id FROM prx_390_channels WHERE code = 'folder'),
-                :source, :name, :sha,
+                :org, :source, :name, :sha,
                 :subject,
                 :status, ".self::_int_or_null($actor ? $actor->id() : NULL)."
             )
+            ON CONFLICT DO NOTHING
             RETURNING id, received_at
         ", [
+            ':org'     => $organization_id,
             ':source'  => $source,
             ':name'    => $name,
             ':sha'     => $sha,
             ':subject' => pathinfo($name, PATHINFO_FILENAME),
             ':status'  => self::STATUS_RECEIVED,
         ]);
+
+        if ( ! $row)
+        {
+            self::_discard_stored_file((int) $file_id);
+            $existing = $organization_id === NULL
+                ? self::_row('SELECT id FROM prx_390_messages WHERE sha256 = :sha AND organization_id IS NULL', [':sha' => $sha])
+                : self::_row('SELECT id FROM prx_390_messages WHERE sha256 = :sha AND organization_id = :org', [':sha' => $sha, ':org' => $organization_id]);
+            if ($existing)
+            {
+                Log_Plain::event(Log::INFO, 'prx390_diag stage=intake result=duplicate message_id=:id', [
+                    ':id' => (int) $existing['id'],
+                ]);
+                return ['state' => 'duplicate', 'message_id' => (int) $existing['id'], 'sha256' => $sha];
+            }
+            throw new RuntimeException('Не удалось создать конверт приёма');
+        }
 
         $message_id = (int) $row['id'];
         self::_exec(
@@ -516,6 +537,46 @@ class Service_Prx390_Intake
     // ------------------------------------------------------------------
     // Внутреннее
     // ------------------------------------------------------------------
+
+    /**
+     * Не выводим tenant из отправителя письма. Ручная загрузка использует
+     * привязку actor, автоматическая папка — только явный PRX390_ORGANIZATION_ID.
+     * Если указанный tenant отключён/неизвестен, приём завершается fail-closed.
+     */
+    protected static function _organization_id_for_intake($source, ?Prx_Actor $actor): ?int
+    {
+        $organization_id = 0;
+        if ($source !== 'folder' && $actor !== NULL)
+        {
+            $organization_id = (int) ($actor->organizationId() ?? 0);
+            if ($organization_id > 0) return self::_active_organization_id($organization_id);
+        }
+
+        $organization_id = (int) self::config('organization_id', 0);
+        return $organization_id > 0 ? self::_active_organization_id($organization_id) : NULL;
+    }
+
+    private static function _active_organization_id(int $organization_id): int
+    {
+        if ( ! class_exists('Service_Prx300_Directory')
+            || ! Service_Prx300_Directory::organization_exists($organization_id))
+        {
+            throw new InvalidArgumentException('Организация приёма не найдена или неактивна');
+        }
+        return $organization_id;
+    }
+
+    private static function _discard_stored_file(int $file_id): void
+    {
+        try
+        {
+            if (Storage::delete_owned($file_id, 'prx390')) return;
+        }
+        catch (Throwable $e) { /* следующий orphan sweep удалит файл */ }
+        Log_Plain::event(Log::WARNING, 'prx390_diag stage=intake result=orphan_file file_id=:file', [
+            ':file' => $file_id,
+        ]);
+    }
 
     protected static function _store_file($path, $name, $user_id)
     {
