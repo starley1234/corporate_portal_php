@@ -60,6 +60,7 @@ $pages = [
     '/prx120_jobs/usage', '/health/metrics', '/prx111_migrations', '/llm_admin',
     '/prx218_module_manager', '/prx103_platform/errors', '/prx103_platform/logs',
     '/prx103_platform/audit', '/prx101_architecture', '/prx101_architecture/guide',
+    '/prx412_example', '/prx413_selfcheck',
     '/prx208_events', '/prx208_events/list_events', '/prx300_employee',
     '/prx300_employee/directory', '/prx300_employee/admin',
     '/prx300_employee/admin/employees', '/prx300_employee/admin/employee/0',

@@ -40,6 +40,10 @@ $modules = [
     'prx451_data_detection' => APPPATH.'modules/prx451_data_detection',
     // Классификация заявок хелпдеска: LLM в воркере (канал helpdesk.classify), выбор только из списка.
     'prx452_helpdesk_classify' => APPPATH.'modules/prx452_helpdesk_classify',
+    // Учебный модуль-эталон: страница «как устроен модуль» + живой пример слоёв.
+    'prx412_example' => APPPATH.'modules/prx412_example',
+    // Самопроверка после обновления кода: галочки модулей в настройках, одна кнопка запуска.
+    'prx413_selfcheck' => APPPATH.'modules/prx413_selfcheck',
     'prx560_knowledge' => APPPATH.'modules/prx560_knowledge',
     'prx595_useradmin' => APPPATH.'modules/prx595_useradmin',
     'prx597_notifications' => APPPATH.'modules/prx597_notifications',

@@ -63,7 +63,8 @@ $checks = [
 ];
 
 $next = [
-    ['Образец для новых модулей', '<a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx399_docmerge">prx399_docmerge</a> — эталон: миграция, манифест, слои Service/Policy, канал воркера, 22 теста, AGENTS.md-учебник. Новые модули сверять с ним, а не с гипотетическими примерами.'],
+    ['Образец для новых модулей', 'Компактный эталон — <a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx412_example">prx412_example</a>: маленький рабочий модуль, который на своей же странице объясняет слои, права, CSRF и события. Большой пример с воркером и каналом — <a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx399_docmerge">prx399_docmerge</a>. Сверяйте новый модуль с ними, а не с гипотетическими примерами.'],
+    ['Проверка после обновления', '<a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx413_selfcheck">prx413_selfcheck</a> — галочки модулей и одна кнопка: манифест, маршрут, ACL, таблицы, классы, каналы воркера. Результат — в истории, с причиной каждой ошибки.'],
     ['PHP-стенд', 'Прогнать то, что в песочнице без БД не запускается: phpunit, HTTP smoke, <code>make new-module</code> вживую.'],
     ['Цикл входящих документов', 'prx390–398 уже в проде: довести связку «роутер prx398 → извлечение prx395/397 → слияние prx399» и убрать диагностические леса.'],
     ['Аудит ассетов и чистка', 'Мёртвые JS/CSS, SQL в манифестах (<code>count_sql</code>), god-сервисы prx120/prx597 — только когда в них всё равно придётся зайти.'],
