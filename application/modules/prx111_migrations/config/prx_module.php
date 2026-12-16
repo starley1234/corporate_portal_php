@@ -18,5 +18,5 @@ return [
     'group' => 'Платформа',
     'audience' => 'admin',
     'title' => 'Миграции PostgreSQL',
-    'short' => 'система миграций (`db:migrate`, веб-консоль `/migrate_pg`, таблица `migrations_pg`)',
+    'short' => 'система миграций (`db:migrate`, веб-консоль `/prx111_migrations`, таблица `migrations_pg`)',
 ];

@@ -21,6 +21,7 @@ class CatalogTestConfig {
  public function get($ability) { return (require APPPATH.'config/acl.php')[$ability] ?? NULL; }
 }
 Kohana::$config = new CatalogTestConfig();
+require APPPATH.'classes/Prx/Route.php';
 require APPPATH.'classes/Prx/Acl.php';
 require APPPATH.'classes/Prx/Principal.php';
 require APPPATH.'classes/Prx/Actor.php';

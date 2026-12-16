@@ -35,7 +35,7 @@ $current_status = isset($status_classes[(string) $module->status]) ? (string) $m
             <div class="prx-panel overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                     <h3 class="prx-h3">Описание и назначение</h3>
-                    <button title="Активен в реестре; публикация — в /portal-plan" aria-label="Активен в реестре; публикация — в /portal-plan" class="toggle-published relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none <?php echo $module->is_published ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'; ?>"
+                    <button title="Активен в реестре; публикация — в /prx112_portal_plan" aria-label="Активен в реестре; публикация — в /prx112_portal_plan" class="toggle-published relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none <?php echo $module->is_published ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'; ?>"
                             data-module-id="<?php echo $module->id; ?>"
                             data-is-published="<?php echo $module->is_published ? '1' : '0'; ?>">
                         <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow dark:bg-white ring-0 transition duration-200 ease-in-out <?php echo $module->is_published ? 'translate-x-5' : 'translate-x-0'; ?>"></span>
@@ -56,7 +56,7 @@ $current_status = isset($status_classes[(string) $module->status]) ? (string) $m
                     <?php echo $flag($flags['dir'], 'Папка найдена', 'Папки нет на диске', 'По последнему сканированию'.( ! empty($module->last_seen_at) ? ': '.date('d.m.Y H:i', strtotime((string) $module->last_seen_at)) : '')); ?>
                     <?php echo $flag($flags['loaded'], 'Подключён', 'Не подключён', 'Модуль в списке Kohana::modules() (bootstrap) — сейчас'); ?>
                     <?php if ($flags['publication'] !== NULL): ?>
-                    <?php echo $flag($flags['publication'] === 'approved', 'В каталоге: '.$flags['publication'], 'В каталоге: '.$flags['publication'], 'Состояние публикации prx110 — управляется в /portal-plan'); ?>
+                    <?php echo $flag($flags['publication'] === 'approved', 'В каталоге: '.$flags['publication'], 'В каталоге: '.$flags['publication'], 'Состояние публикации prx110 — управляется в /prx112_portal_plan'); ?>
                     <?php else: ?>
                     <span class="prx-badge prx-badge-wait" title="У модуля нет манифеста каталога">Не в каталоге</span>
                     <?php endif; ?>

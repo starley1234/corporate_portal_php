@@ -38,7 +38,9 @@ class Controller_Auth extends Controller_Prx102_Auth {
             return '';
         }
 
-        return $value[0] === '/' ? $value : '/'.$value;
+        $path = $value[0] === '/' ? $value : '/'.$value;
+
+        return Prx_Route::canonical_ui_href($path);
     }
 
     public function action_register()

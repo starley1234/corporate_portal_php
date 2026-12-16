@@ -13,7 +13,7 @@ class NotificationEmailContentTest extends TestCase
         $html = Service_Prx597_Notify::email_shell('<Тема> "x"', '<p><b>Тело</b></p>');
         $this->assertStringContainsString('&lt;Тема&gt; &quot;x&quot;', $html);
         $this->assertStringContainsString('<p><b>Тело</b></p>', $html);
-        $this->assertStringContainsString('https://portal.example.test/prx597', $html);
+        $this->assertStringContainsString('https://portal.example.test/prx597_notifications', $html);
         $this->assertStringNotContainsString('Отключить письма', $html);
         $this->assertSame($html, Service_Prx597_EmailContent::shell('<Тема> "x"', '<p><b>Тело</b></p>'));
     }
@@ -30,7 +30,7 @@ class NotificationEmailContentTest extends TestCase
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringNotContainsString('javascript:', $html);
         $this->assertStringContainsString('&lt;b&gt;Текст&lt;/b&gt; ещё', $html);
-        $this->assertStringContainsString('https://portal.example.test/tasks/abc', $html);
+        $this->assertStringContainsString('https://portal.example.test/prx120_jobs/tasks/abc', $html);
         $this->assertStringContainsString('#dc2626', $html);
         $this->assertStringContainsString('#059669', $html);
         $this->assertStringContainsString('#2563eb', $html);
@@ -43,7 +43,7 @@ class NotificationEmailContentTest extends TestCase
         putenv('APP_URL');
         $this->assertSame('http://localhost:8080', Service_Prx597_EmailContent::base_url());
         $html = Service_Prx597_Notify::digest_html([]);
-        $this->assertStringContainsString('http://localhost:8080/prx597', $html);
+        $this->assertStringContainsString('http://localhost:8080/prx597_notifications', $html);
         $this->assertStringNotContainsString('И ещё уведомлений:', $html);
     }
 }

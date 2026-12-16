@@ -73,13 +73,13 @@ abstract class Controller_Prx218_Main extends Controller_Base {
             ],
             [
                 'title' => __('Зависимости'),
-                'href'  => '/prx218/index/dependencies',
+                'href'  => '/prx218_module_manager/index/dependencies',
                 'icon'  => 'fas fa-project-diagram',
                 'acl'   => 'module_manager.view',
             ],
             [
                 'title' => __('Настройки'),
-                'href'  => '/prx218/index/settings',
+                'href'  => '/prx218_module_manager/index/settings',
                 'icon'  => 'fas fa-cogs',
                 'acl'   => 'module_manager.manage_status',
             ]

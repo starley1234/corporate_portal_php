@@ -80,7 +80,7 @@ class Service_Prx101_Architecture
             .'@media print{#prx-arch-nav{display:none}}'
             .'</style>'
             .'<nav id="prx-arch-nav" aria-label="Навигация по документации">'
-            .'<a href="/architecture/guide" title="Философия, архитектура и правила именования — коротко">Памятка программиста</a>'
+            .'<a href="/prx101_architecture/guide" title="Философия, архитектура и правила именования — коротко">Памятка программиста</a>'
             .'<a href="/" title="Вернуться на платформу">← Вернуться на платформу</a></nav>';
 
         $pos = strripos($html, '</body>');

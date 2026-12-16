@@ -25,7 +25,7 @@
  *   * чипы раздела в шапке на страницах сервисов (header_nav);
  *   * подсказки иконок для /prx118_links (picker_icons + matching по href);
  *   * быстрый поиск по сервисам (search_json → палитра «Все сервисы» и 3D-карта);
- *   * страница каталога /services и хабы групп /services/<slug> (SSR, SEO).
+ *   * страница каталога /services и хабы групп /prx110_catalog/<slug> (SSR, SEO).
  *
  * ЖИЗНЕННЫЙ ЦИКЛ (status) И АУДИТОРИЯ (audience) — единая точка видимости:
  *
@@ -108,6 +108,17 @@ class Service_Prx110_Catalog {
                 'audience' => NULL,   // NULL = не задан явно (фолбэк hidden→auth)
             ];
             $data['module_name'] = $name;
+
+            // Манифесты публикуют только канонические UI-ссылки. Нормализуем
+            // href/nav_paths/admin.href на чтении, но API и worker-секции не трогаем.
+            $data['href'] = Prx_Route::canonical_ui_href((string) $data['href']);
+            $data['nav_paths'] = array_values(array_unique(array_map(static function ($path) {
+                return is_string($path) ? Prx_Route::canonical_ui_href($path) : $path;
+            }, (array) ($data['nav_paths'] ?? []))));
+            if (isset($data['admin']) && is_array($data['admin']) && isset($data['admin']['href']))
+            {
+                $data['admin']['href'] = Prx_Route::canonical_ui_href((string) $data['admin']['href']);
+            }
 
             // Семейство домена важнее объявленной группы: четыре номера одного
             // домена показываются одним разделом, а не четырьмя строками меню.
@@ -220,7 +231,7 @@ class Service_Prx110_Catalog {
     }
 
     /**
-     * Стабильный ASCII-slug группы (для /services/<slug> и якорей).
+     * Стабильный ASCII-slug группы (для /prx110_catalog/<slug> и якорей).
      */
     public static function group_slug($group)
     {
@@ -771,16 +782,16 @@ class Service_Prx110_Catalog {
         $uri = self::_current_uri();
 
         $items = [[
-            'title' => 'Все сервисы', 'href' => '/services',
+            'title' => 'Все сервисы', 'href' => '/prx110_catalog',
             'icon' => 'fas fa-grip', 'group' => 'Сервисы', 'sort' => 0,
-            'active' => ($uri === '/services' OR strpos($uri, '/services/') === 0),
+            'active' => ($uri === '/prx110_catalog' OR strpos($uri, '/prx110_catalog/') === 0),
         ]];
 
         // Управление Избранным (prx113): порядок, категории, переименование.
         $items[] = [
-            'title' => 'Избранное · управление', 'href' => '/favorites',
+            'title' => 'Избранное · управление', 'href' => '/prx113_favorites',
             'icon' => 'fas fa-star-half-stroke', 'group' => 'Сервисы', 'sort' => 5,
-            'active' => ($uri === '/favorites' OR strpos($uri, '/favorites/') === 0),
+            'active' => ($uri === '/prx113_favorites' OR strpos($uri, '/prx113_favorites/') === 0),
         ];
 
         // Пункты, добавленные администратором на /services (миграция 011):
@@ -806,7 +817,14 @@ class Service_Prx110_Catalog {
     {
         try
         {
-            return Prx_Db::select('SELECT id, title, href, icon, sort FROM prx_110_menu_items ORDER BY sort ASC, id ASC');
+            $items = Prx_Db::select('SELECT id, title, href, icon, sort FROM prx_110_menu_items ORDER BY sort ASC, id ASC');
+            foreach ($items as &$item)
+            {
+                $item['href'] = Prx_Route::canonical_ui_href((string) ($item['href'] ?? ''));
+            }
+            unset($item);
+
+            return $items;
         }
         catch (Throwable $e)
         {
@@ -821,7 +839,7 @@ class Service_Prx110_Catalog {
     public static function add_menu_item(int $user_id, string $title, string $href, string $icon): array
     {
         $title = trim($title);
-        $href = trim($href);
+        $href = Prx_Route::canonical_ui_href(trim($href));
         $icon = trim($icon);
 
         if ($title === '' OR mb_strlen($title) > 120)
@@ -832,7 +850,7 @@ class Service_Prx110_Catalog {
         {
             return ['ok' => FALSE, 'error' => 'Ссылка — внутренний путь вида /prx120_jobs: с «/», без домена, пробелов и переводов строк', 'title' => ''];
         }
-        if ($href === '/services')
+        if ($href === '/prx110_catalog')
         {
             return ['ok' => FALSE, 'error' => 'Пункт «Все сервисы» уже есть в меню', 'title' => ''];
         }
@@ -892,19 +910,19 @@ class Service_Prx110_Catalog {
     {
         $tools = [
             ['llm', 'LLM', '/llm_admin', 'fas fa-robot', 'Провайдеры и модели', 36],
-            ['prx103_platform', 'Проверка сервера', '/prx100/selfcheck', 'fas fa-clipboard-check',
+            ['prx103_platform', 'Проверка сервера', '/prx103_platform/selfcheck', 'fas fa-clipboard-check',
                 'dev:doctor + компиляция всех php-файлов; ничего не исполняет и не меняет', 29],
             ['prx111_migrations', 'Миграции', '/prx111_migrations', 'fas fa-database',
                 'Схема PostgreSQL: применить или откатить миграции модулей', 30],
-            ['prx103_platform', 'Использование модулей', '/prx100/usage', 'fas fa-chart-simple',
+            ['prx103_platform', 'Использование модулей', '/prx103_platform/usage', 'fas fa-chart-simple',
                 'Кто что делал и чем закончилось: события, фоновые задачи, внешние API-вызовы', 31],
-            ['prx103_platform', 'Логи платформы', '/prx100/logs', 'fas fa-terminal',
+            ['prx103_platform', 'Логи платформы', '/prx103_platform/logs', 'fas fa-terminal',
                 'Журнал сайта и php-лог Kohana: по дням, уровням и подстроке; где что пишется', 31],
-            ['prx103_platform', 'Журнал администратора', '/prx100/audit', 'fas fa-user-shield',
+            ['prx103_platform', 'Журнал администратора', '/prx103_platform/audit', 'fas fa-user-shield',
                 'Кто, когда и что изменил: ключи API, пользователи и роли, очередь, чистки; записи не правятся', 31],
             ['prx208_events', 'События', '/prx208_events', 'fas fa-bolt',
                 'Журнал доменных событий и подписки: кто что опубликовал и кто слушает', 32],
-            ['prx597_notifications', 'Уведомления', '/prx597/admin', 'fas fa-bell-concierge',
+            ['prx597_notifications', 'Уведомления', '/prx597_notifications/admin', 'fas fa-bell-concierge',
                 'Очередь доставки, журнал, шаблоны и каналы центра уведомлений', 33],
             ['prx150_api_hub', 'API-доступ', '/prx150_api_hub', 'fas fa-key',
                 'Ключи внешних потребителей, права на сервисы и журнал использования', 34],
@@ -916,11 +934,11 @@ class Service_Prx110_Catalog {
                 'Заявка хелпдеска → категория в каждом срезе (LLM, только из списка); API для интеграций', 38],
             ['prx218_module_manager', 'Модули', '/prx218_module_manager', 'fas fa-puzzle-piece',
                 'Включение/выключение модулей платформы', 35],
-            ['prx120_jobs', 'Воркеры · док', '/prx120/workers', 'fas fa-book',
+            ['prx120_jobs', 'Воркеры · док', '/prx120_jobs/workers', 'fas fa-book',
                 'Автодокументация воркеров: docstring и mermaid-схемы пайплайнов', 44],
-            ['prx560_knowledge', 'Знания · управление', '/prx560', 'fas fa-brain',
+            ['prx560_knowledge', 'Знания · управление', '/prx560_knowledge', 'fas fa-brain',
                 'База знаний платформы', 39],
-            ['prx115_semantic', 'Семантика · поиск и векторы', '/prx115', 'fas fa-magnifying-glass-chart',
+            ['prx115_semantic', 'Семантика · поиск и векторы', '/prx115_semantic', 'fas fa-magnifying-glass-chart',
                 'Коллекции векторов, индексация и проверка поиска', 41],
         ];
 

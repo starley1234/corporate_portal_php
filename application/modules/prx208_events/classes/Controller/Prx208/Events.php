@@ -22,8 +22,8 @@ class Controller_Prx208_Events extends Controller_Base {
         $this->set_module_nav([
             ['title' => 'Журнал', 'href' => '/prx208_events', 'icon' => 'fas fa-bolt'],
             ['title' => 'Подписки', 'href' => '/prx208_events/list_subscribers', 'icon' => 'fas fa-user-tag'],
-            ['title' => 'Уведомления', 'href' => '/prx597/admin', 'icon' => 'fas fa-bell'],
-            ['title' => 'Хвост ошибок', 'href' => '/prx100/errors', 'icon' => 'fas fa-heart-crack'],
+            ['title' => 'Уведомления', 'href' => '/prx597_notifications/admin', 'icon' => 'fas fa-bell'],
+            ['title' => 'Хвост ошибок', 'href' => '/prx103_platform/errors', 'icon' => 'fas fa-heart-crack'],
         ]);
     }
 

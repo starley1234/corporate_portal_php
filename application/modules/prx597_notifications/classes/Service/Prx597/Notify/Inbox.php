@@ -141,14 +141,19 @@ trait Service_Prx597_Notify_Inbox
     /** Разрешённая внутренняя ссылка уведомления без произвольного текста. */
     protected static function _safe_href($href)
     {
-        $href = trim((string) $href);
+        $href = Prx_Route::canonical_ui_href(trim((string) $href));
 
-        if (preg_match('~^/(tasks|docs|company|jobs|3d|trends|review|dossier|content)(?:/([a-z0-9]{3,64}))?/?$~i', $href, $m))
+        if (preg_match('~^/prx120_jobs/tasks(?:/(?P<code>[a-z0-9]{3,64}))?/?$~i', $href, $m))
+        {
+            return '/prx120_jobs/tasks'.(!empty($m['code']) ? '/'.strtolower($m['code']) : '');
+        }
+
+        if (preg_match('~^/(docs|company|jobs|3d|trends|review|dossier|content)(?:/([a-z0-9]{3,64}))?/?$~i', $href, $m))
         {
             return '/'.strtolower($m[1]).(!empty($m[2]) ? '/'.strtolower($m[2]) : '');
         }
 
-        return '/prx597';
+        return '/prx597_notifications';
     }
 
     /** Отметить прочитанным: NULL — все, иначе список id. */

@@ -11,7 +11,7 @@ $field_error = function (string $name) use ($errors): string {
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs'  => [['Администрирование', '/admin'], ['События', '/prx208_events'], ['Подписки', '/prx208_events/list_subscribers'], [$subscriber->loaded() ? 'Подписка #'.(int) $subscriber->id : 'Новая подписка']],
+        'crumbs'  => [['Администрирование', '/prx103_platform'], ['События', '/prx208_events'], ['Подписки', '/prx208_events/list_subscribers'], [$subscriber->loaded() ? 'Подписка #'.(int) $subscriber->id : 'Новая подписка']],
         'title'   => $subscriber->loaded() ? 'Подписка #'.(int) $subscriber->id : 'Новая подписка',
         'pill'    => ['prx208 · подписки', 'fa-user-tag'],
         'lead'    => 'Кто реагирует на событие: callback в коде или мост в уведомления. Загрузка подписок из БД включается оператором после аудита.',

@@ -379,7 +379,7 @@ class Service_Prx399_Pipeline {
         Model_Prx399_Contract::set_status($contract_id, 'auditing', NULL);
 
         // Метрики качества — в шину событий: лента «Использование модулей»
-        // (/prx100/usage) показывает тренды по пакетам без отдельной статистики.
+        // (/prx103_platform/usage) показывает тренды по пакетам без отдельной статистики.
         Event::publish('prx399.contract.built', [
             'contract_id' => $contract_id,
             'nodes' => count($nodes),

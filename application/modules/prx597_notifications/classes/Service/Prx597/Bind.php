@@ -141,9 +141,9 @@ class Service_Prx597_Bind extends Service_Prx597_Base
 				'destination' => (string) $destination,
 				'subject'     => 'Уведомления подключены',
 				'body'        => "Готово: уведомления PRX.ru подключены к этому чату.\n\n"
-					."Что и куда присылать — настраивается в центре уведомлений: ".self::base_url()."/prx597",
+					."Что и куда присылать — настраивается в центре уведомлений: ".self::base_url()."/prx597_notifications",
 				'format'      => 'text',
-				'href'        => '/prx597',
+				'href'        => '/prx597_notifications',
 				'event_alias' => 'system.bind',
 				'priority'    => 1,
 			]);

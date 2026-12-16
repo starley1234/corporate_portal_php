@@ -1,6 +1,6 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <?php [$label, $icon, $confirm] = $action; ?>
-<form method="post" action="/portal-plan/approve" data-portal-plan-action>
+<form method="post" action="/prx112_portal_plan/approve" data-portal-plan-action>
     <input type="hidden" name="csrf" value="<?php echo HTML::chars(Security::token()); ?>">
     <input type="hidden" name="module" value="<?php echo HTML::chars($module); ?>">
     <input type="hidden" name="state" value="<?php echo HTML::chars($next); ?>">

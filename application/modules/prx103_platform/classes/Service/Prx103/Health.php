@@ -91,7 +91,7 @@ class Service_Prx103_Health {
 			'unit'  => 'в работе',
 			'tone'  => $stuck > 0 ? 'bad' : (($failed > 0 OR $pending > 20) ? 'warn' : 'ok'),
 			'note'  => $stuck > 0 ? 'Зависших: '.$stuck.' — кнопка «Прибрать очередь» ниже' : 'Зависших нет',
-			'href'  => '/prx120/monitor',
+			'href'  => '/prx120_jobs/monitor',
 			'rows'  => [
 				['Ожидают', (string) $pending],
 				['Готово за 24 ч', (string) ((int) $r['done24'])],
@@ -127,7 +127,7 @@ class Service_Prx103_Health {
 			'unit'  => 'на связи',
 			'tone'  => $live > 0 ? 'ok' : (($ago >= 0 AND $ago < 3600) ? 'warn' : 'bad'),
 			'note'  => $ago_txt.($live === 0 ? ' — проверьте службу воркеров' : ''),
-			'href'  => '/prx120/monitor',
+			'href'  => '/prx120_jobs/monitor',
 			'rows'  => [
 				['Отметились за сутки', (string) ((int) $r['day'])],
 			],
@@ -169,7 +169,7 @@ class Service_Prx103_Health {
 			'unit'  => 'токенов',
 			'tone'  => $over > 0 ? 'bad' : ($warn > 0 ? 'warn' : 'ok'),
 			'note'  => $over > 0 ? 'Исчерпали бюджет: '.$over.' — очередь им отказывает' : ($warn > 0 ? 'Близко к потолку: '.$warn : 'Никто не упёрся в лимит'),
-			'href'  => '/prx120/budgets',
+			'href'  => '/prx120_jobs/budgets',
 			'rows'  => [
 				['Вызовов ИИ за сегодня', (string) ((int) ($r['jobs'] ?? 0))],
 			],
@@ -190,7 +190,7 @@ class Service_Prx103_Health {
 			'unit'  => 'в системном логе',
 			'tone'  => $n_log > 20 ? 'bad' : (($n_log > 0 OR $fails > 0) ? 'warn' : 'ok'),
 			'note'  => $fails > 0 ? 'Проваленных задач: '.$fails : 'Задачи без провалов',
-			'href'  => '/prx100/errors',
+			'href'  => '/prx103_platform/errors',
 			'rows'  => [],
 		];
 	}
@@ -252,7 +252,7 @@ class Service_Prx103_Health {
 			'unit'  => 'аккаунтов',
 			'tone'  => 'muted',
 			'note'  => 'Заходили за сутки: '.(int) $r['active'],
-			'href'  => '/prx595/admin',
+			'href'  => '/prx595_useradmin/admin',
 			'rows'  => [
 				['Заходили за неделю', (string) ((int) $r['week'])],
 			],
@@ -283,8 +283,8 @@ class Service_Prx103_Health {
 			'value' => (string) $pending,
 			'unit'  => 'не применено',
 			'tone'  => $pending > 0 ? 'bad' : 'ok',
-			'note'  => $pending > 0 ? 'Новый код ждёт схему — примените на /migrate_pg' : 'Схема актуальна',
-			'href'  => '/migrate_pg',
+			'note'  => $pending > 0 ? 'Новый код ждёт схему — примените на /prx111_migrations' : 'Схема актуальна',
+			'href'  => '/prx111_migrations',
 			'rows'  => [],
 		];
 	}

@@ -54,7 +54,9 @@ for name, status in plan_entries:
     else:
         check(not exists and not registered_service, f'Planned-сервис ошибочно подключён: {name}')
 
-old_prefix = re.compile(r'(?<![a-zA-Z0-9])(?:n2j|nj(?=[0-9_X])|erp(?=[0-9_X]))', re.I)
+# `nsi_erp_okb_*` names belong to an external catalog contract, not the old
+# in-project ERP prefix checked here.
+old_prefix = re.compile(r'(?<![a-zA-Z0-9])(?:n2j|nj(?=[0-9_X])|(?<!nsi_)erp(?=[0-9_X]))', re.I)
 for folder in ['application', 'workers', 'bin', 'tests']:
     for path in (ROOT / folder).rglob('*'):
         if not path.is_file() or any(x in path.parts for x in ['__pycache__', 'logs', 'cache', 'sessions']):

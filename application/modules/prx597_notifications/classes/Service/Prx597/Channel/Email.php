@@ -119,7 +119,7 @@ class Service_Prx597_Channel_Email extends Service_Prx597_Channel
 			'subject'     => 'PRX.ru: проверка почты',
 			'body'        => $text,
 			'format'      => 'text',
-			'href'        => '/prx597',
+			'href'        => '/prx597_notifications',
 			'event_alias' => 'test',
 			'priority'    => 1,
 		]);

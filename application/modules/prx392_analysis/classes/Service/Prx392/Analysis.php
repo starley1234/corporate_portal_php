@@ -286,6 +286,11 @@ class Service_Prx392_Analysis
             'model' => $run['model'],
             'temperature' => (float) $profile['temperature'],
             'max_tokens' => (int) $profile['max_tokens'],
+            // JSON mode is advisory: workers fall back to a plain request when
+            // the local OpenAI-compatible server does not support it. This
+            // reduces malformed model replies without making server support a
+            // prerequisite for the document-analysis queue.
+            'response_format' => $profile['response_format'] ?? NULL,
             'messages' => [
                 ['role' => 'system', 'content' => $profile['system']],
                 ['role' => 'user', 'content' => $user],
@@ -329,16 +334,20 @@ class Service_Prx392_Analysis
             throw $e;
         }
 
+        $payload = json_encode(
+            $normalized,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+        );
         $suggestion = self::_row("
             INSERT INTO prx_392_suggestions (run_id, document_id, payload, confidence, status)
             VALUES (
                 ".(int) $run_id.", ".(int) $run['document_id'].",
-                :payload::jsonb,
+                CAST(:payload AS jsonb),
                 ".self::_num_or_null($normalized['type_confidence']).", 'proposed'
             )
             ON CONFLICT (run_id) DO UPDATE SET payload = EXCLUDED.payload, confidence = EXCLUDED.confidence
             RETURNING id
-        ");
+        ", [':payload' => $payload]);
 
         self::_exec("
             UPDATE prx_392_runs

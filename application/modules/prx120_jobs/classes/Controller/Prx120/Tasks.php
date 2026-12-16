@@ -18,7 +18,7 @@ class Controller_Prx120_Tasks extends Controller_Prx102_Base {
 
     public function action_index()
     {
-        // /tasks/<code> — страница задачи по коду артефакта (из уведомлений)
+        // /prx120_jobs/tasks/<code> — страница задачи по коду артефакта (из уведомлений)
         $code = (string) $this->request->param('code');
 
         if ($code !== '')
@@ -109,12 +109,12 @@ class Controller_Prx120_Tasks extends Controller_Prx102_Base {
             'tasks'       => $tasks,
             'budget'      => $budget,
             'logged_in'   => Auth::instance()->logged_in(),
-            'notify_url'  => array_key_exists('prx597_notifications', Kohana::modules()) ? '/prx597?tab=settings' : NULL,
+            'notify_url'  => array_key_exists('prx597_notifications', Kohana::modules()) ? '/prx597_notifications?tab=settings' : NULL,
         ]);
     }
 
     /**
-     * /tasks/<code> — страница задачи (задач) по коду артефакта из payload.
+     * /prx120_jobs/tasks/<code> — страница задачи (задач) по коду артефакта из payload.
      * Показываем только задачи текущего посетителя (Visitor::uid), поэтому
      * чужие ссылки не раскрывают чужие данные. Служит посадкой для ссылок
      * из уведомлений prx597 (раньше вели в 404, если у канала нет своей
@@ -193,7 +193,7 @@ class Controller_Prx120_Tasks extends Controller_Prx102_Base {
 
         // Своя вьюха для «списка задач по коду»: 120/task.php — экран ОДНОЙ
         // задачи (job/job_id/label/events), и подстановка её сюда давала живой
-        // фатал «Undefined variable $job_id» (/tasks/cad5e0ff1e1, 27.09.2026).
+        // фатал «Undefined variable $job_id» (/prx120_jobs/tasks/cad5e0ff1e1, 27.09.2026).
         $this->template->content = View::factory('prx120/tasks_code', [
             'code'       => $code,
             'latest'     => $latest,

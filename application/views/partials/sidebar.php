@@ -156,7 +156,7 @@ foreach ($items as $item)
                                    data-search="<?php echo HTML::chars(mb_strtolower($item['title'].' '.(isset($item['keywords']) ? $item['keywords'] : ''))); ?>">
                                     <i class="<?php echo ! empty($item['icon']) ? HTML::chars($item['icon']) : 'fas fa-circle text-[6px]'; ?> w-5 shrink-0 text-center text-[15px]"></i>
                                     <span class="sidebar-label flex-1 truncate"><?php echo HTML::chars($item['title']); ?></span>
-                                    <?php if (($item['href'] ?? '') !== '/services'): ?>
+                                    <?php if (($item['href'] ?? '') !== '/prx110_catalog'): ?>
                                     <button type="button" data-nav-pin="<?php echo HTML::chars(isset($item['href']) ? $item['href'] : '#'); ?>"
                                             class="sidebar-label nav-pin hidden shrink-0 rounded-md p-1 text-gray-300 transition hover:bg-gray-200 hover:text-blue-600 group-hover:inline-flex dark:hover:bg-gray-700 dark:hover:text-blue-400"
                                             title="Закрепить в Избранное" aria-label="Закрепить в Избранное"><i class="fas fa-star text-[10px]"></i></button>

@@ -69,7 +69,7 @@ $found_html = function (array $s_row) {
         $prx115_counts .= ' <span class="prx-badge prx-badge-info" id="prx115-busy"><span class="prx-dot"></span>в очереди: '.(int) $busy.'</span>';
     }
     echo View::factory('partials/page_header', [
-        'crumbs'  => [['Кабинет', '/dashboard'], ['Семантика · поиск и векторы']],
+        'crumbs'  => [['Кабинет', '/prx103_platform/dashboard'], ['Семантика · поиск и векторы']],
         'title'   => 'Семантический поиск',
         'pill'    => ['prx115 · векторы', 'fa-magnifying-glass-chart'],
         'actions' => [['html' => $prx115_counts]],
@@ -365,7 +365,7 @@ $found_html = function (array $s_row) {
                             <?php $st = $status_ru[$j['status']] ?? [$j['status'], 'prx-badge-wait']; ?>
                             <tr class="transition-colors hover:bg-gray-50/70 dark:hover:bg-gray-700/25">
                                 <td class="py-2.5 pr-3 pl-4">
-                                    <a href="/prx120/task/<?php echo (int) $j['id']; ?>" class="font-mono font-semibold text-emerald-600 hover:underline dark:text-emerald-400">#<?php echo (int) $j['id']; ?></a>
+                                    <a href="/prx120_jobs/task/<?php echo (int) $j['id']; ?>" class="font-mono font-semibold text-emerald-600 hover:underline dark:text-emerald-400">#<?php echo (int) $j['id']; ?></a>
                                     <span class="block text-sm text-gray-400"><?php echo HTML::chars($when($j['finished_at'] !== '' ? $j['finished_at'] : $j['created_at'])); ?></span>
                                 </td>
                                 <td class="py-2.5 px-3">

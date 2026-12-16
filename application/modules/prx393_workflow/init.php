@@ -1,20 +1,27 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
+// The module API is a separate contract and is intentionally unchanged.
 Route::set('prx393_workflow_api', 'prx393/api(/<action>)', ['action' => '[a-z_]+'])
     ->defaults(['controller' => 'Prx393_Api', 'action' => 'health']);
 
-Route::set('prx393_workflow_route', 'sla/route/<id>', ['id' => '\d+'])
+// Canonical UI routes under /prx393_workflow.
+Route::set('prx393_workflow_route', 'prx393_workflow/route/<id>', ['id' => '\\d+'])
     ->defaults(['controller' => 'Prx393_Sla', 'action' => 'route']);
-Route::set('prx393_workflow_recalc', 'sla/recalc')
+Route::set('prx393_workflow_recalc', 'prx393_workflow/recalc')
     ->defaults(['controller' => 'Prx393_Sla', 'action' => 'recalc']);
-Route::set('prx393_workflow', 'sla')
-    ->defaults(['controller' => 'Prx393_Sla', 'action' => 'index']);
-
-// Канонический адрес главной модуля (префикс+слаг): /prx393_workflow.
-// Короткий URL выше остаётся рабочим алиасом.
 Route::set('prx393_workflow_home', 'prx393_workflow')
-
     ->defaults(['controller' => 'Prx393_Sla', 'action' => 'index']);
+
+// Legacy UI aliases.
+Route::set('prx393_workflow_route_legacy', 'sla/route/<id>', ['id' => '\\d+'])
+    ->defaults(['controller' => 'Prx393_Sla', 'action' => 'route'])
+    ->filter(Prx_Route::legacy_ui_alias('/sla/route', '/prx393_workflow/route'));
+Route::set('prx393_workflow_recalc_legacy', 'sla/recalc')
+    ->defaults(['controller' => 'Prx393_Sla', 'action' => 'recalc'])
+    ->filter(Prx_Route::legacy_ui_alias('/sla/recalc', '/prx393_workflow/recalc'));
+Route::set('prx393_workflow_legacy', 'sla')
+    ->defaults(['controller' => 'Prx393_Sla', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/sla', '/prx393_workflow', ['exact_only' => TRUE]));
 
 // Документ зарегистрирован — назначаем маршрут и срок. Слушатель здесь, а не
 // в prx391: реестр не должен зависеть от того, включён ли контроль сроков.

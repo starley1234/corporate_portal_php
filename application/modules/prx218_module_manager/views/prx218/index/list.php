@@ -95,7 +95,7 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center">
-                                        <a href="/prx218/index/details/<?php echo $module->id; ?>" class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-800/50 transition-colors" title="Подробнее о модуле">
+                                        <a href="/prx218_module_manager/index/details/<?php echo $module->id; ?>" class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-800/50 transition-colors" title="Подробнее о модуле">
                                             <?php if (!empty($module->icon)): ?>
                                                 <i class="fas <?php echo HTML::chars($module->icon); ?> text-lg"></i>
                                             <?php else: ?>
@@ -149,7 +149,7 @@
                                     </button>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <button title="Активен в реестре; публикация — в /portal-plan" aria-label="Активен в реестре; публикация — в /portal-plan" class="toggle-published relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none <?php echo $module->is_published ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'; ?>"
+                                    <button title="Активен в реестре; публикация — в /prx112_portal_plan" aria-label="Активен в реестре; публикация — в /prx112_portal_plan" class="toggle-published relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none <?php echo $module->is_published ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'; ?>"
                                             data-module-id="<?php echo $module->id; ?>"
                                             data-is-published="<?php echo $module->is_published ? '1' : '0'; ?>">
                                         <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow dark:bg-white ring-0 transition duration-200 ease-in-out <?php echo $module->is_published ? 'translate-x-5' : 'translate-x-0'; ?>"></span>
@@ -184,7 +184,7 @@
                                             data-main-page-uri="<?php echo HTML::chars($module->main_page_uri); ?>">
                                             <i class="fas fa-edit"></i>
                                         </button>
-                                        <a href="/prx218/index/details/<?php echo $module->id; ?>" class="prx-btn-icon" title="Документация">
+                                        <a href="/prx218_module_manager/index/details/<?php echo $module->id; ?>" class="prx-btn-icon" title="Документация">
                                             <i class="fas fa-eye"></i>
                                         </a>
                                     </div>

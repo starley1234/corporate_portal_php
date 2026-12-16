@@ -1,12 +1,12 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * prx100: «Логи» /prx100/logs — чтение журналов платформы для администратора.
+ * prx100: «Логи» /prx103_platform/logs — чтение журналов платформы для администратора.
  *
  * Два источника (Service_Prx103_Logs): плоский журнал сайта (Log_Plain) и
  * php-лог Kohana по дням. Фильтры — GET (уровень «и выше», подстрока), чтобы
  * ссылкой можно было поделиться. Страница ничего не пишет и не удаляет:
- * ротация и чистка — дело писателей и /prx100/cleanup.
+ * ротация и чистка — дело писателей и /prx103_platform/cleanup.
  */
 class Controller_Prx103_Logs extends Controller_Prx102_Base {
 
@@ -25,11 +25,11 @@ class Controller_Prx103_Logs extends Controller_Prx102_Base {
 
         $this->set_title('Логи платформы — администрирование');
         $this->set_module_nav([
-            ['title' => 'Администрирование', 'href' => '/admin', 'icon' => 'fas fa-gear'],
-            ['title' => 'Хвост ошибок', 'href' => '/prx100/errors', 'icon' => 'fas fa-heart-crack'],
+            ['title' => 'Администрирование', 'href' => '/prx103_platform', 'icon' => 'fas fa-gear'],
+            ['title' => 'Хвост ошибок', 'href' => '/prx103_platform/errors', 'icon' => 'fas fa-heart-crack'],
             ['title' => 'События', 'href' => '/prx208_events', 'icon' => 'fas fa-bolt'],
-            ['title' => 'Использование', 'href' => '/prx100/usage', 'icon' => 'fas fa-chart-simple'],
-            ['title' => 'Очередь', 'href' => '/prx120/monitor', 'icon' => 'fas fa-list-check'],
+            ['title' => 'Использование', 'href' => '/prx103_platform/usage', 'icon' => 'fas fa-chart-simple'],
+            ['title' => 'Очередь', 'href' => '/prx120_jobs/monitor', 'icon' => 'fas fa-list-check'],
         ]);
     }
 

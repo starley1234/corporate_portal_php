@@ -108,7 +108,7 @@ function fixture($uid, $id, $channel = 'email', $event = 'done')
     // inbox_id — строка колокольчика, из которой выросло сообщение: по ней
     // движок понимает, прочитал ли человек событие на сайте.
     return ['id' => $id, 'user_id' => $uid, 'channel' => $channel, 'event_alias' => $event, 'inbox_id' => $id,
-        'group_key' => 'digest:email:123456789', 'subject' => 'Личное '.$uid.' #'.$id, 'body' => 'Текст '.$uid, 'href' => '/prx597', 'attempts' => 0];
+        'group_key' => 'digest:email:123456789', 'subject' => 'Личное '.$uid.' #'.$id, 'body' => 'Текст '.$uid, 'href' => '/prx597_notifications', 'attempts' => 0];
 }
 function reset_delivery($rows = NULL)
 {

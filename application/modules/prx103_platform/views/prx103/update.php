@@ -59,7 +59,7 @@
                 <h2 class="prx-h3"><i class="fas fa-arrows-rotate mr-1.5 text-blue-500"></i>Обновить сайт сейчас</h2>
                 <p class="prx-hint">Запускает <span class="font-mono">bin/deploy.sh --migrate</span> в фоне: git pull → composer → идемпотентные миграции БД (<span class="font-mono">db:migrate</span>) → перезапуск воркера → reload php-fpm. Повторный пинок, пока обновление идёт, безопасен (flock). Крон каждую минуту больше не нужен — таймер systemd можно отключить.</p>
 
-                <form method="post" action="/prx100/update" class="mt-3">
+                <form method="post" action="/prx103_platform/update" class="mt-3">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <button type="submit" class="prx-btn-process w-full">
                         <i class="fas fa-bolt mr-1"></i>Пнуть обновление (pull + миграции)

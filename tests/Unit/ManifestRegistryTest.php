@@ -139,6 +139,6 @@ class ManifestRegistryTest extends TestCase {
     {
         $this->assertSame('', Controller_Auth::return_redirect('https://example.test'));
         $this->assertSame('', Controller_Auth::return_redirect('//example.test'));
-        $this->assertSame('/employee', Controller_Auth::return_redirect('/employee'));
+        $this->assertSame('/prx300_employee', Controller_Auth::return_redirect('/employee'));
     }
 }

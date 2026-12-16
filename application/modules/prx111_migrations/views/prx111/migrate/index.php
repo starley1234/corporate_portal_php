@@ -26,7 +26,7 @@ $dark_init = 'try{if(localStorage.getItem("theme")==="dark"||(!localStorage.getI
 <body class="min-h-screen bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100">
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Администрирование', '/admin'], ['Миграции']],
+        'crumbs' => [['Администрирование', '/prx103_platform'], ['Миграции']],
         'title'  => 'Миграции',
         'pill'   => ['PRX111 · схема базы данных', 'fa-database'],
         'lead'   => 'Проверка и обновление структуры базы без командной строки.',

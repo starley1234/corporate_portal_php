@@ -34,7 +34,7 @@ class Controller_Prx120_Budgets extends Controller_Prx102_Base {
                     $this->request->post('daily'), $this->request->post('monthly'),
                     $this->request->post('note'), (int) $this->_current_user->id);
 
-                HTTP::redirect('/prx120/budgets?key='.rawurlencode($key).'&flash='.urlencode(
+                HTTP::redirect('/prx120_jobs/budgets?key='.rawurlencode($key).'&flash='.urlencode(
                     $res['ok'] ? 'Бюджет сохранён: '.$key : $res['error']), 303);
             }
         }

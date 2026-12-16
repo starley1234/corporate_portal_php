@@ -183,7 +183,7 @@
 				<?php foreach (Service_Prx597_Registry::channels(FALSE) as $key => $info):
 					$tpl = $templates[$event['alias']][$key] ?? NULL;
 				?>
-				<form autocomplete="off" method="post" action="/prx597/admin" class="rounded-lg border border-gray-100 p-3 dark:border-gray-700/60" data-prx597-tpl-event="<?php echo HTML::chars($event['alias']); ?>" data-prx597-tpl-channel="<?php echo HTML::chars((string) $key); ?>">
+				<form autocomplete="off" method="post" action="/prx597_notifications/admin" class="rounded-lg border border-gray-100 p-3 dark:border-gray-700/60" data-prx597-tpl-event="<?php echo HTML::chars($event['alias']); ?>" data-prx597-tpl-channel="<?php echo HTML::chars((string) $key); ?>">
 					<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 					<input type="hidden" name="act" value="template_save">
 					<input type="hidden" name="tab" value="templates">

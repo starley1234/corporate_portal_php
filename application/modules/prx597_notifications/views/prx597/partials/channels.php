@@ -31,7 +31,7 @@
 				<code class="block break-all">привязка: <?php echo HTML::chars($row['bot']['bot_link']); ?></code>
 				<p>Для показа пользователям нужны токен и имя бота (<code>PRX597_NOTIFICATIONS_TELEGRAM_BOT_NICK</code> или <code>PRX597_NOTIFICATIONS_MAX_BOT_NICK</code>), режим не «выключен». Проверьте привязку и доставку — статус «настроен» не гарантирует связь с сервисом.</p>
 				<div class="mt-2 flex flex-wrap gap-2">
-					<form autocomplete="off" method="post" action="/prx597/admin" class="flex flex-wrap items-end gap-2">
+					<form autocomplete="off" method="post" action="/prx597_notifications/admin" class="flex flex-wrap items-end gap-2">
 						<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 						<input type="hidden" name="act" value="bot_mode">
 						<input type="hidden" name="tab" value="channels">
@@ -43,7 +43,7 @@
 						</select>
 						<button type="submit" class="prx-btn-secondary prx-btn-sm">Задать режим</button>
 					</form>
-					<form autocomplete="off" method="post" action="/prx597/admin">
+					<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 						<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 						<input type="hidden" name="act" value="webhook">
 						<input type="hidden" name="tab" value="channels">
@@ -53,7 +53,7 @@
 				</div>
 				<?php endif; ?>
 			</div>
-			<form autocomplete="off" method="post" action="/prx597/admin" class="flex flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-3 dark:border-gray-700/60">
+			<form autocomplete="off" method="post" action="/prx597_notifications/admin" class="flex flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-3 dark:border-gray-700/60">
 				<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 				<input type="hidden" name="act" value="channel_test">
 				<input type="hidden" name="tab" value="channels">
@@ -70,7 +70,7 @@
 		<h3 class="mb-1 text-sm font-bold text-gray-900 dark:text-white">Подсказка</h3>
 		<p>Токены ботов читаются из <code>.env</code>: <code>PRX597_NOTIFICATIONS_TELEGRAM_BOT_TOKEN</code>, <code>PRX597_NOTIFICATIONS_MAX_BOT_TOKEN</code>, <code>PRX597_NOTIFICATIONS_MAX_BUSINESS_KEY</code>. В базе они не хранятся — так секреты не утекут вместе с дампом.</p>
 		<p class="mt-1">Для MAX администратор выбирает драйвер: обычный бот (<code>bot</code>) или бизнес-API (<code>business</code>) — переключатель на вкладке «Лимиты».</p>
-		<form autocomplete="off" method="post" action="/prx597/admin" class="mt-3 flex flex-wrap items-center gap-2">
+		<form autocomplete="off" method="post" action="/prx597_notifications/admin" class="mt-3 flex flex-wrap items-center gap-2">
 			<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 			<input type="hidden" name="act" value="test_email">
 			<input type="hidden" name="tab" value="channels">

@@ -7,7 +7,7 @@
         'lead' => 'Только рабочие сведения коллег, доступных в вашем организационном контексте. Табельные номера, даты найма и внешние идентификаторы здесь не показываются.',
     ]); ?>
 
-    <form method="get" action="/employee/directory" class="prx-card mt-6">
+    <form method="get" action="/prx300_employee/directory" class="prx-card mt-6">
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
             <div class="xl:col-span-2">
                 <label for="directory-q" class="prx-label">Поиск</label>
@@ -44,7 +44,7 @@
             </div>
             <div class="flex items-end gap-2">
                 <button type="submit" class="prx-btn-process"><i class="fas fa-magnifying-glass"></i>Найти</button>
-                <a href="/employee/directory" class="prx-btn-secondary">Сбросить</a>
+                <a href="/prx300_employee/directory" class="prx-btn-secondary">Сбросить</a>
             </div>
         </div>
     </form>
@@ -67,7 +67,7 @@
                         <?php if ($employee['work_phone']): ?><span class="block"><?php echo HTML::chars($employee['work_phone']); ?></span><?php endif; ?>
                         <?php if ( ! $employee['work_email'] AND ! $employee['work_phone']): ?>—<?php endif; ?>
                     </td>
-                    <td class="text-right"><a href="/employee/colleague/<?php echo (int) $employee['id']; ?>" class="prx-btn-secondary prx-btn-sm">Открыть</a></td>
+                    <td class="text-right"><a href="/prx300_employee/colleague/<?php echo (int) $employee['id']; ?>" class="prx-btn-secondary prx-btn-sm">Открыть</a></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($result['rows'])): ?>
@@ -80,9 +80,9 @@
     <?php if ((int) $result['pages'] > 1): ?>
     <nav class="mt-4 flex items-center justify-between" aria-label="Страницы справочника">
         <?php $base = $filters; unset($base['page']); ?>
-        <?php if ((int) $result['page'] > 1): ?><a class="prx-btn-secondary" href="/employee/directory?<?php echo http_build_query($base + ['page' => (int) $result['page'] - 1]); ?>">← Назад</a><?php else: ?><span></span><?php endif; ?>
+        <?php if ((int) $result['page'] > 1): ?><a class="prx-btn-secondary" href="/prx300_employee/directory?<?php echo http_build_query($base + ['page' => (int) $result['page'] - 1]); ?>">← Назад</a><?php else: ?><span></span><?php endif; ?>
         <span class="text-sm text-gray-500 dark:text-gray-400">Страница <?php echo (int) $result['page']; ?> из <?php echo (int) $result['pages']; ?></span>
-        <?php if ((int) $result['page'] < (int) $result['pages']): ?><a class="prx-btn-secondary" href="/employee/directory?<?php echo http_build_query($base + ['page' => (int) $result['page'] + 1]); ?>">Вперёд →</a><?php else: ?><span></span><?php endif; ?>
+        <?php if ((int) $result['page'] < (int) $result['pages']): ?><a class="prx-btn-secondary" href="/prx300_employee/directory?<?php echo http_build_query($base + ['page' => (int) $result['page'] + 1]); ?>">Вперёд →</a><?php else: ?><span></span><?php endif; ?>
     </nav>
     <?php endif; ?>
 </div>

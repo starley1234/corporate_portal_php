@@ -5,7 +5,7 @@
  *
  * Журнал пишет EventBus::publish() (config/prx208_events.php → log_published_events);
  * из интерфейса он не редактируется: журнал — доказательство, а не форма. Старые
- * строки убирает контракт cleanup в манифесте (90 дней, /prx100/cleanup).
+ * строки убирает контракт cleanup в манифесте (90 дней, /prx103_platform/cleanup).
  *
  *   Service_Prx208_Journal::switches();   // что реально включено в шине
  *   Service_Prx208_Journal::summary();    // счётчики сводки
@@ -141,7 +141,7 @@ class Service_Prx208_Journal
     }
 
     /**
-     * Лента событий для «Использование модулей» (/prx100/usage): чужие модули
+     * Лента событий для «Использование модулей» (/prx103_platform/usage): чужие модули
      * читают журнал только через этот публичный метод — SQL у владельца.
      */
     public static function recent($interval, $prefix, $limit = 400)

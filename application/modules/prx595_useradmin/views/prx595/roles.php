@@ -41,7 +41,7 @@
                             <td class="px-3 py-2.5 font-mono"><?php echo (int) $r['users']; ?></td>
                             <td class="py-2.5 pr-4 text-right sm:pr-5">
                                 <?php if ( ! $core): ?>
-                                <form method="post" action="/prx595/admin/role_delete/<?php echo (int) $r['id']; ?>">
+                                <form method="post" action="/prx595_useradmin/admin/role_delete/<?php echo (int) $r['id']; ?>">
                                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                                     <button data-prx-arm="Удалить?" type="submit" class="prx-btn-danger prx-btn-sm">удалить</button>
                                 </form>
@@ -59,7 +59,7 @@
         <div class="min-w-0 space-y-5 md:col-span-1">
             <div class="prx-card">
                 <h3 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700"><i class="fas fa-plus mr-1.5 text-blue-500"></i>Новая роль</h3>
-                <form method="post" action="/prx595/admin/roles" class="mt-3 space-y-3">
+                <form method="post" action="/prx595_useradmin/admin/roles" class="mt-3 space-y-3">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <div>
                         <label for="role-name" class="prx-label">Имя (латиница, 2–32)</label>

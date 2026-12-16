@@ -35,7 +35,7 @@ class Controller_Prx101_Architecture extends Controller_Base
     }
 
     /**
-     * /architecture/guide — памятка программиста: философия, архитектура, имена.
+     * /prx101_architecture/guide — памятка программиста: философия, архитектура, имена.
      * Одна страница v6 внутри платформы; подробности — по ссылкам на документы.
      */
     public function action_guide()
@@ -47,9 +47,9 @@ class Controller_Prx101_Architecture extends Controller_Base
 
         $this->set_title('Как устроена платформа — памятка программиста');
         $this->set_module_nav([
-            ['title' => 'Памятка', 'href' => '/architecture/guide', 'icon' => 'fas fa-compass'],
-            ['title' => 'Схемы и решения', 'href' => '/architecture', 'icon' => 'fas fa-sitemap'],
-            ['title' => 'Администрирование', 'href' => '/admin', 'icon' => 'fas fa-gear'],
+            ['title' => 'Памятка', 'href' => '/prx101_architecture/guide', 'icon' => 'fas fa-compass'],
+            ['title' => 'Схемы и решения', 'href' => '/prx101_architecture', 'icon' => 'fas fa-sitemap'],
+            ['title' => 'Администрирование', 'href' => '/prx103_platform', 'icon' => 'fas fa-gear'],
         ]);
 
         $this->template->content = View::factory('prx101/guide', [

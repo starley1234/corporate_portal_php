@@ -3,7 +3,7 @@
 <?php /* Профиль — каркас эталона v6: шапка, вкладки .prx-seg, карточка без градиентов */ ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs'  => [['Кабинет', '/dashboard'], ['Профиль']],
+        'crumbs'  => [['Кабинет', '/prx103_platform/dashboard'], ['Профиль']],
         'title'   => 'Профиль',
         'actions' => [['label' => 'Выйти', 'href' => '/auth/logout', 'icon' => 'fa-right-from-bracket', 'role' => 'secondary']],
     ]); ?>

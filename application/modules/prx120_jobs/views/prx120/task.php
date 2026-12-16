@@ -14,7 +14,7 @@ $badge = [
     'cancelled'  => 'prx-badge-wait',
 ];
 // Значения по умолчанию: вьюха обязана открываться даже с частичными данными.
-// Живой случай 27.09.2026 — /tasks/<code> рендерил этот шаблон без $job_id и
+// Живой случай 27.09.2026 — /prx120_jobs/tasks/<code> рендерил этот шаблон без $job_id и
 // падал фаталом на строке 41 (Kohana превращает Warning в исключение).
 $diagnosis = isset($diagnosis) ? (array) $diagnosis : [];
 $job    = isset($job) ? (array) $job : [];

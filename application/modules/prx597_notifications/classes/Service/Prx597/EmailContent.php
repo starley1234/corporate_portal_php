@@ -11,7 +11,7 @@ final class Service_Prx597_EmailContent
             .($body !== '' ? "\n".$body."\n" : '')
             ."\nОткрыть: ".$url."\n\n"
             ."Вы получили это письмо, потому что подписаны на уведомления PRX.ru.\n"
-            ."Настройки: ".self::base_url()."/prx597";
+            ."Настройки: ".self::base_url()."/prx597_notifications";
     }
 
     /**
@@ -150,7 +150,7 @@ final class Service_Prx597_EmailContent
         {
             $cards .= '<p style="margin:14px 0;color:#374151;font:14px Arial,Helvetica,sans-serif;">'
                 .'И ещё уведомлений: <b>'.(int) $extra.'</b> — '
-                .'<a href="'.self::base_url().'/prx597" style="color:#2563eb;">смотреть все</a></p>';
+                .'<a href="'.self::base_url().'/prx597_notifications" style="color:#2563eb;">смотреть все</a></p>';
         }
 
         return self::shell(
@@ -162,7 +162,7 @@ final class Service_Prx597_EmailContent
     private static function default_footer()
     {
         $footer = 'Вы получили это письмо, потому что подписаны на уведомления PRX.ru.<br>';
-        $footer .= '<a href="'.self::base_url().'/prx597" style="color:#2563eb;text-decoration:underline;">'
+        $footer .= '<a href="'.self::base_url().'/prx597_notifications" style="color:#2563eb;text-decoration:underline;">'
             .'Все уведомления и настройки</a> · '
             .'<a href="'.self::base_url().'" style="color:#2563eb;text-decoration:underline;">на главную</a>';
 

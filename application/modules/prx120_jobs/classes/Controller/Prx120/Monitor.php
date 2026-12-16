@@ -186,7 +186,7 @@ class Controller_Prx120_Monitor extends Controller_Prx102_Base {
                 return;
             }
 
-            HTTP::redirect('/prx120/monitor'.($p !== '' ? '?p='.$p.'&' : '?')
+            HTTP::redirect('/prx120_jobs/monitor'.($p !== '' ? '?p='.$p.'&' : '?')
                 .'flash='.urlencode($flash), 303);
         }
 

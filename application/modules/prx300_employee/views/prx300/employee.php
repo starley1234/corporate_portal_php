@@ -1,16 +1,16 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Сотрудники', '/prx300/admin/employees'], [$employee['id'] ? 'Карточка сотрудника' : 'Новый сотрудник']],
+        'crumbs' => [['Сотрудники', '/prx300_employee/admin/employees'], [$employee['id'] ? 'Карточка сотрудника' : 'Новый сотрудник']],
         'title' => $employee['id'] ? $employee['full_name'] : 'Новый сотрудник',
         'pill' => [$employee['employment_status_label'], 'fa-id-card'],
-        'actions' => [['label' => 'К списку', 'href' => '/prx300/admin/employees', 'icon' => 'fa-arrow-left', 'role' => 'secondary']],
+        'actions' => [['label' => 'К списку', 'href' => '/prx300_employee/admin/employees', 'icon' => 'fa-arrow-left', 'role' => 'secondary']],
         'lead' => 'Кадровый профиль отделён от Auth: сопоставление с аккаунтом и внешние идентификаторы управляются отдельными контрактами справа.',
     ]); ?>
     <?php echo View::factory('partials/flash', ['flash' => $flash]); ?>
 
     <div class="mt-6 gap-6 space-y-6 xl:grid xl:grid-cols-3 xl:items-start xl:space-y-0">
-        <form method="post" action="/prx300/admin/employee_save/<?php echo (int) $employee['id']; ?>" class="prx-card xl:col-span-2">
+        <form method="post" action="/prx300_employee/admin/employee_save/<?php echo (int) $employee['id']; ?>" class="prx-card xl:col-span-2">
             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
             <fieldset <?php echo $can_manage ? '' : 'disabled'; ?>>
                 <h2 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700">Рабочий профиль</h2>
@@ -47,7 +47,7 @@
                     <p class="break-all text-sm text-gray-500 dark:text-gray-400"><?php echo HTML::chars($active_link['user']['email']); ?></p>
                     <p class="prx-hint mt-2">Связь #<?php echo (int) $active_link['id']; ?> · <?php echo HTML::chars($active_link['linked_via']); ?> · <?php echo HTML::chars(date('d.m.Y H:i', strtotime($active_link['linked_at']))); ?></p>
                     <?php if ($can_identity): ?>
-                    <form method="post" action="/prx300/admin/unlink_user/<?php echo (int) $employee['id']; ?>" class="mt-4 space-y-3">
+                    <form method="post" action="/prx300_employee/admin/unlink_user/<?php echo (int) $employee['id']; ?>" class="mt-4 space-y-3">
                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                         <div><label class="prx-label" for="unlink-reason">Причина отзыва</label><input id="unlink-reason" name="reason" class="prx-input mt-1 w-full" placeholder="ошибка сопоставления, смена аккаунта…"></div>
                         <button type="submit" class="prx-btn-danger-soft" data-prx-arm="Отозвать связь?"><span data-prx-arm-label>Отозвать связь</span></button>
@@ -56,7 +56,7 @@
                 <?php else: ?>
                     <p class="prx-hint mt-3">Активной связи с пользователем Auth нет.</p>
                     <?php if ($can_identity): ?>
-                    <form method="post" action="/prx300/admin/link_user/<?php echo (int) $employee['id']; ?>" class="mt-4 space-y-3">
+                    <form method="post" action="/prx300_employee/admin/link_user/<?php echo (int) $employee['id']; ?>" class="mt-4 space-y-3">
                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                         <div><label class="prx-label" for="link-user">ID, username или email пользователя</label><input id="link-user" name="user_identifier" required class="prx-input mt-1 w-full" autocomplete="off"></div>
                         <div><label class="prx-label" for="link-via">Способ</label><input id="link-via" name="linked_via" value="manual" class="prx-input mt-1 w-full"></div>
@@ -89,8 +89,8 @@
                             </div>
                             <?php if ($can_identity): ?>
                             <div class="mt-3 flex flex-wrap gap-2">
-                                <a class="prx-btn-secondary prx-btn-sm" href="/prx300/admin/employee/<?php echo (int) $employee['id']; ?>?identity_id=<?php echo (int) $identity['id']; ?>">Изменить</a>
-                                <?php if ($identity['status'] === 'active'): ?><form method="post" action="/prx300/admin/identity_disable/<?php echo (int) $identity['id']; ?>"><input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>"><input type="hidden" name="employee_id" value="<?php echo (int) $employee['id']; ?>"><button class="prx-btn-danger-soft prx-btn-sm" type="submit" data-prx-arm="Отключить ID?"><span data-prx-arm-label>Отключить</span></button></form><?php endif; ?>
+                                <a class="prx-btn-secondary prx-btn-sm" href="/prx300_employee/admin/employee/<?php echo (int) $employee['id']; ?>?identity_id=<?php echo (int) $identity['id']; ?>">Изменить</a>
+                                <?php if ($identity['status'] === 'active'): ?><form method="post" action="/prx300_employee/admin/identity_disable/<?php echo (int) $identity['id']; ?>"><input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>"><input type="hidden" name="employee_id" value="<?php echo (int) $employee['id']; ?>"><button class="prx-btn-danger-soft prx-btn-sm" type="submit" data-prx-arm="Отключить ID?"><span data-prx-arm-label>Отключить</span></button></form><?php endif; ?>
                             </div>
                             <?php endif; ?>
                         </li>
@@ -99,7 +99,7 @@
                     <?php else: ?><p class="prx-hint mt-3">Идентификаторов внешних систем пока нет.</p><?php endif; ?>
 
                     <?php if ($can_identity): ?>
-                    <form method="post" action="/prx300/admin/identity_save/<?php echo (int) $employee['id']; ?>" class="mt-5 space-y-3 border-t border-gray-100 pt-4 dark:border-gray-700">
+                    <form method="post" action="/prx300_employee/admin/identity_save/<?php echo (int) $employee['id']; ?>" class="mt-5 space-y-3 border-t border-gray-100 pt-4 dark:border-gray-700">
                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                         <input type="hidden" name="identity_id" value="<?php echo $selected_identity ? (int) $selected_identity['id'] : ''; ?>">
                         <h3 class="text-sm font-bold text-gray-900 dark:text-white"><?php echo $selected_identity ? 'Изменить идентификатор' : 'Добавить идентификатор'; ?></h3>
@@ -110,7 +110,7 @@
                         <div><label class="prx-label" for="identity-status">Статус</label><select id="identity-status" name="status" class="prx-select mt-1 w-full"><option value="active" <?php echo ($selected_identity['status'] ?? '') === 'active' ? 'selected' : ''; ?>>Активен</option><option value="disabled" <?php echo ($selected_identity['status'] ?? '') === 'disabled' ? 'selected' : ''; ?>>Отключён</option></select></div>
                         <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200"><input type="checkbox" name="is_primary" value="1" <?php echo ! empty($selected_identity['is_primary']) ? 'checked' : ''; ?> class="h-4 w-4 shrink-0 rounded border-gray-300 accent-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700">Основной для этой системы</label>
                         <button class="prx-btn-cta" type="submit"><i class="fas fa-save"></i>Сохранить ID</button>
-                        <?php if ($selected_identity): ?><a class="prx-btn-secondary" href="/prx300/admin/employee/<?php echo (int) $employee['id']; ?>">Сбросить</a><?php endif; ?>
+                        <?php if ($selected_identity): ?><a class="prx-btn-secondary" href="/prx300_employee/admin/employee/<?php echo (int) $employee['id']; ?>">Сбросить</a><?php endif; ?>
                     </form>
                     <?php endif; ?>
                 <?php endif; ?>

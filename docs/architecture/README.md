@@ -7,7 +7,7 @@
 | `docs/architecture/dist/architecture.html` | люди: схемы, слои, решения, поиск |
 | `docs/architecture/dist/architecture.json` | агенты и скрипты |
 
-Страница платформы: **`/architecture`** (после входа, право `prx101.view`).
+Страница платформы: **`/prx101_architecture`** (после входа, право `prx101.view`).
 Машиночитаемая версия: **`/architecture/data.json`**.
 
 ## Сборка
@@ -60,4 +60,4 @@ docs/architecture/
 - `dist/` не правится руками: перезапишется.
 - Новый компонент получает `owner` и `data_class` в `entities.yaml`.
 - Страница не публичная: внутри описаны границы доверия и правила доступа.
-- Если сборки нет, `/architecture` показывает команду, а не ошибку 500.
+- Если сборки нет, `/prx101_architecture` показывает команду, а не ошибку 500.

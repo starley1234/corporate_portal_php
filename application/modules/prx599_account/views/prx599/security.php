@@ -26,7 +26,7 @@ $device = function ($ua) {
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Аккаунт и безопасность']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Аккаунт и безопасность']],
         'title'  => 'Аккаунт и безопасность',
         'pill'   => ['prx599 · 2FA и сессии', 'fa-shield-halved'],
         'lead'   => 'Двухфакторный вход (2FA / TOTP — одноразовый код из приложения-аутентификатора), активные сессии на устройствах и журнал входов.',
@@ -57,14 +57,14 @@ $device = function ($ua) {
 
                 <?php if ($totp_enabled): ?>
                 <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">При каждом входе сайт спросит одноразовый код из вашего приложения-аутентификатора.</p>
-                <form method="post" action="/account/security" class="mt-3">
+                <form method="post" action="/prx599_account" class="mt-3">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <input type="hidden" name="act" value="disable_totp">
                     <button data-prx-arm="Выключить 2FA?" type="submit" class="prx-btn-danger"><i class="fas fa-toggle-off mr-1.5"></i>Выключить</button>
                 </form>
                 <?php elseif ( ! $totp_setup): ?>
                 <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">Второй фактор защищает аккаунт, даже если пароль утечёт. Понадобится любое приложение-аутентификатор: Яндекс Ключ, Google Authenticator, 1Password и т.п.</p>
-                <form method="post" action="/account/security" class="mt-3">
+                <form method="post" action="/prx599_account" class="mt-3">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <input type="hidden" name="act" value="begin_totp">
                     <button type="submit" class="prx-btn-cta"><i class="fas fa-qrcode mr-1.5"></i>Начать настройку</button>
@@ -87,7 +87,7 @@ $device = function ($ua) {
                         <p class="mt-1 break-all rounded bg-gray-50 px-2 py-1 font-mono dark:bg-gray-900"><?php echo HTML::chars($setup_secret); ?></p>
                     </div>
                 </div>
-                <form method="post" action="/account/security" class="mt-4 flex flex-wrap items-center gap-3">
+                <form method="post" action="/prx599_account" class="mt-4 flex flex-wrap items-center gap-3">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <input type="hidden" name="act" value="enable_totp">
                     <label for="prx599-code" class="prx-label">Код из приложения</label>
@@ -102,7 +102,7 @@ $device = function ($ua) {
             <div class="prx-card">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 dark:border-gray-700/60">
                     <h2 class="prx-h3"><i class="fas fa-laptop mr-1.5 text-emerald-500"></i>Активные сессии</h2>
-                    <form method="post" action="/account/security">
+                    <form method="post" action="/prx599_account">
                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                         <input type="hidden" name="act" value="logout_everywhere">
                         <button data-prx-arm="Завершить на всех устройствах?" type="submit" class="prx-btn-danger"><i class="fas fa-right-from-bracket mr-1.5"></i>Выйти везде</button>
@@ -117,7 +117,7 @@ $device = function ($ua) {
                             <p class="prx-hint"><?php echo HTML::chars((string) $s['ip']); ?> · вход <?php echo $dt($s['created_at']); ?> · активность <?php echo $dt($s['last_seen']); ?></p>
                         </div>
                         <?php if ( ! $cur): ?>
-                        <form method="post" action="/account/security">
+                        <form method="post" action="/prx599_account">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                             <input type="hidden" name="act" value="end_session">
                             <input type="hidden" name="sid" value="<?php echo HTML::chars($s['session_id']); ?>">

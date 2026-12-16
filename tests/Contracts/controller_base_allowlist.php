@@ -11,6 +11,7 @@ $root = dirname(__DIR__, 2).'/application';
 const ALLOWED = [
     'Controller_Prx102_Base'         => 'база всех UI-контроллеров (вход, PostGuard)',
     'Controller_ModuleHome'          => 'GET-редирект /prxNNN_index на href манифеста; права — у цели',
+    'Controller_Prx_CanonicalRedirect' => 'GET/HEAD-only редирект на фиксированный UI-путь; права — у цели',
     'Controller_CookieConsent'       => 'публичный баннер cookie',
     'Controller_Prx100_Search'       => 'статический 410 Gone',
     'Controller_Prx103_Health'       => '/health открыт, /health/metrics — токен или админ',

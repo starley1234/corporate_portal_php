@@ -142,7 +142,7 @@ python3 .tools/doc_budget_lint.py                          # бюджет док
 | Окружение, среда | `docs/ENVIRONMENT.md` или `docs/SANDBOX-SETUP.md` |
 | Что уже ломалось | `docs/VALIDATION.md` — история проверок и инцидентов |
 | Какие решения приняты | `docs/ARCHITECTURE-REVIEW.md` |
-| Показать человеку (не агенту) | страница `/architecture/guide` — философия, запрос, анатомия, имена; события/логи/уведомления — `/prx208_events`, `/prx100/logs`, `/prx597/admin` |
+| Показать человеку (не агенту) | страница `/prx101_architecture/guide` — философия, запрос, анатомия, имена; события/логи/уведомления — `/prx208_events`, `/prx103_platform/logs`, `/prx597_notifications/admin` |
 
 «Всегда» читаются только два файла: корневой `AGENTS.md` (доктрина) и памятка
 своего модуля. Остальное — по ситуации и по частям.

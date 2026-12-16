@@ -78,6 +78,6 @@ Central Event Bus: pub/sub между модулями без прямых св�
 
 ## Долги и идеи (TODO)
 - Retention есть (контракт `cleanup` в манифесте, 90 дней); следить за ростом
-  `prx_208_events` на `/prx100/cleanup`.
+  `prx_208_events` на `/prx103_platform/cleanup`.
 - Явные DB-подписки не показывают слушателей в коде (`Event::listen` в init.php):
   карточка события честно говорит об этом.

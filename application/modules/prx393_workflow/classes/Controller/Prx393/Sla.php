@@ -7,7 +7,7 @@ class Controller_Prx393_Sla extends Controller_Prx39x_Base
         $this->_require('prx393.view');
         $this->set_title('Сроки и маршруты');
         $this->set_description('Правила маршрутизации, производственный календарь и эскалации');
-        $this->_nav('/sla');
+        $this->_nav('/prx393_workflow');
 
         try
         {
@@ -57,6 +57,6 @@ class Controller_Prx393_Sla extends Controller_Prx39x_Base
             $n = Service_Prx393_Workflow::recalculate_all(200);
 
             return 'Пересчитано документов: '.$n;
-        }, '/sla');
+        }, '/prx393_workflow');
     }
 }

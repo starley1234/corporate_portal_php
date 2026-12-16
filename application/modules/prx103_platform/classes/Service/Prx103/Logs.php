@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * prx100: чтение логов сайта для /prx100/logs — только чтение, ничего не пишет.
+ * prx100: чтение логов сайта для /prx103_platform/logs — только чтение, ничего не пишет.
  *
  * Два источника:
  *   * плоский журнал сайта (Log_Plain, по умолчанию application/logs/prx-site.log,
@@ -128,11 +128,11 @@ class Service_Prx103_Logs
              'note' => 'Log_File: всё, что добавлено через Kohana::$log->add(), включая трассировки.'] + $row((string) $today),
             ['key' => 'workers', 'title' => 'Воркеры', 'path' => 'workers/logs/prx-worker.log', 'icon' => 'fas fa-gears',
              'note' => 'Python-воркер пишет на своём сервере (systemd → stderr + файл); здесь — только если он на этой машине.',
-             'href' => '/prx120/workers'] + $row($workers),
+             'href' => '/prx120_jobs/workers'] + $row($workers),
             ['key' => 'queue', 'title' => 'Очередь задач', 'path' => 'таблица prx_120_jobs', 'icon' => 'fas fa-list-check',
-             'note' => 'Статусы, попытки и текст ошибки каждой задачи.', 'href' => '/prx120/monitor', 'exists' => TRUE],
+             'note' => 'Статусы, попытки и текст ошибки каждой задачи.', 'href' => '/prx120_jobs/monitor', 'exists' => TRUE],
             ['key' => 'errors', 'title' => 'Ошибки модулей', 'path' => 'таблицы по health манифестов', 'icon' => 'fas fa-heart-crack',
-             'note' => 'Свежие ошибочные строки модулей + WARNING/ERROR из лога за два дня.', 'href' => '/prx100/errors', 'exists' => TRUE],
+             'note' => 'Свежие ошибочные строки модулей + WARNING/ERROR из лога за два дня.', 'href' => '/prx103_platform/errors', 'exists' => TRUE],
             ['key' => 'events', 'title' => 'События', 'path' => 'prx_208_events', 'icon' => 'fas fa-bolt',
              'note' => 'Журнал доменных событий: кто что опубликовал.', 'href' => '/prx208_events', 'exists' => TRUE],
         ];

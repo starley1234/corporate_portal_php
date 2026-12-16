@@ -1,10 +1,10 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Справочник', '/employee/directory'], ['Карточка сотрудника']],
+        'crumbs' => [['Справочник', '/prx300_employee/directory'], ['Карточка сотрудника']],
         'title' => $colleague['full_name'],
         'pill' => [$colleague['organization_name'], 'fa-building'],
-        'actions' => [['label' => 'К справочнику', 'href' => '/employee/directory', 'icon' => 'fa-arrow-left', 'role' => 'secondary']],
+        'actions' => [['label' => 'К справочнику', 'href' => '/prx300_employee/directory', 'icon' => 'fa-arrow-left', 'role' => 'secondary']],
         'lead' => $colleague['position_title'] ?: 'Должность не указана',
     ]); ?>
 
@@ -17,7 +17,7 @@
                 <div><dt class="prx-label">Площадка</dt><dd class="mt-1 font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($colleague['site_name'] ?: 'Не назначена'); ?></dd><?php if ($colleague['site_city']): ?><dd class="prx-hint"><?php echo HTML::chars($colleague['site_city']); ?></dd><?php endif; ?></div>
                 <div>
                     <dt class="prx-label">Руководитель</dt>
-                    <dd class="mt-1 font-semibold text-gray-900 dark:text-white"><?php if ($colleague['manager_employee_id']): ?><a class="prx-link" href="/employee/colleague/<?php echo (int) $colleague['manager_employee_id']; ?>"><?php echo HTML::chars($colleague['manager_name']); ?></a><?php else: ?>Не указан<?php endif; ?></dd>
+                    <dd class="mt-1 font-semibold text-gray-900 dark:text-white"><?php if ($colleague['manager_employee_id']): ?><a class="prx-link" href="/prx300_employee/colleague/<?php echo (int) $colleague['manager_employee_id']; ?>"><?php echo HTML::chars($colleague['manager_name']); ?></a><?php else: ?>Не указан<?php endif; ?></dd>
                 </div>
             </dl>
         </section>

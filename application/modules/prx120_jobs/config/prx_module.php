@@ -19,8 +19,8 @@ return [
     'group' => 'Платформа',
     'audience' => 'admin',
     'worker' => ['channels' => [
-        'echo' => ['label' => 'Проверка воркера', 'url' => '/tasks'],
-        'embeddings.index' => ['label' => 'Эмбеддинги', 'url' => '/tasks'],
+        'echo' => ['label' => 'Проверка воркера', 'url' => '/prx120_jobs/tasks'],
+        'embeddings.index' => ['label' => 'Эмбеддинги', 'url' => '/prx120_jobs/tasks'],
     ]],
     // Назначение модуля: отсюда его берёт реестр в docs/ARCHITECTURE.md §2
     // (bin/console module:list --markdown).

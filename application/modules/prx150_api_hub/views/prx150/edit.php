@@ -10,7 +10,7 @@
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['API-ключи', '/prx150_api_hub'], ['Правка']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['API-ключи', '/prx150_api_hub'], ['Правка']],
         'title'  => 'Ключ «'.HTML::chars($key['name']).'» — правка',
         'pill'   => ['prx150 · API-доступ', 'fa-key'],
         'lead'   => 'Значение ключа и его префикс не меняются — потребителю ничего обновлять не нужно. Пустое поле файлового лимита = безлимит по ключу (глобальные лимиты модуля остаются в силе).',

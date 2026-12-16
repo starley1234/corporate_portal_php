@@ -98,7 +98,7 @@
         if (!Array.isArray(items)) throw new Error('Некорректный ответ Избранного');
         return items.filter(function (item) {
             return item && typeof item.href === 'string' && item.href.charAt(0) === '/' &&
-                item.href.charAt(1) !== '/' && item.href !== '/services' &&
+                item.href.charAt(1) !== '/' && item.href !== '/prx110_catalog' &&
                 typeof item.title === 'string' && typeof item.icon === 'string';
         }).map(function (item) {
             return { href: item.href, title: item.title, icon: item.icon,

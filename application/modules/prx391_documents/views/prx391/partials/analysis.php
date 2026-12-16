@@ -41,7 +41,7 @@
                 </div>
 
                 <?php if ($analysis['status'] === 'proposed' AND $can_edit): ?>
-                <form method="post" action="/analysis/accept/<?php echo (int) $analysis['id']; ?>" class="mt-4">
+                <form method="post" action="/prx392_analysis/accept/<?php echo (int) $analysis['id']; ?>" class="mt-4">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <div class="grid gap-3 md:grid-cols-2">
                         <div>
@@ -79,7 +79,7 @@
                         <span class="text-xs text-gray-500 dark:text-gray-400">Применение фиксируется в провенансе как источник «ИИ».</span>
                     </div>
                 </form>
-                <form method="post" action="/analysis/reject/<?php echo (int) $analysis['id']; ?>" class="mt-2">
+                <form method="post" action="/prx392_analysis/reject/<?php echo (int) $analysis['id']; ?>" class="mt-2">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <button class="prx-btn-secondary prx-btn-sm" type="submit"><i class="fas fa-xmark"></i>Отклонить предложение</button>
                 </form>

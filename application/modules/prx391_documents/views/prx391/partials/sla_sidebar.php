@@ -19,7 +19,7 @@
                     <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Срок ещё не назначен.</p>
                 <?php endif; ?>
                 <?php if ($can_route && ! in_array($doc['status'], ['closed', 'archived'], TRUE)): ?>
-                    <form method="post" action="/sla/route/<?php echo (int) $doc['id']; ?>" class="mt-3">
+                    <form method="post" action="/prx393_workflow/route/<?php echo (int) $doc['id']; ?>" class="mt-3">
                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                         <button class="prx-btn-secondary w-full justify-center" type="submit"><i class="fas fa-route"></i>Пересчитать маршрут</button>
                     </form>

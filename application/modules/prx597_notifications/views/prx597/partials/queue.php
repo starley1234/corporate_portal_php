@@ -90,13 +90,13 @@
 			</table>
 		</div>
 		<div class="flex flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-3 dark:border-gray-700/60">
-			<form method="post" action="/prx597/admin" autocomplete="off">
+			<form method="post" action="/prx597_notifications/admin" autocomplete="off">
 				<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 				<input type="hidden" name="act" value="run">
 				<input type="hidden" name="tab" value="queue">
 				<button type="submit" class="prx-btn-process prx-btn-sm"><i class="fas fa-play mr-1.5"></i>Доставить сейчас</button>
 			</form>
-			<a href="/prx597/admin?tab=journal" class="prx-btn-secondary prx-btn-sm">Полный журнал и DLQ</a>
+			<a href="/prx597_notifications/admin?tab=journal" class="prx-btn-secondary prx-btn-sm">Полный журнал и DLQ</a>
 		</div>
 
 		<!-- уборка неотправленного -->
@@ -107,7 +107,7 @@
 				Записи в ленте пользователей остаются, история отправленного не трогается. Ждут отправки: <?php echo $q_wait; ?>
 			</p>
 			<div class="mt-2 flex flex-wrap items-center gap-2">
-				<form autocomplete="off" method="post" action="/prx597/admin">
+				<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 					<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 					<input type="hidden" name="act" value="purge_queue">
 					<input type="hidden" name="tab" value="queue">
@@ -117,7 +117,7 @@
 						<i class="fas fa-ban mr-1.5"></i>Отменить ожидающие (<?php echo $q_wait; ?>)
 					</button>
 				</form>
-				<form autocomplete="off" method="post" action="/prx597/admin">
+				<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 					<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 					<input type="hidden" name="act" value="purge_queue">
 					<input type="hidden" name="tab" value="queue">
@@ -230,12 +230,12 @@
 				шло <b><?php echo (int) Arr::get($source_alert, 'count', 0); ?></b> раз за час при лимите <?php echo (int) Arr::get($source_alert, 'limit', 0); ?> в канале
 				<?php echo HTML::chars(Service_Prx597_Base::channel_label((string) Arr::get($source_alert, 'channel', ''))); ?> —
 				остальное отложено до конца часа. Если это не нужно людям, выключите событие во вкладке
-				<a href="/prx597/admin?tab=events" class="font-semibold underline">«События»</a>.
+				<a href="/prx597_notifications/admin?tab=events" class="font-semibold underline">«События»</a>.
 			</div>
 			<?php endif; ?>
 			<p class="prx-hint mt-0.5">
 				Если событие шлёт мусор, его записи можно убрать из лент всех получателей сразу. Чтобы оно не приходило снова — выключите его во вкладке
-				<a href="/prx597/admin?tab=events" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">«События»</a>.
+				<a href="/prx597_notifications/admin?tab=events" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">«События»</a>.
 			</p>
 			<?php if ($feed_events): ?>
 			<div class="mt-2 flex flex-wrap gap-2">
@@ -245,7 +245,7 @@
 					$fe_hour  = (int) Arr::get($fe, 'c_hour', 0);
 					$fe_hot   = $fe_hour >= max(1, (int) $feed_cap);
 				?>
-				<form autocomplete="off" method="post" action="/prx597/admin">
+				<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 					<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 					<input type="hidden" name="act" value="purge_feed">
 					<input type="hidden" name="tab" value="queue">

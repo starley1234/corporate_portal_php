@@ -30,7 +30,7 @@ return [
         'channels' => [
             'semantic.index' => [
                 'label'     => 'Семантический индекс (поиск)',
-                'url'       => '/prx115',
+                'url'       => '/prx115_semantic',
 
                 // Семантический индекс: признак доставки — записанные векторы сущностей
                 // ИМЕННО этой задачи (payload: collection, entity, items[].id).

@@ -24,7 +24,7 @@
 
         <!-- ============ Форма (2/3) ============ -->
         <div class="min-w-0 md:col-span-2">
-            <form method="post" action="/prx595/admin/save/<?php echo (int) $u->id; ?>" class="prx-card">
+            <form method="post" action="/prx595_useradmin/admin/save/<?php echo (int) $u->id; ?>" class="prx-card">
                 <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
 
                 <h2 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700">Профиль</h2>
@@ -85,7 +85,7 @@
                 </dl>
                 <p class="prx-hint mt-2 border-t border-gray-100 pt-2 dark:border-gray-700">Пароль хранится хэшем драйвера Auth — прочитать его нельзя, только заменить.</p>
                 <?php if (empty($is_me)): ?>
-                <form method="post" action="/prx595/admin/state/<?php echo (int) $u->id; ?>" class="mt-2 border-t border-gray-100 pt-2 dark:border-gray-700">
+                <form method="post" action="/prx595_useradmin/admin/state/<?php echo (int) $u->id; ?>" class="mt-2 border-t border-gray-100 pt-2 dark:border-gray-700">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <?php if (Model_Prx102_User::is_active($u->active)): ?>
                     <input type="hidden" name="state" value="deactivate">

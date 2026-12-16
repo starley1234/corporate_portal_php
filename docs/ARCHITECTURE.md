@@ -135,6 +135,6 @@ prx103) раз в минуту по cron или сервисом `scheduler` и�
    для нового модуля — [MODULE_GUIDE](MODULE_GUIDE.md).
 3. Проверить `make check`, `make env-check`, `make test-contracts`,
    `make lint`, `bash bin/test`, Python- и JS-тесты. CI — `.github/workflows/ci.yml`.
-4. Карта системы: `/architecture`, `/architecture/data.json`,
+4. Карта системы: `/prx101_architecture`, `/architecture/data.json`,
    [модель и сборка](architecture/README.md). Проверенные результаты и
    ограничения среды — [VALIDATION](VALIDATION.md).

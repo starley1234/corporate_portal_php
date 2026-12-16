@@ -23,7 +23,7 @@ return [
         ],
     ],
     'worker' => ['channels' => [
-        'doc.route' => ['label' => 'Маршрутизация документов', 'url' => '/prx120/monitor'],
+        'doc.route' => ['label' => 'Маршрутизация документов', 'url' => '/prx120_jobs/monitor'],
     ]],
     'schedule' => ['doc_route_purge' => [
         'label' => 'Удаление истёкших файлов и результатов prx398',

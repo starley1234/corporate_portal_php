@@ -1,13 +1,13 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php
-    $recalc = '<form method="post" action="/sla/recalc" class="inline-flex">'
+    $recalc = '<form method="post" action="/prx393_workflow/recalc" class="inline-flex">'
         .'<input type="hidden" name="csrf" value="'.HTML::chars($csrf).'">'
         .'<button type="submit" class="prx-btn-process"><i class="fas fa-calculator"></i><span>Пересчитать сроки</span></button>'
         .'</form>';
 
     echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Документооборот'], ['Сроки']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Документооборот'], ['Сроки']],
         'title' => 'Сроки и маршруты',
         'pill' => ['prx393 · правила-first', 'fa-clock'],
         'actions' => $can_manage ? [['html' => $recalc], ['label' => 'Реестр', 'href' => '/prx391_documents', 'icon' => 'fa-folder-open', 'role' => 'secondary']] : [['label' => 'Реестр', 'href' => '/prx391_documents', 'icon' => 'fa-folder-open', 'role' => 'secondary']],

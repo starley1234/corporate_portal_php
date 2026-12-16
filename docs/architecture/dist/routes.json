@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 162,
+  "count": 197,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -40,7 +40,7 @@
     },
     {
       "name": "prx101_architecture_guide",
-      "uri": "architecture/guide",
+      "uri": "prx101_architecture/guide",
       "regex": "",
       "controller": "Prx101_Architecture",
       "action": "guide",
@@ -49,7 +49,7 @@
     },
     {
       "name": "prx101_architecture",
-      "uri": "architecture",
+      "uri": "prx101_architecture",
       "regex": "",
       "controller": "Prx101_Architecture",
       "action": "index",
@@ -57,8 +57,17 @@
       "file": "application/modules/prx101_architecture/classes/Controller/Prx101/Architecture.php"
     },
     {
-      "name": "prx101_architecture_home",
-      "uri": "prx101_architecture",
+      "name": "prx101_architecture_guide_legacy",
+      "uri": "architecture/guide",
+      "regex": "",
+      "controller": "Prx101_Architecture",
+      "action": "guide",
+      "module": "prx101_architecture",
+      "file": "application/modules/prx101_architecture/classes/Controller/Prx101/Architecture.php"
+    },
+    {
+      "name": "prx101_architecture_legacy",
+      "uri": "architecture",
       "regex": "",
       "controller": "Prx101_Architecture",
       "action": "index",
@@ -75,15 +84,6 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Health.php"
     },
     {
-      "name": "prx100_dashboard",
-      "uri": "dashboard",
-      "regex": "",
-      "controller": "Prx103_Dashboard",
-      "action": "index",
-      "module": "prx103_platform",
-      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Dashboard.php"
-    },
-    {
       "name": "prx100_update_kick",
       "uri": "update/kick/<token>",
       "regex": "['token' => '[A-Za-z0-9._-]+']",
@@ -93,8 +93,17 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Update.php"
     },
     {
-      "name": "prx100_update",
-      "uri": "prx100/update(/<action>)",
+      "name": "prx103_platform_dashboard",
+      "uri": "prx103_platform/dashboard",
+      "regex": "",
+      "controller": "Prx103_Dashboard",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Dashboard.php"
+    },
+    {
+      "name": "prx103_platform_update",
+      "uri": "prx103_platform/update(/<action>)",
       "regex": "",
       "controller": "Prx103_Update",
       "action": "index",
@@ -102,22 +111,13 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Update.php"
     },
     {
-      "name": "prx100_cleanup",
-      "uri": "prx100/cleanup",
+      "name": "prx103_platform_cleanup",
+      "uri": "prx103_platform/cleanup",
       "regex": "",
       "controller": "Prx103_Cleanup",
       "action": "index",
       "module": "prx103_platform",
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Cleanup.php"
-    },
-    {
-      "name": "prx100_admin",
-      "uri": "admin",
-      "regex": "",
-      "controller": "Prx103_Admin",
-      "action": "index",
-      "module": "prx103_platform",
-      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Admin.php"
     },
     {
       "name": "prx103_platform_home",
@@ -129,7 +129,88 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Admin.php"
     },
     {
-      "name": "prx100_admin_index",
+      "name": "prx103_platform_errors",
+      "uri": "prx103_platform/errors",
+      "regex": "",
+      "controller": "Prx103_Errors",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Errors.php"
+    },
+    {
+      "name": "prx103_platform_audit",
+      "uri": "prx103_platform/audit",
+      "regex": "",
+      "controller": "Prx103_Audit",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Audit.php"
+    },
+    {
+      "name": "prx103_platform_usage",
+      "uri": "prx103_platform/usage",
+      "regex": "",
+      "controller": "Prx103_Usage",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Usage.php"
+    },
+    {
+      "name": "prx103_platform_logs",
+      "uri": "prx103_platform/logs",
+      "regex": "",
+      "controller": "Prx103_Logs",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Logs.php"
+    },
+    {
+      "name": "prx103_platform_selfcheck",
+      "uri": "prx103_platform/selfcheck(/<action>)",
+      "regex": "['action' => '[a-z_]+']",
+      "controller": "Prx103_Selfcheck",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Selfcheck.php"
+    },
+    {
+      "name": "prx100_dashboard_legacy",
+      "uri": "dashboard",
+      "regex": "",
+      "controller": "Prx103_Dashboard",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Dashboard.php"
+    },
+    {
+      "name": "prx100_update_legacy",
+      "uri": "prx100/update(/<action>)",
+      "regex": "",
+      "controller": "Prx103_Update",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Update.php"
+    },
+    {
+      "name": "prx100_cleanup_legacy",
+      "uri": "prx100/cleanup",
+      "regex": "",
+      "controller": "Prx103_Cleanup",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Cleanup.php"
+    },
+    {
+      "name": "prx100_admin_legacy",
+      "uri": "admin",
+      "regex": "",
+      "controller": "Prx103_Admin",
+      "action": "index",
+      "module": "prx103_platform",
+      "file": "application/modules/prx103_platform/classes/Controller/Prx103/Admin.php"
+    },
+    {
+      "name": "prx100_admin_index_legacy",
       "uri": "admin_index",
       "regex": "",
       "controller": "Prx103_Admin",
@@ -138,7 +219,7 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Admin.php"
     },
     {
-      "name": "prx100_errors",
+      "name": "prx100_errors_legacy",
       "uri": "prx100/errors",
       "regex": "",
       "controller": "Prx103_Errors",
@@ -147,7 +228,7 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Errors.php"
     },
     {
-      "name": "prx100_audit",
+      "name": "prx100_audit_legacy",
       "uri": "prx100/audit",
       "regex": "",
       "controller": "Prx103_Audit",
@@ -156,7 +237,7 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Audit.php"
     },
     {
-      "name": "prx100_usage",
+      "name": "prx100_usage_legacy",
       "uri": "prx100/usage",
       "regex": "",
       "controller": "Prx103_Usage",
@@ -165,7 +246,7 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Usage.php"
     },
     {
-      "name": "prx100_logs",
+      "name": "prx100_logs_legacy",
       "uri": "prx100/logs",
       "regex": "",
       "controller": "Prx103_Logs",
@@ -174,7 +255,7 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Logs.php"
     },
     {
-      "name": "prx100_selfcheck",
+      "name": "prx100_selfcheck_legacy",
       "uri": "prx100/selfcheck(/<action>)",
       "regex": "['action' => '[a-z_]+']",
       "controller": "Prx103_Selfcheck",
@@ -183,8 +264,8 @@
       "file": "application/modules/prx103_platform/classes/Controller/Prx103/Selfcheck.php"
     },
     {
-      "name": "prx110_menu_add",
-      "uri": "services/menu/add",
+      "name": "prx110_catalog_menu_add",
+      "uri": "prx110_catalog/menu/add",
       "regex": "",
       "controller": "Prx110_Catalog",
       "action": "menu_add",
@@ -192,8 +273,8 @@
       "file": "application/modules/prx110_catalog/classes/Controller/Prx110/Catalog.php"
     },
     {
-      "name": "prx110_menu_delete",
-      "uri": "services/menu/delete/<id>",
+      "name": "prx110_catalog_menu_delete",
+      "uri": "prx110_catalog/menu/delete/<id>",
       "regex": "['id' => '[1-9][0-9]{0,9}']",
       "controller": "Prx110_Catalog",
       "action": "menu_delete",
@@ -202,6 +283,42 @@
     },
     {
       "name": "prx110_catalog_group",
+      "uri": "prx110_catalog/<slug>",
+      "regex": "['slug' => '[a-z0-9-]+']",
+      "controller": "Prx110_Catalog",
+      "action": "group",
+      "module": "prx110_catalog",
+      "file": "application/modules/prx110_catalog/classes/Controller/Prx110/Catalog.php"
+    },
+    {
+      "name": "prx110_catalog_home",
+      "uri": "prx110_catalog",
+      "regex": "",
+      "controller": "Prx110_Catalog",
+      "action": "index",
+      "module": "prx110_catalog",
+      "file": "application/modules/prx110_catalog/classes/Controller/Prx110/Catalog.php"
+    },
+    {
+      "name": "prx110_catalog_menu_add_legacy",
+      "uri": "services/menu/add",
+      "regex": "",
+      "controller": "Prx110_Catalog",
+      "action": "menu_add",
+      "module": "prx110_catalog",
+      "file": "application/modules/prx110_catalog/classes/Controller/Prx110/Catalog.php"
+    },
+    {
+      "name": "prx110_catalog_menu_delete_legacy",
+      "uri": "services/menu/delete/<id>",
+      "regex": "['id' => '[1-9][0-9]{0,9}']",
+      "controller": "Prx110_Catalog",
+      "action": "menu_delete",
+      "module": "prx110_catalog",
+      "file": "application/modules/prx110_catalog/classes/Controller/Prx110/Catalog.php"
+    },
+    {
+      "name": "prx110_catalog_group_legacy",
       "uri": "services/<slug>",
       "regex": "['slug' => '[a-z0-9-]+']",
       "controller": "Prx110_Catalog",
@@ -210,17 +327,8 @@
       "file": "application/modules/prx110_catalog/classes/Controller/Prx110/Catalog.php"
     },
     {
-      "name": "prx110_catalog_page",
+      "name": "prx110_catalog_page_legacy",
       "uri": "services",
-      "regex": "",
-      "controller": "Prx110_Catalog",
-      "action": "index",
-      "module": "prx110_catalog",
-      "file": "application/modules/prx110_catalog/classes/Controller/Prx110/Catalog.php"
-    },
-    {
-      "name": "prx110_catalog_home",
-      "uri": "prx110_catalog",
       "regex": "",
       "controller": "Prx110_Catalog",
       "action": "index",
@@ -238,7 +346,7 @@
     },
     {
       "name": "prx111_migrations",
-      "uri": "migrate_pg",
+      "uri": "prx111_migrations",
       "regex": "",
       "controller": "Prx111_Migrate",
       "action": "index",
@@ -246,8 +354,8 @@
       "file": "application/modules/prx111_migrations/classes/Controller/Prx111/Migrate.php"
     },
     {
-      "name": "prx111_migrations_home",
-      "uri": "prx111_migrations",
+      "name": "prx111_migrations_legacy",
+      "uri": "migrate_pg",
       "regex": "",
       "controller": "Prx111_Migrate",
       "action": "index",
@@ -265,7 +373,7 @@
     },
     {
       "name": "prx112_portal_plan_approve",
-      "uri": "portal-plan/approve",
+      "uri": "prx112_portal_plan/approve",
       "regex": "",
       "controller": "Prx112_Plan",
       "action": "approve",
@@ -282,7 +390,16 @@
       "file": "application/modules/prx112_portal_plan/classes/Controller/Prx112/Plan.php"
     },
     {
-      "name": "portal_plan",
+      "name": "prx112_portal_plan_approve_legacy",
+      "uri": "portal-plan/approve",
+      "regex": "",
+      "controller": "Prx112_Plan",
+      "action": "approve",
+      "module": "prx112_portal_plan",
+      "file": "application/modules/prx112_portal_plan/classes/Controller/Prx112/Plan.php"
+    },
+    {
+      "name": "prx112_portal_plan_legacy",
       "uri": "portal-plan",
       "regex": "",
       "controller": "Prx112_Plan",
@@ -291,7 +408,16 @@
       "file": "application/modules/prx112_portal_plan/classes/Controller/Prx112/Plan.php"
     },
     {
-      "name": "prx113_favorites_home",
+      "name": "prx113_favorites",
+      "uri": "prx113_favorites(/<action>)",
+      "regex": "",
+      "controller": "Prx113_Favorites",
+      "action": "index",
+      "module": "prx113_favorites",
+      "file": "application/modules/prx113_favorites/classes/Controller/Prx113/Favorites.php"
+    },
+    {
+      "name": "prx113_favorites_home_legacy",
       "uri": "favorites",
       "regex": "",
       "controller": "Prx113_Favorites",
@@ -300,20 +426,11 @@
       "file": "application/modules/prx113_favorites/classes/Controller/Prx113/Favorites.php"
     },
     {
-      "name": "prx113_favorites_save",
+      "name": "prx113_favorites_save_legacy",
       "uri": "favorites/save",
       "regex": "",
       "controller": "Prx113_Favorites",
       "action": "save",
-      "module": "prx113_favorites",
-      "file": "application/modules/prx113_favorites/classes/Controller/Prx113/Favorites.php"
-    },
-    {
-      "name": "prx113_favorites",
-      "uri": "prx113_favorites(/<action>)",
-      "regex": "",
-      "controller": "Prx113_Favorites",
-      "action": "index",
       "module": "prx113_favorites",
       "file": "application/modules/prx113_favorites/classes/Controller/Prx113/Favorites.php"
     },
@@ -327,8 +444,8 @@
       "file": "application/modules/prx115_semantic/classes/Controller/Prx115/Api.php"
     },
     {
-      "name": "prx115_page",
-      "uri": "prx115(/<action>)",
+      "name": "prx115_semantic_home",
+      "uri": "prx115_semantic(/<action>)",
       "regex": "",
       "controller": "Prx115_Page",
       "action": "index",
@@ -336,8 +453,8 @@
       "file": "application/modules/prx115_semantic/classes/Controller/Prx115/Page.php"
     },
     {
-      "name": "prx115_semantic_home",
-      "uri": "prx115_semantic",
+      "name": "prx115_page_legacy",
+      "uri": "prx115(/<action>)",
       "regex": "",
       "controller": "Prx115_Page",
       "action": "index",
@@ -355,7 +472,7 @@
     },
     {
       "name": "prx120_tasks",
-      "uri": "tasks(/<code>)",
+      "uri": "prx120_jobs/tasks(/<code>)",
       "regex": "",
       "controller": "Prx120_Tasks",
       "action": "index",
@@ -364,7 +481,7 @@
     },
     {
       "name": "prx120_usage",
-      "uri": "prx120/usage",
+      "uri": "prx120_jobs/usage",
       "regex": "",
       "controller": "Prx120_Usage",
       "action": "index",
@@ -373,7 +490,7 @@
     },
     {
       "name": "prx120_budgets",
-      "uri": "prx120/budgets",
+      "uri": "prx120_jobs/budgets",
       "regex": "",
       "controller": "Prx120_Budgets",
       "action": "index",
@@ -382,7 +499,7 @@
     },
     {
       "name": "prx120_workers",
-      "uri": "prx120/workers",
+      "uri": "prx120_jobs/workers",
       "regex": "",
       "controller": "Prx120_Workers",
       "action": "index",
@@ -391,8 +508,8 @@
     },
     {
       "name": "prx120_task",
-      "uri": "prx120/task(/<id>)",
-      "regex": "['id' => '\\d+']",
+      "uri": "prx120_jobs/task(/<id>)",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx120_Task",
       "action": "index",
       "module": "prx120_jobs",
@@ -400,7 +517,7 @@
     },
     {
       "name": "prx120_channels",
-      "uri": "prx120/channels",
+      "uri": "prx120_jobs/channels",
       "regex": "",
       "controller": "Prx120_Channels",
       "action": "index",
@@ -409,7 +526,7 @@
     },
     {
       "name": "prx120_monitor",
-      "uri": "prx120/monitor",
+      "uri": "prx120_jobs/monitor",
       "regex": "",
       "controller": "Prx120_Monitor",
       "action": "index",
@@ -419,6 +536,69 @@
     {
       "name": "prx120_jobs_home",
       "uri": "prx120_jobs",
+      "regex": "",
+      "controller": "Prx120_Monitor",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Monitor.php"
+    },
+    {
+      "name": "prx120_tasks_legacy",
+      "uri": "tasks(/<code>)",
+      "regex": "",
+      "controller": "Prx120_Tasks",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Tasks.php"
+    },
+    {
+      "name": "prx120_usage_legacy",
+      "uri": "prx120/usage",
+      "regex": "",
+      "controller": "Prx120_Usage",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Usage.php"
+    },
+    {
+      "name": "prx120_budgets_legacy",
+      "uri": "prx120/budgets",
+      "regex": "",
+      "controller": "Prx120_Budgets",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Budgets.php"
+    },
+    {
+      "name": "prx120_workers_legacy",
+      "uri": "prx120/workers",
+      "regex": "",
+      "controller": "Prx120_Workers",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Workers.php"
+    },
+    {
+      "name": "prx120_task_legacy",
+      "uri": "prx120/task(/<id>)",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx120_Task",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Task.php"
+    },
+    {
+      "name": "prx120_channels_legacy",
+      "uri": "prx120/channels",
+      "regex": "",
+      "controller": "Prx120_Channels",
+      "action": "index",
+      "module": "prx120_jobs",
+      "file": "application/modules/prx120_jobs/classes/Controller/Prx120/Channels.php"
+    },
+    {
+      "name": "prx120_monitor_legacy",
+      "uri": "prx120/monitor",
       "regex": "",
       "controller": "Prx120_Monitor",
       "action": "index",
@@ -480,7 +660,7 @@
       "file": "application/modules/prx212_file_storage/classes/Controller/Prx212/Storage.php"
     },
     {
-      "name": "prx212_storage",
+      "name": "prx212_storage_legacy",
       "uri": "prx212_storage(/<action>(/<id>))",
       "regex": "",
       "controller": "Prx212_Storage",
@@ -553,7 +733,7 @@
     },
     {
       "name": "prx218_module_manager_scanner",
-      "uri": "prx218/scanner(/<action>(/<id>))",
+      "uri": "prx218_module_manager/scanner(/<action>(/<id>))",
       "regex": "",
       "controller": "Prx218_Scanner",
       "action": "index",
@@ -562,6 +742,15 @@
     },
     {
       "name": "prx218_module_manager_home",
+      "uri": "prx218_module_manager",
+      "regex": "",
+      "controller": "Prx218_Index",
+      "action": "index",
+      "module": "prx218_module_manager",
+      "file": "application/modules/prx218_module_manager/classes/Controller/Prx218/Index.php"
+    },
+    {
+      "name": "prx218_module_manager_admin",
       "uri": "prx218_module_manager(/<controller>(/<action>(/<id>)))",
       "regex": "",
       "controller": "Prx218_Index",
@@ -579,7 +768,16 @@
       "file": "application/classes/Controller/ModuleHome.php"
     },
     {
-      "name": "prx218_module_manager_admin",
+      "name": "prx218_module_manager_scanner_legacy",
+      "uri": "prx218/scanner(/<action>(/<id>))",
+      "regex": "",
+      "controller": "Prx218_Scanner",
+      "action": "index",
+      "module": "prx218_module_manager",
+      "file": "application/modules/prx218_module_manager/classes/Controller/Prx218/Scanner.php"
+    },
+    {
+      "name": "prx218_module_manager_admin_legacy",
       "uri": "prx218(/<controller>(/<action>(/<id>)))",
       "regex": "",
       "controller": "Prx218_Index",
@@ -590,7 +788,7 @@
     {
       "name": "prx300_employee_api_colleague",
       "uri": "employee/api/colleague/<id>",
-      "regex": "['id' => '\\d+']",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx300_Api",
       "action": "colleague",
       "module": "prx300_employee",
@@ -607,7 +805,7 @@
     },
     {
       "name": "prx300_employee_directory",
-      "uri": "employee/directory",
+      "uri": "prx300_employee/directory",
       "regex": "",
       "controller": "Prx300_Profile",
       "action": "directory",
@@ -616,8 +814,8 @@
     },
     {
       "name": "prx300_employee_colleague",
-      "uri": "employee/colleague/<id>",
-      "regex": "['id' => '\\d+']",
+      "uri": "prx300_employee/colleague/<id>",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx300_Profile",
       "action": "colleague",
       "module": "prx300_employee",
@@ -625,15 +823,6 @@
     },
     {
       "name": "prx300_employee",
-      "uri": "employee",
-      "regex": "",
-      "controller": "Prx300_Profile",
-      "action": "index",
-      "module": "prx300_employee",
-      "file": "application/modules/prx300_employee/classes/Controller/Prx300/Profile.php"
-    },
-    {
-      "name": "prx300_employee_home",
       "uri": "prx300_employee",
       "regex": "",
       "controller": "Prx300_Profile",
@@ -643,8 +832,44 @@
     },
     {
       "name": "prx300_employee_admin",
+      "uri": "prx300_employee/admin(/<action>(/<id>))",
+      "regex": "[\n        'action' => '[a-z_]+',\n        'id' => '\\\\d+',\n    ]",
+      "controller": "Prx300_Admin",
+      "action": "index",
+      "module": "prx300_employee",
+      "file": "application/modules/prx300_employee/classes/Controller/Prx300/Admin.php"
+    },
+    {
+      "name": "prx300_employee_directory_legacy",
+      "uri": "employee/directory",
+      "regex": "",
+      "controller": "Prx300_Profile",
+      "action": "directory",
+      "module": "prx300_employee",
+      "file": "application/modules/prx300_employee/classes/Controller/Prx300/Profile.php"
+    },
+    {
+      "name": "prx300_employee_colleague_legacy",
+      "uri": "employee/colleague/<id>",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx300_Profile",
+      "action": "colleague",
+      "module": "prx300_employee",
+      "file": "application/modules/prx300_employee/classes/Controller/Prx300/Profile.php"
+    },
+    {
+      "name": "prx300_employee_legacy",
+      "uri": "employee",
+      "regex": "",
+      "controller": "Prx300_Profile",
+      "action": "index",
+      "module": "prx300_employee",
+      "file": "application/modules/prx300_employee/classes/Controller/Prx300/Profile.php"
+    },
+    {
+      "name": "prx300_employee_admin_legacy",
       "uri": "prx300/admin(/<action>(/<id>))",
-      "regex": "[\n        'action' => '[a-z_]+',\n        'id' => '\\d+',\n    ]",
+      "regex": "[\n        'action' => '[a-z_]+',\n        'id' => '\\\\d+',\n    ]",
       "controller": "Prx300_Admin",
       "action": "index",
       "module": "prx300_employee",
@@ -653,7 +878,7 @@
     {
       "name": "prx390_intake_api_file",
       "uri": "prx390/api/file/<id>",
-      "regex": "['id' => '\\d+']",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx390_Api",
       "action": "file",
       "module": "prx390_intake",
@@ -662,7 +887,7 @@
     {
       "name": "prx390_intake_api_text",
       "uri": "prx390/api/text/<id>",
-      "regex": "['id' => '\\d+']",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx390_Api",
       "action": "text",
       "module": "prx390_intake",
@@ -679,7 +904,7 @@
     },
     {
       "name": "prx390_intake_scan",
-      "uri": "inbox/scan",
+      "uri": "prx390_intake/scan",
       "regex": "",
       "controller": "Prx390_Inbox",
       "action": "scan",
@@ -688,7 +913,7 @@
     },
     {
       "name": "prx390_intake_upload",
-      "uri": "inbox/upload",
+      "uri": "prx390_intake/upload",
       "regex": "",
       "controller": "Prx390_Inbox",
       "action": "upload",
@@ -697,16 +922,16 @@
     },
     {
       "name": "prx390_intake_retry",
-      "uri": "inbox/retry/<id>",
-      "regex": "['id' => '\\d+']",
+      "uri": "prx390_intake/retry/<id>",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx390_Inbox",
       "action": "retry",
       "module": "prx390_intake",
       "file": "application/modules/prx390_intake/classes/Controller/Prx390/Inbox.php"
     },
     {
-      "name": "prx390_intake",
-      "uri": "inbox",
+      "name": "prx390_intake_home",
+      "uri": "prx390_intake",
       "regex": "",
       "controller": "Prx390_Inbox",
       "action": "index",
@@ -714,8 +939,35 @@
       "file": "application/modules/prx390_intake/classes/Controller/Prx390/Inbox.php"
     },
     {
-      "name": "prx390_intake_home",
-      "uri": "prx390_intake",
+      "name": "prx390_intake_scan_legacy",
+      "uri": "inbox/scan",
+      "regex": "",
+      "controller": "Prx390_Inbox",
+      "action": "scan",
+      "module": "prx390_intake",
+      "file": "application/modules/prx390_intake/classes/Controller/Prx390/Inbox.php"
+    },
+    {
+      "name": "prx390_intake_upload_legacy",
+      "uri": "inbox/upload",
+      "regex": "",
+      "controller": "Prx390_Inbox",
+      "action": "upload",
+      "module": "prx390_intake",
+      "file": "application/modules/prx390_intake/classes/Controller/Prx390/Inbox.php"
+    },
+    {
+      "name": "prx390_intake_retry_legacy",
+      "uri": "inbox/retry/<id>",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx390_Inbox",
+      "action": "retry",
+      "module": "prx390_intake",
+      "file": "application/modules/prx390_intake/classes/Controller/Prx390/Inbox.php"
+    },
+    {
+      "name": "prx390_intake_legacy",
+      "uri": "inbox",
       "regex": "",
       "controller": "Prx390_Inbox",
       "action": "index",
@@ -806,7 +1058,7 @@
     {
       "name": "prx392_analysis_api_input",
       "uri": "prx392/api/input/<id>",
-      "regex": "['id' => '\\d+']",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx392_Api",
       "action": "input",
       "module": "prx392_analysis",
@@ -815,7 +1067,7 @@
     {
       "name": "prx392_analysis_api_result",
       "uri": "prx392/api/result/<id>",
-      "regex": "['id' => '\\d+']",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx392_Api",
       "action": "result",
       "module": "prx392_analysis",
@@ -832,8 +1084,8 @@
     },
     {
       "name": "prx392_analysis_run",
-      "uri": "analysis/run/<id>",
-      "regex": "['id' => '\\d+']",
+      "uri": "prx392_analysis/run/<id>",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx392_Analysis",
       "action": "run",
       "module": "prx392_analysis",
@@ -841,8 +1093,8 @@
     },
     {
       "name": "prx392_analysis_accept",
-      "uri": "analysis/accept/<id>",
-      "regex": "['id' => '\\d+']",
+      "uri": "prx392_analysis/accept/<id>",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx392_Analysis",
       "action": "accept",
       "module": "prx392_analysis",
@@ -850,16 +1102,16 @@
     },
     {
       "name": "prx392_analysis_reject",
-      "uri": "analysis/reject/<id>",
-      "regex": "['id' => '\\d+']",
+      "uri": "prx392_analysis/reject/<id>",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx392_Analysis",
       "action": "reject",
       "module": "prx392_analysis",
       "file": "application/modules/prx392_analysis/classes/Controller/Prx392/Analysis.php"
     },
     {
-      "name": "prx392_analysis",
-      "uri": "analysis",
+      "name": "prx392_analysis_home",
+      "uri": "prx392_analysis",
       "regex": "",
       "controller": "Prx392_Analysis",
       "action": "index",
@@ -867,8 +1119,35 @@
       "file": "application/modules/prx392_analysis/classes/Controller/Prx392/Analysis.php"
     },
     {
-      "name": "prx392_analysis_home",
-      "uri": "prx392_analysis",
+      "name": "prx392_analysis_run_legacy",
+      "uri": "analysis/run/<id>",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx392_Analysis",
+      "action": "run",
+      "module": "prx392_analysis",
+      "file": "application/modules/prx392_analysis/classes/Controller/Prx392/Analysis.php"
+    },
+    {
+      "name": "prx392_analysis_accept_legacy",
+      "uri": "analysis/accept/<id>",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx392_Analysis",
+      "action": "accept",
+      "module": "prx392_analysis",
+      "file": "application/modules/prx392_analysis/classes/Controller/Prx392/Analysis.php"
+    },
+    {
+      "name": "prx392_analysis_reject_legacy",
+      "uri": "analysis/reject/<id>",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx392_Analysis",
+      "action": "reject",
+      "module": "prx392_analysis",
+      "file": "application/modules/prx392_analysis/classes/Controller/Prx392/Analysis.php"
+    },
+    {
+      "name": "prx392_analysis_legacy",
+      "uri": "analysis",
       "regex": "",
       "controller": "Prx392_Analysis",
       "action": "index",
@@ -886,8 +1165,8 @@
     },
     {
       "name": "prx393_workflow_route",
-      "uri": "sla/route/<id>",
-      "regex": "['id' => '\\d+']",
+      "uri": "prx393_workflow/route/<id>",
+      "regex": "['id' => '\\\\d+']",
       "controller": "Prx393_Sla",
       "action": "route",
       "module": "prx393_workflow",
@@ -895,6 +1174,33 @@
     },
     {
       "name": "prx393_workflow_recalc",
+      "uri": "prx393_workflow/recalc",
+      "regex": "",
+      "controller": "Prx393_Sla",
+      "action": "recalc",
+      "module": "prx393_workflow",
+      "file": "application/modules/prx393_workflow/classes/Controller/Prx393/Sla.php"
+    },
+    {
+      "name": "prx393_workflow_home",
+      "uri": "prx393_workflow",
+      "regex": "",
+      "controller": "Prx393_Sla",
+      "action": "index",
+      "module": "prx393_workflow",
+      "file": "application/modules/prx393_workflow/classes/Controller/Prx393/Sla.php"
+    },
+    {
+      "name": "prx393_workflow_route_legacy",
+      "uri": "sla/route/<id>",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx393_Sla",
+      "action": "route",
+      "module": "prx393_workflow",
+      "file": "application/modules/prx393_workflow/classes/Controller/Prx393/Sla.php"
+    },
+    {
+      "name": "prx393_workflow_recalc_legacy",
       "uri": "sla/recalc",
       "regex": "",
       "controller": "Prx393_Sla",
@@ -903,17 +1209,8 @@
       "file": "application/modules/prx393_workflow/classes/Controller/Prx393/Sla.php"
     },
     {
-      "name": "prx393_workflow",
+      "name": "prx393_workflow_legacy",
       "uri": "sla",
-      "regex": "",
-      "controller": "Prx393_Sla",
-      "action": "index",
-      "module": "prx393_workflow",
-      "file": "application/modules/prx393_workflow/classes/Controller/Prx393/Sla.php"
-    },
-    {
-      "name": "prx393_workflow_home",
-      "uri": "prx393_workflow",
       "regex": "",
       "controller": "Prx393_Sla",
       "action": "index",
@@ -1308,7 +1605,16 @@
       "file": "application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Page.php"
     },
     {
-      "name": "prx560_knowledge",
+      "name": "prx560_knowledge_home",
+      "uri": "prx560_knowledge(/<action>(/<id>))",
+      "regex": "",
+      "controller": "Prx560_Knowledge",
+      "action": "index",
+      "module": "prx560_knowledge",
+      "file": "application/modules/prx560_knowledge/classes/Controller/Prx560/Knowledge.php"
+    },
+    {
+      "name": "prx560_knowledge_legacy",
       "uri": "prx560(/<action>(/<id>))",
       "regex": "",
       "controller": "Prx560_Knowledge",
@@ -1317,17 +1623,8 @@
       "file": "application/modules/prx560_knowledge/classes/Controller/Prx560/Knowledge.php"
     },
     {
-      "name": "prx560_knowledge_home",
-      "uri": "prx560_knowledge",
-      "regex": "",
-      "controller": "Prx560_Knowledge",
-      "action": "index",
-      "module": "prx560_knowledge",
-      "file": "application/modules/prx560_knowledge/classes/Controller/Prx560/Knowledge.php"
-    },
-    {
       "name": "prx595_admin",
-      "uri": "prx595/admin(/<action>(/<id>))",
+      "uri": "prx595_useradmin/admin(/<action>(/<id>))",
       "regex": "",
       "controller": "Prx595_Admin",
       "action": "index",
@@ -1344,6 +1641,15 @@
       "file": "application/modules/prx595_useradmin/classes/Controller/Prx595/Admin.php"
     },
     {
+      "name": "prx595_admin_legacy",
+      "uri": "prx595/admin(/<action>(/<id>))",
+      "regex": "",
+      "controller": "Prx595_Admin",
+      "action": "index",
+      "module": "prx595_useradmin",
+      "file": "application/modules/prx595_useradmin/classes/Controller/Prx595/Admin.php"
+    },
+    {
       "name": "prx597_hook",
       "uri": "prx597/hook/<action>",
       "regex": "['action' => '(telegram|max)']",
@@ -1351,15 +1657,6 @@
       "action": "index",
       "module": "prx597_notifications",
       "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Hook.php"
-    },
-    {
-      "name": "prx597_admin",
-      "uri": "prx597/admin(/<action>)",
-      "regex": "",
-      "controller": "Prx597_Admin",
-      "action": "index",
-      "module": "prx597_notifications",
-      "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Admin.php"
     },
     {
       "name": "prx597_api",
@@ -1380,13 +1677,13 @@
       "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Unsub.php"
     },
     {
-      "name": "prx597_page",
-      "uri": "prx597",
+      "name": "prx597_notifications_admin",
+      "uri": "prx597_notifications/admin(/<action>)",
       "regex": "",
-      "controller": "Prx597_Notifications",
+      "controller": "Prx597_Admin",
       "action": "index",
       "module": "prx597_notifications",
-      "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Notifications.php"
+      "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Admin.php"
     },
     {
       "name": "prx597_notifications_home",
@@ -1398,7 +1695,25 @@
       "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Notifications.php"
     },
     {
-      "name": "prx599_security",
+      "name": "prx597_admin_legacy",
+      "uri": "prx597/admin(/<action>)",
+      "regex": "",
+      "controller": "Prx597_Admin",
+      "action": "index",
+      "module": "prx597_notifications",
+      "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Admin.php"
+    },
+    {
+      "name": "prx597_page_legacy",
+      "uri": "prx597",
+      "regex": "",
+      "controller": "Prx597_Notifications",
+      "action": "index",
+      "module": "prx597_notifications",
+      "file": "application/modules/prx597_notifications/classes/Controller/Prx597/Notifications.php"
+    },
+    {
+      "name": "prx599_security_legacy",
       "uri": "account/security",
       "regex": "",
       "controller": "Prx599_Security",

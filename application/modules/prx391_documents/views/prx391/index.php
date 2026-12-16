@@ -1,13 +1,13 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Документооборот'], ['Реестр']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Документооборот'], ['Реестр']],
         'title' => 'Реестр входящих',
         'pill' => [$total.' документов', 'fa-folder-open'],
         'actions' => [
-            ['label' => 'Приём PDF', 'href' => '/inbox', 'icon' => 'fa-inbox', 'role' => 'process'],
-            ['label' => 'ИИ-разбор', 'href' => '/analysis', 'icon' => 'fa-wand-magic-sparkles', 'role' => 'secondary'],
-            ['label' => 'Сроки', 'href' => '/sla', 'icon' => 'fa-clock', 'role' => 'secondary'],
+            ['label' => 'Приём PDF', 'href' => '/prx390_intake', 'icon' => 'fa-inbox', 'role' => 'process'],
+            ['label' => 'ИИ-разбор', 'href' => '/prx392_analysis', 'icon' => 'fa-wand-magic-sparkles', 'role' => 'secondary'],
+            ['label' => 'Сроки', 'href' => '/prx393_workflow', 'icon' => 'fa-clock', 'role' => 'secondary'],
         ],
         'lead' => 'Карточка — единственный источник реквизитов. ИИ предлагает значения, человек применяет; каждое изменение поля остаётся в провенансе.',
     ]); ?>

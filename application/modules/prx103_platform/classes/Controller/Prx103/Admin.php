@@ -24,15 +24,15 @@ class Controller_Prx103_Admin extends Controller_Prx102_Base {
 
 		$this->set_title('Администрирование');
 		$this->set_module_nav([
-			['title' => 'Дашборд', 'href' => '/dashboard', 'icon' => 'fas fa-gauge-high'],
-			['title' => 'Чистка данных', 'href' => '/prx100/cleanup', 'icon' => 'fas fa-broom'],
-			['title' => 'Хвост ошибок', 'href' => '/prx100/errors', 'icon' => 'fas fa-heart-crack'],
-			['title' => 'Логи', 'href' => '/prx100/logs', 'icon' => 'fas fa-terminal'],
-			['title' => 'Журнал администратора', 'href' => '/prx100/audit', 'icon' => 'fas fa-user-shield'],
-			['title' => 'Использование', 'href' => '/prx100/usage', 'icon' => 'fas fa-chart-simple'],
-			['title' => 'Проверка сервера', 'href' => '/prx100/selfcheck', 'icon' => 'fas fa-clipboard-check'],
+			['title' => 'Дашборд', 'href' => '/prx103_platform/dashboard', 'icon' => 'fas fa-gauge-high'],
+			['title' => 'Чистка данных', 'href' => '/prx103_platform/cleanup', 'icon' => 'fas fa-broom'],
+			['title' => 'Хвост ошибок', 'href' => '/prx103_platform/errors', 'icon' => 'fas fa-heart-crack'],
+			['title' => 'Логи', 'href' => '/prx103_platform/logs', 'icon' => 'fas fa-terminal'],
+			['title' => 'Журнал администратора', 'href' => '/prx103_platform/audit', 'icon' => 'fas fa-user-shield'],
+			['title' => 'Использование', 'href' => '/prx103_platform/usage', 'icon' => 'fas fa-chart-simple'],
+			['title' => 'Проверка сервера', 'href' => '/prx103_platform/selfcheck', 'icon' => 'fas fa-clipboard-check'],
 			['title' => 'События', 'href' => '/prx208_events', 'icon' => 'fas fa-bolt'],
-			['title' => 'Все сервисы', 'href' => '/services', 'icon' => 'fas fa-grip'],
+			['title' => 'Все сервисы', 'href' => '/prx110_catalog', 'icon' => 'fas fa-grip'],
 		]);
 	}
 
@@ -50,7 +50,7 @@ class Controller_Prx103_Admin extends Controller_Prx102_Base {
 			Audit::log('prx103', 'admin_action', (string) $this->request->post('act'), ['result' => $flash]);
 
 			Session::instance()->set('prx100_admin_flash', $flash);
-			HTTP::redirect('/admin', 303);
+			HTTP::redirect('/prx103_platform', 303);
 		}
 
 		$ctx = class_exists('Service_Prx110_Catalog')

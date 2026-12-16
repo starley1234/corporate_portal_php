@@ -5,14 +5,13 @@
  * /auth/2fa — второй шаг входа (свой контроллер модуля).
  */
 
-Route::set('prx599_security', 'account/security')
-    ->defaults([
-        'controller' => 'Prx599_Security',
-        'action'     => 'index',
-    ]);
+// Legacy page alias. Safe reads redirect; account-changing POST actions keep
+// this controller and return a 303 to the canonical URL after processing.
+Route::set('prx599_security_legacy', 'account/security')
+    ->defaults(['controller' => 'Prx599_Security', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/account/security', '/prx599_account', ['exact_only' => TRUE]));
 
-// Канонический адрес главной модуля (префикс+слаг): /prx599_account.
-// Короткий URL выше остаётся рабочим алиасом.
+// Canonical address for the account/security UI.
 Route::set('prx599_account_home', 'prx599_account')
 
     ->defaults([
@@ -68,5 +67,5 @@ Prx_Hooks::on('account.after_login', function ($user_id, $via = 'password') {
 
 // Ссылка «Мой аккаунт» на «Рабочем столе» (без модуля ссылки нет).
 Prx_Hooks::on('account.security_link', function () {
-    return '/account/security';
+    return '/prx599_account';
 });

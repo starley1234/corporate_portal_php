@@ -29,7 +29,7 @@ $steps = [
         $badge($switches['journal'], 'журнал: вкл', 'журнал: выкл')],
     ['fa-bell', 'Уведомления prx597', 'Мост срабатывает по флагу payload (<code>target_user_id</code>); DB-подписки — отдельный переключатель.',
         $badge($switches['bridge'], 'мост: вкл', 'мост: выкл').' '.$badge($switches['db_subs'], 'DB-подписки: вкл', 'DB-подписки: выкл')],
-    ['fa-broom', 'Хранение', 'Старше 90 дней — убирает контракт cleanup манифеста (/prx100/cleanup). Всего в журнале: '.$summary['total'].'.',
+    ['fa-broom', 'Хранение', 'Старше 90 дней — убирает контракт cleanup манифеста (/prx103_platform/cleanup). Всего в журнале: '.$summary['total'].'.',
         $count('всего: '.$summary['total'])],
 ];
 
@@ -50,7 +50,7 @@ $base_params = ['prefix' => $filters['prefix'], 'q' => $filters['q'], 'initiator
 
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs'  => [['Администрирование', '/admin'], ['События']],
+        'crumbs'  => [['Администрирование', '/prx103_platform'], ['События']],
         'title'   => 'События',
         'pill'    => ['prx208 · шина', 'fa-bolt'],
         'lead'    => 'Журнал доменных событий: кто что опубликовал, кто это слушает и уходит ли событие в уведомления. Только чтение.',

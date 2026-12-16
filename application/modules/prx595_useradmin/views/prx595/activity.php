@@ -17,7 +17,7 @@ $who = function ($vid) {
     {
         $id = (int) substr($vid, 2);
 
-        return '<a href="/prx595/admin/user/'.$id.'" class="font-mono text-xs font-bold text-blue-600 hover:underline dark:text-blue-400">u:'.$id.'</a>';
+        return '<a href="/prx595_useradmin/admin/user/'.$id.'" class="font-mono text-xs font-bold text-blue-600 hover:underline dark:text-blue-400">u:'.$id.'</a>';
     }
 
 
@@ -94,8 +94,8 @@ $status_badge = function ($st) {
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-sm text-gray-600 dark:divide-gray-700/60 dark:text-gray-300">
                         <?php foreach ($jobs as $j): $sec = ($j['finished_at'] AND $j['created_at']) ? max(1, (int) round((strtotime((string) $j['finished_at']) - strtotime((string) $j['created_at'])))) : 0; ?>
-                        <tr class="cursor-pointer transition-colors hover:bg-blue-50/60 dark:hover:bg-blue-950/20" title="Открыть задачу в мониторе воркеров" onclick="location.href='/prx120/monitor?job=<?php echo (int) $j['id']; ?>'">
-                            <td class="py-2.5 pl-4 pr-3 text-xs text-gray-500 sm:pl-5"><a href="/prx120/monitor?job=<?php echo (int) $j['id']; ?>" class="font-semibold text-blue-600 hover:underline dark:text-blue-400"><?php echo HTML::chars(Date::formatted_time((string) $j['created_at'], 'd.m H:i')); ?></a></td>
+                        <tr class="cursor-pointer transition-colors hover:bg-blue-50/60 dark:hover:bg-blue-950/20" title="Открыть задачу в мониторе воркеров" onclick="location.href='/prx120_jobs/monitor?job=<?php echo (int) $j['id']; ?>'">
+                            <td class="py-2.5 pl-4 pr-3 text-xs text-gray-500 sm:pl-5"><a href="/prx120_jobs/monitor?job=<?php echo (int) $j['id']; ?>" class="font-semibold text-blue-600 hover:underline dark:text-blue-400"><?php echo HTML::chars(Date::formatted_time((string) $j['created_at'], 'd.m H:i')); ?></a></td>
                             <td class="px-3 py-2.5 font-mono text-xs font-semibold text-gray-800 dark:text-gray-200"><?php echo HTML::chars((string) $j['channel']); ?></td>
                             <td class="px-3 py-2.5"><?php echo $status_badge($j['status']); ?></td>
                             <td class="px-3 py-2.5"><?php echo $who($j['visitor_id']); ?></td>
@@ -130,7 +130,7 @@ $status_badge = function ($st) {
                 <ul class="mt-2.5 space-y-1.5 text-xs text-gray-600 sm:text-sm dark:text-gray-300">
                     <?php foreach ($new_users as $n): ?>
                     <li class="flex items-center justify-between gap-2">
-                        <a href="/prx595/admin/user/<?php echo (int) $n['id']; ?>" class="min-w-0 truncate font-semibold text-blue-600 hover:underline dark:text-blue-400"><?php echo HTML::chars($n['username']); ?></a>
+                        <a href="/prx595_useradmin/admin/user/<?php echo (int) $n['id']; ?>" class="min-w-0 truncate font-semibold text-blue-600 hover:underline dark:text-blue-400"><?php echo HTML::chars($n['username']); ?></a>
                         <span class="shrink-0 text-gray-400"><?php echo HTML::chars(Date::formatted_time((string) $n['created_at'], 'd.m.y')); ?></span>
                     </li>
                     <?php endforeach; ?>

@@ -24,7 +24,7 @@ $limited = count(array_filter($channels, function ($c) { return $c['max_concurre
 
     <?php
     echo View::factory('partials/page_header', [
-        'crumbs'  => [['Монитор воркеров', '/prx120/monitor'], ['Каналы и лимиты']],
+        'crumbs'  => [['Монитор воркеров', '/prx120_jobs/monitor'], ['Каналы и лимиты']],
         'title'   => 'Каналы очереди',
         'pill'    => ['prx120 · каналы', 'fa-sliders'],
         'lead'    => 'Нагрузка по каналам и их лимиты. «Одновременно» — не больше N задач канала в работе, «Интервал» — не чаще одного захвата за N секунд: для каналов, которые упираются во внешний ресурс (LLM-провайдер, OCR, НСИ). 0 — без лимита. Лимит соблюдают и PHP-, и python-воркеры.',
@@ -62,7 +62,7 @@ $limited = count(array_filter($channels, function ($c) { return $c['max_concurre
             <?php foreach ($channels as $c): ?>
                 <tr class="border-t border-gray-50 align-top dark:border-gray-700/50" data-channel="<?php echo HTML::chars($c['channel']); ?>">
                     <td class="px-3 py-2">
-                        <a href="/prx120/monitor?ch=<?php echo urlencode($c['channel']); ?>" class="font-semibold text-gray-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"><?php echo HTML::chars($c['label']); ?></a>
+                        <a href="/prx120_jobs/monitor?ch=<?php echo urlencode($c['channel']); ?>" class="font-semibold text-gray-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"><?php echo HTML::chars($c['label']); ?></a>
                         <div class="font-mono text-xs text-gray-400"><?php echo HTML::chars($c['channel']); ?><?php if ( ! $c['module_known']): ?> · <span class="text-amber-600 dark:text-amber-400" title="Канал не объявлен ни в одном манифесте модуля">без владельца</span><?php endif; ?></div>
                     </td>
                     <td class="text-right tabular-nums"><?php echo $n($c['pending']); ?></td>
@@ -71,7 +71,7 @@ $limited = count(array_filter($channels, function ($c) { return $c['max_concurre
                     <td class="text-right tabular-nums"><?php echo $n($c['done_24h']); ?></td>
                     <td class="text-right tabular-nums <?php echo ($c['oldest_pending_sec'] ?? 0) > 1800 ? 'font-bold text-amber-600 dark:text-amber-400' : ''; ?>"><?php echo $age($c['oldest_pending_sec']); ?></td>
                     <td class="py-2">
-                        <form method="post" action="/prx120/channels" class="flex flex-wrap items-center gap-2">
+                        <form method="post" action="/prx120_jobs/channels" class="flex flex-wrap items-center gap-2">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                             <input type="hidden" name="act" value="limits">
                             <input type="hidden" name="channel" value="<?php echo HTML::chars($c['channel']); ?>">
@@ -88,14 +88,14 @@ $limited = count(array_filter($channels, function ($c) { return $c['max_concurre
                     </td>
                     <td class="whitespace-nowrap py-2 pr-3 text-right">
                         <?php if ($c['retryable'] > 0): ?>
-                        <form method="post" action="/prx120/channels" class="inline">
+                        <form method="post" action="/prx120_jobs/channels" class="inline">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                             <input type="hidden" name="act" value="retry_failed">
                             <input type="hidden" name="channel" value="<?php echo HTML::chars($c['channel']); ?>">
                             <button type="submit" data-prx-confirm="Упавшие задачи канала за <?php echo (int) $retry_days; ?> дн. будут поставлены заново (до <?php echo (int) $retry_cap; ?>)." data-prx-title="Повторить упавшие?" data-prx-ok="Повторить" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-rotate-right text-xs"></i>Повторить упавшие (<?php echo $n(min($c['retryable'], $retry_cap)); ?>)</button>
                         </form>
                         <?php endif; ?>
-                        <a href="/prx120/monitor?ch=<?php echo urlencode($c['channel']); ?>" class="prx-btn-secondary prx-btn-sm">Задачи</a>
+                        <a href="/prx120_jobs/monitor?ch=<?php echo urlencode($c['channel']); ?>" class="prx-btn-secondary prx-btn-sm">Задачи</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

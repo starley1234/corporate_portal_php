@@ -12,30 +12,31 @@
  * «services» без слага перехватывает «services/json» (см. prx611 init).
  */
 
-Route::set('prx110_menu_add', 'services/menu/add')
+// Canonical UI paths stay under the module slug so edge routing can select
+// this application before Kohana sees the request.
+Route::set('prx110_catalog_menu_add', 'prx110_catalog/menu/add')
     ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'menu_add']);
-Route::set('prx110_menu_delete', 'services/menu/delete/<id>', ['id' => '[1-9][0-9]{0,9}'])
+Route::set('prx110_catalog_menu_delete', 'prx110_catalog/menu/delete/<id>', ['id' => '[1-9][0-9]{0,9}'])
     ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'menu_delete']);
-Route::set('prx110_catalog_group', 'services/<slug>', ['slug' => '[a-z0-9-]+'])
-    ->defaults([
-        'controller' => 'Prx110_Catalog',
-        'action'     => 'group',
-    ]);
-
-Route::set('prx110_catalog_page', 'services')
-    ->defaults([
-        'controller' => 'Prx110_Catalog',
-        'action'     => 'index',
-    ]);
-
-// Канонический адрес главной модуля (префикс+слаг): /prx110_catalog.
-// Короткий URL выше остаётся рабочим алиасом.
+Route::set('prx110_catalog_group', 'prx110_catalog/<slug>', ['slug' => '[a-z0-9-]+'])
+    ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'group']);
 Route::set('prx110_catalog_home', 'prx110_catalog')
+    ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'index']);
 
-    ->defaults([
-        'controller' => 'Prx110_Catalog',
-        'action'     => 'index',
-    ]);
+// Legacy aliases: GET/HEAD permanently redirect; mutation requests continue
+// to the same controller/action and its successful response uses 303.
+Route::set('prx110_catalog_menu_add_legacy', 'services/menu/add')
+    ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'menu_add'])
+    ->filter(Prx_Route::legacy_ui_alias('/services/menu/add', '/prx110_catalog/menu/add'));
+Route::set('prx110_catalog_menu_delete_legacy', 'services/menu/delete/<id>', ['id' => '[1-9][0-9]{0,9}'])
+    ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'menu_delete'])
+    ->filter(Prx_Route::legacy_ui_alias('/services/menu/delete', '/prx110_catalog/menu/delete'));
+Route::set('prx110_catalog_group_legacy', 'services/<slug>', ['slug' => '[a-z0-9-]+'])
+    ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'group'])
+    ->filter(Prx_Route::legacy_ui_alias('/services', '/prx110_catalog'));
+Route::set('prx110_catalog_page_legacy', 'services')
+    ->defaults(['controller' => 'Prx110_Catalog', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/services', '/prx110_catalog'));
 
 Route::set('prx110_catalog_api', 'prx110/api(/<action>)')
     ->defaults([
@@ -54,6 +55,9 @@ Prx_Hooks::on('nav.favorites', function ($user_id, $uri) {
 // Меню раздела «Страницы», палитра сервисов и план «Рабочего стола»: ядро
 // спрашивает точки расширения вместо прямого вызова сервиса каталога
 // (docs/SKELETON-ADR.md Д2/Д7). Без модуля каталога — пусто.
+Prx_Hooks::on('nav.catalog_home', function () {
+    return ['title' => 'Все сервисы', 'href' => '/prx110_catalog'];
+});
 Prx_Hooks::on('nav.catalog_menu', function () {
     return Service_Prx110_Catalog::menu_items();
 });

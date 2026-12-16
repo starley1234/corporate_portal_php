@@ -27,6 +27,6 @@ return [
     'updated_at' => '2026-11-30',
     'keywords' => 'спецификация ocr tesseract распознавание шаблон llm vision сравнение диагностика стенд',
     'worker' => ['channels' => [
-        'specbench.run' => ['label' => 'Этап стенда разбора спецификаций', 'url' => '/prx120/monitor'],
+        'specbench.run' => ['label' => 'Этап стенда разбора спецификаций', 'url' => '/prx120_jobs/monitor'],
     ]],
 ];

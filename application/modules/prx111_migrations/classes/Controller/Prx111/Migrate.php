@@ -98,7 +98,7 @@ class Controller_Prx111_Migrate extends Controller
             ->set('inventory', $inventory)->set('pending', $pending)
             ->set('orphans', $migrator->orphans())->set('message', $message)
             ->set('message_type', $message_type)->set('operation_log',$operation_log)->set('configuration_warning',$configuration_warning)->set('csrf_token', Security::token())
-            ->set('action_url', $this->_token_authorized ? '/migrate_pg?token='.urlencode((string)$this->request->query('token')) : '/migrate_pg');
+            ->set('action_url', $this->_token_authorized ? '/prx111_migrations?token='.urlencode((string)$this->request->query('token')) : '/prx111_migrations');
         $this->response->headers('Content-Type','text/html; charset=utf-8')->body((string)$html);
     }
 

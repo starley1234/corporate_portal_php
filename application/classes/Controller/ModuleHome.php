@@ -11,10 +11,10 @@ class Controller_ModuleHome extends Controller
         foreach (Manifest::all() as $module)
         {
             if ((int) ($module['id'] ?? 0) !== $id) continue;
-            $href = (string) ($module['href'] ?? '');
+            $href = Prx_Route::canonical_ui_href((string) ($module['href'] ?? ''));
             // No guessed controllers, libraries, external URLs or machine endpoints.
             if ($href === '' || $href[0] !== '/' || substr($href, 0, 2) === '//'
-                || strpbrk($href, "\r\n\\") !== FALSE) break;
+                || strpbrk($href, "\r\n\0\\") !== FALSE) break;
             $query = (array) $this->request->query();
             if ($query) $href .= (strpos($href, '?') === FALSE ? '?' : '&').http_build_query($query);
             $this->response->headers('Cache-Control', 'no-store');

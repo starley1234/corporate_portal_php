@@ -23,7 +23,7 @@ return [
         ],
     ],
     'worker' => ['channels' => [
-        'document.extract' => ['label' => 'PDF → текст', 'url' => '/prx120/monitor'],
+        'document.extract' => ['label' => 'PDF → текст', 'url' => '/prx120_jobs/monitor'],
     ]],
     'schedule' => ['document_extract_purge' => [
         'label' => 'Удаление истёкших PDF и результатов prx395',

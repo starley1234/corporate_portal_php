@@ -29,7 +29,7 @@ class Controller_Prx113_Favorites extends Controller_Base {
 
         $this->set_title('Избранное — управление');
         $this->set_module_nav([
-            ['title' => 'Все сервисы', 'href' => '/services', 'icon' => 'fas fa-grip'],
+            ['title' => 'Все сервисы', 'href' => '/prx110_catalog', 'icon' => 'fas fa-grip'],
         ]);
         $this->template->content = View::factory('prx113/index', [
             'items'       => $items,
@@ -38,7 +38,7 @@ class Controller_Prx113_Favorites extends Controller_Base {
         ]);
     }
 
-    /** POST /favorites/save — порядок, названия, категории, заметки. */
+    /** POST /prx113_favorites/save — порядок, названия, категории, заметки. */
     public function action_save()
     {
         if ($this->request->method() !== Request::POST)
@@ -50,7 +50,7 @@ class Controller_Prx113_Favorites extends Controller_Base {
         if ( ! Security::check((string) $this->request->post('csrf')))
         {
             Session::instance()->set('prx113_flash', 'Сессия устарела — попробуйте ещё раз');
-            HTTP::redirect('/favorites', 303);
+            HTTP::redirect('/prx113_favorites', 303);
             return;
         }
 
@@ -78,6 +78,6 @@ class Controller_Prx113_Favorites extends Controller_Base {
             ? 'Избранное сохранено: порядок и подписки обновлены'
             : 'Не удалось сохранить: '.$error);
 
-        HTTP::redirect('/favorites', 303);
+        HTTP::redirect('/prx113_favorites', 303);
     }
 }

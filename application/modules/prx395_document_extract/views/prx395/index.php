@@ -84,7 +84,7 @@ $elapsed = max(0, (int) ($progress['elapsed_sec'] ?? 0));
                 <p class="prx-hint mt-2">Задача #<?php echo (int) $id; ?> · попытка <?php echo (int) $job['attempt']; ?><?php if ($pending): ?> · статус обновляется автоматически<?php endif; ?></p>
                 <?php if ($state === 'queued'): ?><p class="prx-hint mt-2">Ожидаем воркер канала <code>document.extract</code>.</p><?php endif; ?>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <?php if ($can_monitor): ?><a class="prx-link text-sm" href="/prx120/task/<?php echo (int) $id; ?>">Задача в мониторе</a><?php endif; ?>
+                    <?php if ($can_monitor): ?><a class="prx-link text-sm" href="/prx120_jobs/task/<?php echo (int) $id; ?>">Задача в мониторе</a><?php endif; ?>
                     <?php if ($pending): ?><a class="prx-link text-sm" href="/prx395_document_extract/<?php echo (int) $id; ?>">Обновить статус</a><?php endif; ?>
                     <a class="prx-link text-sm" href="/prx395_document_extract">Другой PDF</a>
                 </div>

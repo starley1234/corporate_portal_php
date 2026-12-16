@@ -18,9 +18,9 @@ class Controller_Prx120_Channels extends Controller_Prx102_Base {
         }
 
         $this->set_module_nav([
-            ['title' => 'Монитор очереди', 'href' => '/prx120/monitor', 'icon' => 'fas fa-gauge-high'],
-            ['title' => 'Каналы и лимиты', 'href' => '/prx120/channels', 'icon' => 'fas fa-sliders'],
-            ['title' => 'Ресурсы и стоимость', 'href' => '/prx120/usage', 'icon' => 'fas fa-coins'],
+            ['title' => 'Монитор очереди', 'href' => '/prx120_jobs/monitor', 'icon' => 'fas fa-gauge-high'],
+            ['title' => 'Каналы и лимиты', 'href' => '/prx120_jobs/channels', 'icon' => 'fas fa-sliders'],
+            ['title' => 'Ресурсы и стоимость', 'href' => '/prx120_jobs/usage', 'icon' => 'fas fa-coins'],
         ]);
     }
 
@@ -28,7 +28,7 @@ class Controller_Prx120_Channels extends Controller_Prx102_Base {
     {
         if ($this->request->method() === Request::POST)
         {
-            HTTP::redirect('/prx120/channels?flash='.urlencode($this->_post()), 303);
+            HTTP::redirect('/prx120_jobs/channels?flash='.urlencode($this->_post()), 303);
         }
 
         $this->set_title('Каналы очереди · управление');

@@ -14,14 +14,14 @@
     'title'  => 'Избранное — управление',
     'pill'   => ['порядок · категории', 'fa-star'],
     'lead'   => 'Перетащите пункт за ручку или кнопками-стрелками. Категории группируют пункты в левой панели; пункт без категории — в общем списке.',
-    'actions' => [['label' => 'Все сервисы', 'href' => '/services', 'icon' => 'fa-grip', 'role' => 'secondary']],
+    'actions' => [['label' => 'Все сервисы', 'href' => '/prx110_catalog', 'icon' => 'fa-grip', 'role' => 'secondary']],
 ]); ?>
 
 <?php if ((string) $flash !== ''): ?>
     <p class="prx-flash prx-flash-info mt-3" role="status"><?php echo HTML::chars((string) $flash); ?></p>
 <?php endif; ?>
 
-    <form method="post" action="/favorites/save" autocomplete="off" class="mt-5">
+    <form method="post" action="/prx113_favorites/save" autocomplete="off" class="mt-5">
         <input type="hidden" name="csrf" value="<?php echo HTML::chars(Security::token()); ?>">
 
         <section class="prx-card" aria-labelledby="prx113-list-title">

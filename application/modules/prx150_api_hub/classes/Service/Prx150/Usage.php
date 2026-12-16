@@ -11,7 +11,7 @@ class Service_Prx150_Usage
 {
     /** @return int id записи или 0, если журнал недоступен */
     /**
-     * Лента внешних вызовов для «Использование модулей» (/prx100/usage):
+     * Лента внешних вызовов для «Использование модулей» (/prx103_platform/usage):
      * SQL у владельца журнала, вызывающий передаёт окно и префикс scope.
      */
     public static function recent($interval, $prefix, $limit = 400)

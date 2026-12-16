@@ -15,7 +15,7 @@ $nav_favorites_ready = ($nav_favorites['status'] ?? '') === 'ready';
         'crumbs' => [['Главная', '/'], ['Сервисы']],
         'title'  => 'Каталог сервисов',
         'lead'   => (int) $total.' сервисов, готовых к работе. Состав зависит от прав доступа.',
-        'actions' => [['label' => 'План и архив', 'href' => '/portal-plan', 'icon' => 'fa-box-archive']],
+        'actions' => [['label' => 'План и архив', 'href' => '/prx112_portal_plan', 'icon' => 'fa-box-archive']],
     ]); ?>
 
     <?php if ( ! $groups): ?>
@@ -42,7 +42,7 @@ $nav_favorites_ready = ($nav_favorites['status'] ?? '') === 'ready';
                 <?php foreach ($section_groups as $g): ?>
                 <section class="catalog-group prx-card mb-5 break-inside-avoid"
                          data-search="<?php echo HTML::chars(mb_strtolower($g['title'])); ?>">
-                    <a href="/services/<?php echo HTML::chars($g['slug']); ?>" class="group flex items-center gap-2.5">
+                    <a href="/prx110_catalog/<?php echo HTML::chars($g['slug']); ?>" class="group flex items-center gap-2.5">
                         <span class="rounded-lg bg-blue-50 p-2 text-sm font-bold text-blue-600 dark:bg-blue-950/80 dark:text-blue-400"><i class="<?php echo HTML::chars($g['icon']); ?>"></i></span>
                         <h3 class="prx-h3 min-w-0 truncate"><?php echo HTML::chars($g['title']); ?></h3>
                         <span class="prx-count ml-auto shrink-0"><?php echo (int) $g['count']; ?></span>
@@ -88,7 +88,7 @@ $nav_favorites_ready = ($nav_favorites['status'] ?? '') === 'ready';
         <h2 id="prx110-menu-title" class="prx-h3">Меню «Сервисы» — пункты для всех сотрудников</h2>
         <p class="prx-hint mt-1">Пункт появится в левой панели в категории «Сервисы» у всех пользователей и в палитре «Все». Ссылка — внутренний путь, например <code class="font-mono">/prx120_jobs</code>.</p>
         <?php if ( ! empty($menu_flash)): ?><p class="prx-flash prx-flash-info mt-2" role="status"><?php echo HTML::chars((string) $menu_flash); ?></p><?php endif; ?>
-        <form method="post" action="/services/menu/add" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_14rem_auto] lg:items-end">
+        <form method="post" action="/prx110_catalog/menu/add" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_14rem_auto] lg:items-end">
             <input type="hidden" name="csrf" value="<?php echo HTML::chars(Security::token()); ?>">
             <div>
                 <label class="prx-label" for="m-title">Название</label>
@@ -113,7 +113,7 @@ $nav_favorites_ready = ($nav_favorites['status'] ?? '') === 'ready';
                 <i class="<?php echo HTML::chars((string) $row['icon']); ?> w-5 shrink-0 text-center text-gray-400" aria-hidden="true"></i>
                 <span class="min-w-0 truncate font-medium"><?php echo HTML::chars((string) $row['title']); ?></span>
                 <code class="hidden shrink-0 font-mono text-xs text-gray-500 dark:text-gray-400 sm:inline"><?php echo HTML::chars((string) $row['href']); ?></code>
-                <form method="post" action="/services/menu/delete/<?php echo (int) $row['id']; ?>" class="ml-auto shrink-0">
+                <form method="post" action="/prx110_catalog/menu/delete/<?php echo (int) $row['id']; ?>" class="ml-auto shrink-0">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars(Security::token()); ?>">
                     <button type="submit" data-prx-arm="Убрать пункт «<?php echo HTML::chars((string) $row['title']); ?>» из меню?"
                             class="prx-btn-icon-danger" aria-label="Убрать пункт <?php echo HTML::chars((string) $row['title']); ?> из меню">

@@ -36,8 +36,8 @@
             <a class="prx-btn-secondary" href="/auth/profile"><i class="fas fa-id-card"></i> Профиль аккаунта</a>
             <a class="prx-btn-secondary" href="/prx599_account"><i class="fas fa-shield-halved"></i> Безопасность и сессии</a>
             <a class="prx-btn-secondary" href="/prx597_notifications"><i class="fas fa-bell"></i> Уведомления</a>
-            <a class="prx-btn-secondary" href="/tasks"><i class="fas fa-list-check"></i> Мои фоновые задачи</a>
-            <?php if ($is_admin): ?><a class="prx-btn-secondary" href="/admin"><i class="fas fa-screwdriver-wrench"></i> Администрирование</a><?php endif; ?>
+            <a class="prx-btn-secondary" href="/prx120_jobs/tasks"><i class="fas fa-list-check"></i> Мои фоновые задачи</a>
+            <?php if ($is_admin): ?><a class="prx-btn-secondary" href="/prx103_platform"><i class="fas fa-screwdriver-wrench"></i> Администрирование</a><?php endif; ?>
         </nav>
     </section>
 </div>

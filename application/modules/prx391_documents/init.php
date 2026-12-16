@@ -2,6 +2,7 @@
 
 // Legacy-адрес /documents: 301 на новый /prx391_documents, чтобы старые
 // закладки и письма не ломались. Сам модуль живёт под префиксом + слаг.
+Prx_Route::register_ui_alias('/documents', '/prx391_documents');
 Route::set('prx391_documents_legacy', 'documents(/<path>)', ['path' => '[a-z0-9_/]*'])
     ->defaults(['controller' => 'Prx391_Legacy', 'action' => 'index']);
 

@@ -3,10 +3,11 @@
 /**
  * Маршруты документации архитектуры.
  *
- *   /architecture           — собранная страница (HTML)
- *   /architecture/data.json — та же модель для программ (JSON)
- *   /architecture/guide     — памятка программиста (философия, архитектура, имена)
+ *   /prx101_architecture           — собранная страница (HTML)
+ *   /prx101_architecture/guide     — памятка программиста
+ *   /architecture/data.json        — существующий машиночитаемый API (без изменений)
  */
+// Existing machine-readable endpoint: keep its URL and behavior unchanged.
 Route::set('prx101_architecture_data', 'architecture/data.json')
     ->defaults([
         'directory'  => 'Prx101',
@@ -14,27 +15,16 @@ Route::set('prx101_architecture_data', 'architecture/data.json')
         'action'     => 'data',
     ]);
 
-// Памятка программиста: действие и ссылка «Памятка» в меню модуля были, маршрута — нет (404).
-Route::set('prx101_architecture_guide', 'architecture/guide')
-    ->defaults([
-        'directory'  => 'Prx101',
-        'controller' => 'Architecture',
-        'action'     => 'guide',
-    ]);
+// Canonical UI pages under the module slug.
+Route::set('prx101_architecture_guide', 'prx101_architecture/guide')
+    ->defaults(['directory' => 'Prx101', 'controller' => 'Architecture', 'action' => 'guide']);
+Route::set('prx101_architecture', 'prx101_architecture')
+    ->defaults(['directory' => 'Prx101', 'controller' => 'Architecture', 'action' => 'index']);
 
-Route::set('prx101_architecture', 'architecture')
-    ->defaults([
-        'directory'  => 'Prx101',
-        'controller' => 'Architecture',
-        'action'     => 'index',
-    ]);
-
-// Канонический адрес главной модуля (префикс+слаг): /prx101_architecture.
-// Короткий URL выше остаётся рабочим алиасом.
-Route::set('prx101_architecture_home', 'prx101_architecture')
-
-    ->defaults([
-        'directory'  => 'Prx101',
-        'controller' => 'Architecture',
-        'action'     => 'index',
-    ]);
+// Legacy UI aliases. The API endpoint above is not attached to these filters.
+Route::set('prx101_architecture_guide_legacy', 'architecture/guide')
+    ->defaults(['directory' => 'Prx101', 'controller' => 'Architecture', 'action' => 'guide'])
+    ->filter(Prx_Route::legacy_ui_alias('/architecture/guide', '/prx101_architecture/guide'));
+Route::set('prx101_architecture_legacy', 'architecture')
+    ->defaults(['directory' => 'Prx101', 'controller' => 'Architecture', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/architecture', '/prx101_architecture', ['exact_only' => TRUE]));

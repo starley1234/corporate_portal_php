@@ -16,12 +16,15 @@ Route::set('prx212_storage_home', 'prx212_file_storage')
 Route::set('prx212_storage_ui', 'prx212_file_storage/<action>(/<id>)')
     ->defaults(['directory' => 'Prx212', 'controller' => 'Storage']);
 
-Route::set('prx212_storage', 'prx212_storage(/<action>(/<id>))')
-    ->defaults(array(
+// Legacy UI alias retained for old bookmarks; API, download, and widget routes
+// below remain separate contracts and are not redirected by this route.
+Route::set('prx212_storage_legacy', 'prx212_storage(/<action>(/<id>))')
+    ->defaults([
         'directory'  => 'Prx212',
         'controller' => 'Storage',
         'action'     => 'index',
-    ));    
+    ])
+    ->filter(Prx_Route::legacy_ui_alias('/prx212_storage', '/prx212_file_storage'));
 
 // 2. REST API для работы с файлами (JSON)
 Route::set('prx212_storage_api', 'prx212_api/<action>(/<id>)')
@@ -63,4 +66,5 @@ Route::set('prx212_storage_widget', 'prx212_widget/<action>')
 
 // Старые закладки сохраняются, но главная ведёт на канонический URL.
 Route::set('prx212_storage_root', 'prx212')
-    ->defaults(['controller' => 'ModuleHome', 'action' => 'index', 'module_id' => '212']);
+    ->defaults(['controller' => 'ModuleHome', 'action' => 'index', 'module_id' => '212'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx212', '/prx212_file_storage', ['exact_only' => TRUE]));

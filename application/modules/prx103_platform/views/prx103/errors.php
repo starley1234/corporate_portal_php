@@ -28,14 +28,14 @@ $fmt = function (string $ts): string {
 
 <div class="prx-ds w-full space-y-6 px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs'  => [['Администрирование', '/admin'], ['Хвост ошибок']],
+        'crumbs'  => [['Администрирование', '/prx103_platform'], ['Хвост ошибок']],
         'title'   => 'Хвост ошибок',
         'pill'    => ['prx100 · диагностика', 'fa-triangle-exclamation'],
         'actions' => [
-            ['label' => 'Обновить', 'href' => '/prx100/errors', 'icon' => 'fa-rotate', 'role' => 'secondary'],
-            ['label' => 'Логи', 'href' => '/prx100/logs', 'icon' => 'fa-terminal', 'role' => 'secondary'],
+            ['label' => 'Обновить', 'href' => '/prx103_platform/errors', 'icon' => 'fa-rotate', 'role' => 'secondary'],
+            ['label' => 'Логи', 'href' => '/prx103_platform/logs', 'icon' => 'fa-terminal', 'role' => 'secondary'],
             ['label' => 'События', 'href' => '/prx208_events', 'icon' => 'fa-bolt', 'role' => 'secondary'],
-            ['label' => 'Дашборд', 'href' => '/dashboard', 'icon' => 'fa-gauge', 'role' => 'secondary'],
+            ['label' => 'Дашборд', 'href' => '/prx103_platform/dashboard', 'icon' => 'fa-gauge', 'role' => 'secondary'],
         ],
         'lead'    => 'Единая лента неисправностей: модули в БД и системный лог (WARNING+). На момент: '.$now,
     ]); ?>

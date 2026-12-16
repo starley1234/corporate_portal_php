@@ -50,7 +50,7 @@ class Task_Prx300_Import extends Minion_Task
         }
         else
         {
-            Minion_CLI::write('Не применён: добавьте --apply=1 или примените пакет в /prx300/admin/import/'.$batch_id.'.');
+            Minion_CLI::write('Не применён: добавьте --apply=1 или примените пакет в /prx300_employee/admin/import/'.$batch_id.'.');
         }
     }
 }

@@ -6,11 +6,11 @@
 	// Цифры — те же, что в карточках ниже; каждая ступень ведёт на свой разбор.
 	$steps = [
 		['fa-bolt', 'Источник', 'Модуль зовёт <code>Service_Prx597_Notify::emit()</code> сам; событие шины prx208 приходит только при включённом мосте.', '/prx208_events', 'журнал событий'],
-		['fa-file-lines', 'Реестр события', 'Шаблон, каналы, роли, важность и тихие часы — что и кому вообще отправлять.', '/prx597/admin?tab=events', 'события'],
-		['fa-shield-halved', 'Лимиты и решения', 'Потолки источника и получателя, тихие часы, сводка вместо письма: отправить, отложить, пропустить.', '/prx597/admin?tab=limits', 'лимиты'],
-		['fa-list-check', 'Очередь (outbox)', 'В очереди: <b>'.(int) Arr::get($stats, 'pending', 0).'</b> · отложено: <b>'.(int) Arr::get($stats, 'deferred', 0).'</b> — здесь видно, кто ждёт и почему.', '/prx597/admin?tab=queue#queue', 'очередь'],
-		['fa-paper-plane', 'Канал → получатель', 'Письмо, Telegram, MAX или лента колокольчика. Отправлено за сутки: <b>'.(int) Arr::get($stats, 'sent_today', 0).'</b>, в ленту: <b>'.(int) Arr::get($stats, 'inbox_24h', 0).'</b>.', '/prx597/admin?tab=queue#sent', 'отправленные'],
-		['fa-skull', 'Не дошло', 'После всех попыток — DLQ: <b>'.(int) Arr::get($stats, 'dead', 0).'</b>. Разбор и повтор — в журнале.', '/prx597/admin?tab=journal', 'журнал'],
+		['fa-file-lines', 'Реестр события', 'Шаблон, каналы, роли, важность и тихие часы — что и кому вообще отправлять.', '/prx597_notifications/admin?tab=events', 'события'],
+		['fa-shield-halved', 'Лимиты и решения', 'Потолки источника и получателя, тихие часы, сводка вместо письма: отправить, отложить, пропустить.', '/prx597_notifications/admin?tab=limits', 'лимиты'],
+		['fa-list-check', 'Очередь (outbox)', 'В очереди: <b>'.(int) Arr::get($stats, 'pending', 0).'</b> · отложено: <b>'.(int) Arr::get($stats, 'deferred', 0).'</b> — здесь видно, кто ждёт и почему.', '/prx597_notifications/admin?tab=queue#queue', 'очередь'],
+		['fa-paper-plane', 'Канал → получатель', 'Письмо, Telegram, MAX или лента колокольчика. Отправлено за сутки: <b>'.(int) Arr::get($stats, 'sent_today', 0).'</b>, в ленту: <b>'.(int) Arr::get($stats, 'inbox_24h', 0).'</b>.', '/prx597_notifications/admin?tab=queue#sent', 'отправленные'],
+		['fa-skull', 'Не дошло', 'После всех попыток — DLQ: <b>'.(int) Arr::get($stats, 'dead', 0).'</b>. Разбор и повтор — в журнале.', '/prx597_notifications/admin?tab=journal', 'журнал'],
 	];
 	?>
 	<section class="mt-5" aria-labelledby="prx597-flow">
@@ -34,11 +34,11 @@
 		// а «отправлено за сутки» считает каналы: рассылка в колокольчик идёт мимо
 		// очереди и показана отдельной карточкой «в ленту».
 		$kpi = [
-			['fas fa-hourglass-half text-amber-500', 'В очереди', (int) Arr::get($stats, 'pending', 0), '/prx597/admin?tab=queue#queue', 'кто ждёт отправки и почему'],
-			['fas fa-hourglass-end text-amber-500', 'Отложено', (int) Arr::get($stats, 'deferred', 0), '/prx597/admin?tab=queue#queue', 'пауза: тихие часы, лимит или повтор'],
-			['fas fa-skull text-rose-500', 'В DLQ', (int) Arr::get($stats, 'dead', 0), '/prx597/admin?tab=journal', 'не дошло ни с одной попытки'],
-			['fas fa-circle-check text-emerald-500', 'Отправлено за сутки', (int) Arr::get($stats, 'sent_today', 0), '/prx597/admin?tab=queue#sent', 'каналы: письма и мессенджеры'],
-			['fas fa-bell text-blue-500', 'В ленту за сутки', (int) Arr::get($stats, 'inbox_24h', 0), '/prx597/admin?tab=queue#feed', 'колокольчик: рассылки и сообщения'],
+			['fas fa-hourglass-half text-amber-500', 'В очереди', (int) Arr::get($stats, 'pending', 0), '/prx597_notifications/admin?tab=queue#queue', 'кто ждёт отправки и почему'],
+			['fas fa-hourglass-end text-amber-500', 'Отложено', (int) Arr::get($stats, 'deferred', 0), '/prx597_notifications/admin?tab=queue#queue', 'пауза: тихие часы, лимит или повтор'],
+			['fas fa-skull text-rose-500', 'В DLQ', (int) Arr::get($stats, 'dead', 0), '/prx597_notifications/admin?tab=journal', 'не дошло ни с одной попытки'],
+			['fas fa-circle-check text-emerald-500', 'Отправлено за сутки', (int) Arr::get($stats, 'sent_today', 0), '/prx597_notifications/admin?tab=queue#sent', 'каналы: письма и мессенджеры'],
+			['fas fa-bell text-blue-500', 'В ленту за сутки', (int) Arr::get($stats, 'inbox_24h', 0), '/prx597_notifications/admin?tab=queue#feed', 'колокольчик: рассылки и сообщения'],
 		];
 		foreach ($kpi as $row): ?>
 		<a href="<?php echo $row[3]; ?>" class="prx-card block transition hover:border-blue-300 hover:bg-blue-50/40 dark:hover:border-blue-700 dark:hover:bg-blue-950/20">
@@ -104,7 +104,7 @@
 			<h2 class="prx-h3">Объявление всем</h2>
 			<p class="prx-hint mt-0.5">Только внутренние уведомления — тем, у кого включён колокольчик. Без почты и мессенджеров.</p>
 		</div>
-		<form autocomplete="off" method="post" action="/prx597/admin" class="grid gap-3 px-4 py-4 sm:grid-cols-2">
+		<form autocomplete="off" method="post" action="/prx597_notifications/admin" class="grid gap-3 px-4 py-4 sm:grid-cols-2">
 			<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 			<input type="hidden" name="act" value="notify_all">
 			<input type="hidden" name="tab" value="summary">
@@ -118,7 +118,7 @@
 			</label>
 			<label class="block">
 				<span class="text-xs font-semibold text-gray-600 dark:text-gray-300">Ссылка</span>
-				<input type="text" name="href" value="/prx597" class="prx-input mt-1 w-full" autocomplete="off">
+				<input type="text" name="href" value="/prx597_notifications" class="prx-input mt-1 w-full" autocomplete="off">
 			</label>
 			<label class="block">
 				<span class="text-xs font-semibold text-gray-600 dark:text-gray-300">Не больше получателей</span>
@@ -136,30 +136,30 @@
 			<h2 class="prx-h3">Обслуживание</h2>
 		</div>
 		<div class="flex flex-wrap gap-2 px-4 py-4">
-			<form autocomplete="off" method="post" action="/prx597/admin">
+			<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 				<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 				<input type="hidden" name="act" value="digest">
 				<input type="hidden" name="tab" value="summary">
 				<button type="submit" class="prx-btn-secondary prx-btn-sm">Разослать сводки</button>
 			</form>
-			<form autocomplete="off" method="post" action="/prx597/admin">
+			<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 				<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 				<input type="hidden" name="act" value="resend_failed">
 				<input type="hidden" name="tab" value="summary">
 				<button type="submit" class="prx-btn-secondary prx-btn-sm">Вернуть упавшие в очередь</button>
 			</form>
-			<form autocomplete="off" method="post" action="/prx597/admin">
+			<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 				<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 				<input type="hidden" name="act" value="reset_limits">
 				<input type="hidden" name="tab" value="summary">
 				<button data-prx-arm="Сбросить?" type="submit" class="prx-btn-secondary prx-btn-sm">Сбросить счётчики лимитов</button>
 			</form>
-			<form autocomplete="off" method="post" action="/prx597/admin">
+			<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 				<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 				<input type="hidden" name="act" value="cleanup">
 				<input type="hidden" name="tab" value="summary">
 				<button data-prx-arm="Удалить старое?" type="submit" class="prx-btn-danger prx-btn-sm">Очистить старое</button>
 			</form>
-			<a href="/prx597/admin/preview" target="_blank" class="prx-btn-secondary prx-btn-sm">Предпросмотр письма-сводки</a>
+			<a href="/prx597_notifications/admin/preview" target="_blank" class="prx-btn-secondary prx-btn-sm">Предпросмотр письма-сводки</a>
 		</div>
 	</div>

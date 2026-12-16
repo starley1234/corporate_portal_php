@@ -52,8 +52,8 @@ usort($plan_rows, static function (array $a, array $b): int {
     <?php echo View::factory('partials/page_header', [
         'crumbs' => [['Главная', '/'], ['План и архив']],
         'title' => 'План и архив',
-        'lead' => 'Здесь видны сервисы во всех состояниях. В каталог (/services) попадают только одобренные.',
-        'actions' => [['label' => 'Каталог сервисов', 'href' => '/services', 'icon' => 'fa-grip']],
+        'lead' => 'Здесь видны сервисы во всех состояниях. В каталог (/prx110_catalog) попадают только одобренные.',
+        'actions' => [['label' => 'Каталог сервисов', 'href' => '/prx110_catalog', 'icon' => 'fa-grip']],
     ]); ?>
     <?php echo View::factory('partials/service_search', [
         'id' => 'portal-plan-search', 'label' => 'Поиск по плану платформы', 'controls' => 'portal-plan-content',
@@ -67,7 +67,7 @@ usort($plan_rows, static function (array $a, array $b): int {
 
     <nav class="prx-seg mt-6 w-fit max-w-full flex-wrap gap-1" aria-label="Состояние сервисов">
         <?php foreach (Service_Prx112_Plan::STATES as $filter): ?>
-            <a href="/portal-plan<?php echo $filter === 'all' ? '' : '?state='.$filter; ?>"
+            <a href="/prx112_portal_plan<?php echo $filter === 'all' ? '' : '?state='.$filter; ?>"
                class="prx-seg-item inline-flex items-center gap-1.5<?php echo $filter === $state ? ' is-active' : ''; ?>"<?php echo $filter === $state ? ' aria-current="page"' : ''; ?>>
                 <?php echo HTML::chars($filter_labels[$filter] ?? Service_Prx110_Catalog::state_label($filter)); ?>
                 <span class="prx-count"><?php echo (int) $counts[$filter]; ?></span>

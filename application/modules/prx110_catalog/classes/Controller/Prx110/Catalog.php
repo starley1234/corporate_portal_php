@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * prx110_catalog: страницы каталога — /services и /services/<group-slug>.
+ * prx110_catalog: страницы каталога — /services и /prx110_catalog/<group-slug>.
  *
  * SSR (server-side render): полный каталог опубликованных сервисов виден
  * поисковикам и без JS. Источник — Service_Prx110_Catalog (те же манифесты,
@@ -60,7 +60,7 @@ class Controller_Prx110_Catalog extends Controller_Base {
         ]);
     }
 
-    /** POST /services/menu/add — пункт категории «Сервисы» для всех сотрудников. */
+    /** POST /prx110_catalog/menu/add — пункт категории «Сервисы» для всех сотрудников. */
     public function action_menu_add()
     {
         if ($this->request->method() !== Request::POST)
@@ -83,10 +83,10 @@ class Controller_Prx110_Catalog extends Controller_Base {
         }
 
         Session::instance()->set('prx110_menu_flash', $flash);
-        HTTP::redirect('/services#menu-items', 303);
+        HTTP::redirect('/prx110_catalog#menu-items', 303);
     }
 
-    /** POST /services/menu/delete/<id> — убрать пункт из категории «Сервисы». */
+    /** POST /prx110_catalog/menu/delete/<id> — убрать пункт из категории «Сервисы». */
     public function action_menu_delete()
     {
         if ($this->request->method() !== Request::POST)
@@ -104,10 +104,10 @@ class Controller_Prx110_Catalog extends Controller_Base {
         }
 
         Session::instance()->set('prx110_menu_flash', $flash);
-        HTTP::redirect('/services#menu-items', 303);
+        HTTP::redirect('/prx110_catalog#menu-items', 303);
     }
 
-    /** GET /services/<slug> — хаб группы сервисов. */
+    /** GET /prx110_catalog/<slug> — хаб группы сервисов. */
     public function action_group()
     {
         $slug = (string) $this->request->param('slug');

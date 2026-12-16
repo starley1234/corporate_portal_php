@@ -8,7 +8,7 @@
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs'  => [['Администрирование', '/admin'], ['События', '/prx208_events'], [$event['event_name']]],
+        'crumbs'  => [['Администрирование', '/prx103_platform'], ['События', '/prx208_events'], [$event['event_name']]],
         'title'   => 'Событие',
         'pill'    => ['prx208 · шина', 'fa-bolt'],
         'lead'    => 'Строка журнала prx_208_events. Редактирования нет: журнал пишет код, старое убирает чистка.',
@@ -79,8 +79,8 @@
                 <h2 class="prx-h3">Дальше событие идёт</h2>
                 <ul class="mt-2 space-y-1.5 text-sm text-gray-600 dark:text-gray-300">
                     <li><i class="fas fa-code mr-1.5 w-4 text-gray-400" aria-hidden="true"></i>слушатели в коде — сразу, в том же запросе;</li>
-                    <li><i class="fas fa-bell mr-1.5 w-4 text-gray-400" aria-hidden="true"></i><a class="prx-link" href="/prx597/admin">уведомления prx597</a> — если модуль зовёт Notify::emit() сам или включён мост;</li>
-                    <li><i class="fas fa-broom mr-1.5 w-4 text-gray-400" aria-hidden="true"></i>через 90 дней строку убирает <a class="prx-link" href="/prx100/cleanup">чистка</a>.</li>
+                    <li><i class="fas fa-bell mr-1.5 w-4 text-gray-400" aria-hidden="true"></i><a class="prx-link" href="/prx597_notifications/admin">уведомления prx597</a> — если модуль зовёт Notify::emit() сам или включён мост;</li>
+                    <li><i class="fas fa-broom mr-1.5 w-4 text-gray-400" aria-hidden="true"></i>через 90 дней строку убирает <a class="prx-link" href="/prx103_platform/cleanup">чистка</a>.</li>
                 </ul>
             </section>
         </aside>

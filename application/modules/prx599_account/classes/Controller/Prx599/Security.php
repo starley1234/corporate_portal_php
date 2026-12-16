@@ -58,7 +58,7 @@ class Controller_Prx599_Security extends Controller_Prx102_Base {
                 }
             }
 
-            HTTP::redirect('/account/security?flash='.urlencode($flash), 303);
+            HTTP::redirect('/prx599_account?flash='.urlencode($flash), 303);
         }
 
         $uid  = $this->_uid();

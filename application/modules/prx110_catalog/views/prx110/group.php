@@ -2,7 +2,7 @@
 
 <?php
 /**
- * /services/<slug> — хаб группы сервисов (SSR, SEO-посадочная страница).
+ * /prx110_catalog/<slug> — хаб группы сервисов (SSR, SEO-посадочная страница).
  */
 $nav_favorite_hrefs = array_fill_keys(array_column((array) ($nav_favorites['items'] ?? []), 'href'), TRUE);
 $nav_favorites_ready = ($nav_favorites['status'] ?? '') === 'ready';

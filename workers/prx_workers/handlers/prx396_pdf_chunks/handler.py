@@ -18,7 +18,7 @@ from ...base import HandlerContext, PermanentJobError
 from ...ocr.errors import DocumentJobError
 from ...ocr.page import tesseract_page
 from ...ocr.probe import probe_pdf, slice_pdf
-from ...ocr.remote import extract_remote
+from ...ocr.remote import extract_remote_resilient
 from ...ocr.text import bounded
 from ...ocr_client import provider_name, tesseract_available
 from .limits import limits
@@ -139,7 +139,10 @@ async def _extract_part_remote(path: Path, part: dict, progress, lim: dict) -> d
     with tempfile.TemporaryDirectory(prefix="prx396_part_") as tmp:
         part_pdf = Path(tmp) / "part.pdf"
         count = await slice_pdf(path, part_pdf, page_from, page_to, limits=lim)
-        result = await extract_remote(part_pdf, count, max_text_bytes=lim["max_text_bytes"], module="PRX396")
+        result = await extract_remote_resilient(
+            part_pdf, count, max_text_bytes=lim["max_text_bytes"], limits=lim,
+            progress=progress, module="PRX396", page_offset=page_from - 1,
+        )
     result["pages_processed"] = result.get("pages_processed") if isinstance(result.get("pages_processed"), int) else total
     if result["pages_processed"] != total:
         raise PermanentJobError("ocr_incomplete")

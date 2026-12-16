@@ -13,7 +13,7 @@ $top       = isset($top) ? (array) $top : [];
 $flash     = isset($flash) ? (string) $flash : '';
 $fmt       = ['Service_Prx120_Budget', 'fmt'];
 $owner_href = function ($k) {
-	return preg_match('/^u:([0-9]+)$/', $k, $m) ? '/prx595/admin/user/'.(int) $m[1] : '';
+	return preg_match('/^u:([0-9]+)$/', $k, $m) ? '/prx595_useradmin/admin/user/'.(int) $m[1] : '';
 };
 $pct_cls = function ($st) {
 	if ($st['over']) return 'prx-badge prx-badge-err';
@@ -26,7 +26,7 @@ $pct_cls = function ($st) {
 	<?php
 	$budgets_warn = (int) Arr::get($config, 'warn_pct', 90);
 	echo View::factory('partials/page_header', [
-		'crumbs'  => [['Ресурсы и потребление', '/prx120/usage'], ['Бюджеты токенов']],
+		'crumbs'  => [['Ресурсы и потребление', '/prx120_jobs/usage'], ['Бюджеты токенов']],
 		'title'   => 'Бюджеты токенов',
 		'pill'    => ['prx120 · бюджеты', 'fa-coins'],
 		'actions' => [
@@ -64,7 +64,7 @@ $pct_cls = function ($st) {
 		<!-- Индивидуальный бюджет -->
 		<div class="prx-card lg:col-span-2">
 			<h2 class="prx-h3">Индивидуальный бюджет</h2>
-			<form method="post" action="/prx120/budgets" class="mt-3 grid gap-3 sm:grid-cols-2">
+			<form method="post" action="/prx120_jobs/budgets" class="mt-3 grid gap-3 sm:grid-cols-2">
 				<input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
 				<label class="block text-xs sm:col-span-2">
 					<span class="font-semibold text-gray-600 dark:text-gray-300">Владелец — <span class="font-mono">u:&lt;id&gt;</span> или кука гостя</span>
@@ -124,7 +124,7 @@ $pct_cls = function ($st) {
 					<td class="px-4 py-2 tabular-nums"><?php echo $fmt($st['daily']['spent']); ?><?php echo $st['daily']['limit'] > 0 ? ' / '.$fmt($st['daily']['limit']) : ''; ?></td>
 					<td class="px-4 py-2 tabular-nums"><?php echo $fmt($st['monthly']['spent']); ?><?php echo $st['monthly']['limit'] > 0 ? ' / '.$fmt($st['monthly']['limit']) : ''; ?></td>
 					<td class="px-4 py-2"><span class="<?php echo $pct_cls($st); ?>"><?php echo ($st['daily']['limit'] > 0 OR $st['monthly']['limit'] > 0) ? (int) $st['pct'].' %' : '∞'; ?></span></td>
-					<td class="px-4 py-2 text-right"><a href="/prx120/budgets?key=<?php echo rawurlencode($r['visitor_id']); ?>" class="prx-link text-xs">бюджет</a></td>
+					<td class="px-4 py-2 text-right"><a href="/prx120_jobs/budgets?key=<?php echo rawurlencode($r['visitor_id']); ?>" class="prx-link text-xs">бюджет</a></td>
 				</tr>
 				<?php endforeach; ?>
 			</tbody>
@@ -154,7 +154,7 @@ $pct_cls = function ($st) {
 					<td class="px-4 py-2"><span class="<?php echo $pct_cls($st); ?>"><?php echo ($st['daily']['limit'] > 0 OR $st['monthly']['limit'] > 0) ? (int) $st['pct'].' %' : '∞'; ?></span></td>
 					<td class="max-w-[16rem] truncate px-4 py-2 text-xs" title="<?php echo HTML::chars((string) $r['note']); ?>"><?php echo HTML::chars((string) $r['note']); ?></td>
 					<td class="px-4 py-2 text-xs text-gray-400"><?php echo HTML::chars(substr((string) $r['updated_at'], 0, 16)); ?></td>
-					<td class="px-4 py-2 text-right"><a href="/prx120/budgets?key=<?php echo rawurlencode($r['visitor_id']); ?>" class="prx-link text-xs">изменить</a></td>
+					<td class="px-4 py-2 text-right"><a href="/prx120_jobs/budgets?key=<?php echo rawurlencode($r['visitor_id']); ?>" class="prx-link text-xs">изменить</a></td>
 				</tr>
 				<?php endforeach; ?>
 			</tbody>

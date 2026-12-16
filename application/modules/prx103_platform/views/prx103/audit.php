@@ -16,7 +16,7 @@ $qs = function (array $over) use ($filter): string {
         'object' => $filter['object_id'], 'q' => $filter['q'],
     ] + [], fn ($v) => $v !== '' AND $v !== NULL);
     $p = array_filter(array_merge($p, $over), fn ($v) => $v !== '' AND $v !== NULL);
-    return '/prx100/audit'.($p ? '?'.http_build_query($p) : '');
+    return '/prx103_platform/audit'.($p ? '?'.http_build_query($p) : '');
 };
 $summary = function ($json): string {
     $data = is_array($json) ? $json : json_decode((string) $json, TRUE);
@@ -31,11 +31,11 @@ $summary = function ($json): string {
 ?>
 <div class="prx-ds w-full space-y-6 px-3.5 pt-4 pb-16 sm:px-6 lg:px-8" data-audit-log>
     <?php echo View::factory('partials/page_header', [
-        'crumbs'  => [['Администрирование', '/admin'], ['Журнал администратора']],
+        'crumbs'  => [['Администрирование', '/prx103_platform'], ['Журнал администратора']],
         'title'   => 'Журнал администратора',
         'pill'    => ['prx100 · безопасность', 'fa-user-shield'],
         'actions' => [
-            ['label' => 'Хвост ошибок', 'href' => '/prx100/errors', 'icon' => 'fa-heart-crack', 'role' => 'secondary'],
+            ['label' => 'Хвост ошибок', 'href' => '/prx103_platform/errors', 'icon' => 'fa-heart-crack', 'role' => 'secondary'],
             ['label' => 'События', 'href' => '/prx208_events', 'icon' => 'fa-bolt', 'role' => 'secondary'],
         ],
         'lead'    => 'Кто, когда и что изменил: ключи API, пользователи и роли, лимиты и повторы очереди, чистки данных, реестр модулей, отклонённые антивирусом файлы. Записи не правятся; срок хранения — год.',
@@ -45,7 +45,7 @@ $summary = function ($json): string {
         <div class="prx-flash prx-flash-err" role="alert"><?php echo HTML::chars($error); ?></div>
     <?php endif; ?>
 
-    <form method="get" action="/prx100/audit" class="prx-card flex flex-wrap items-end gap-3">
+    <form method="get" action="/prx103_platform/audit" class="prx-card flex flex-wrap items-end gap-3">
         <label class="block">
             <span class="<?php echo $lbl; ?>">Период</span>
             <select name="days" class="prx-input mt-1">
@@ -81,7 +81,7 @@ $summary = function ($json): string {
             <input class="prx-input mt-1 w-40" name="q" value="<?php echo HTML::chars($filter['q']); ?>" placeholder="подстрока">
         </label>
         <button class="prx-btn-cta" type="submit"><i class="fas fa-filter mr-1.5"></i>Показать</button>
-        <a class="prx-link text-sm" href="/prx100/audit">Сбросить</a>
+        <a class="prx-link text-sm" href="/prx103_platform/audit">Сбросить</a>
     </form>
 
     <div class="prx-card">

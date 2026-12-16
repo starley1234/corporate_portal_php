@@ -4,7 +4,7 @@
  *
  *   <?php echo View::factory('partials/filters', [
  *       'id'     => 'employees',                       // префикс id полей
- *       'action' => '/prx300/admin/employees',
+ *       'action' => '/prx300_employee/admin/employees',
  *       'fields' => [
  *           ['type' => 'search', 'name' => 'q', 'label' => 'Поиск', 'placeholder' => 'ФИО, email', 'value' => $filters['q']],
  *           ['type' => 'select', 'name' => 'status', 'label' => 'Статус', 'value' => $filters['status'],
@@ -12,7 +12,7 @@
  *           ['type' => 'checkbox', 'name' => 'unlinked', 'label' => 'Без аккаунта', 'checked' => (bool) $filters['unlinked']],
  *       ],
  *       'submit' => 'Применить',
- *       'reset'  => '/prx300/admin/employees',         // необязательно
+ *       'reset'  => '/prx300_employee/admin/employees',         // необязательно
  *   ]); ?>
  *
  * `type`: search|text|date|select|checkbox. Форма всегда GET: фильтры не меняют

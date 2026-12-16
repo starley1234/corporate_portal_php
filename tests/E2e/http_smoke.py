@@ -40,8 +40,12 @@ def request(path, expected, data=None, headers=None, method=None):
     return body
 
 request('/', 302)
-request('/portal-plan', 302)
-request('/portal-plan/approve', 405)
+# Legacy UI-адреса постоянно уходят на канонический (301); страница без
+# входа дальше сама отдаёт 302 на /auth/login.
+request('/portal-plan', 301)
+request('/prx112_portal_plan', 302)
+request('/prx112_portal_plan/approve', 405)
+request('/portal-plan/approve', 301)
 login = request('/auth/login', 200)
 request('/auth/register', 404)
 request('/prx100_auth/register', 404)
@@ -53,7 +57,8 @@ request('/prx120/api/stats', 403)
 # Мониторинг: /health открыт и честен, /health/metrics без токена/входа закрыт.
 assert json.loads(request('/health', 200))['db'] is True
 request('/health/metrics', 403)
-request('/prx120/channels', 403)
+request('/prx120_jobs/channels', 403)
+request('/prx120/channels', 301)
 assert json.loads(request('/prx395/worker/health', 401)) == {'error': {'code': 'unauthorized'}}
 # prx399: отказ без токена — честный 401 JSON (раньше exit отдавал 200 с пустым телом).
 for path, body in [('/prx399/api/file/1', None), ('/prx399/api/audit_result/1', {'summary': 'x'})]:
@@ -62,22 +67,29 @@ for path, body in [('/prx399/api/file/1', None), ('/prx399/api/audit_result/1', 
 request('/document-extract', 301)
 request('/prx395_document_extract', 403)
 assert json.loads(request('/api/v1/document-extractions/1', 401)) == {'error': {'code': 'unauthorized'}}
-request('/services', 403)
-request('/employee', 403)
+request('/prx110_catalog', 403)
+request('/services', 301)
+request('/prx300_employee', 403)
+request('/employee', 301)
 request('/prx208_events', 403)
 request('/prx208_events/list_subscribers', 403)
-request('/prx100/logs', 403)
-request('/prx100/audit', 403)
+request('/prx103_platform/logs', 403)
+request('/prx100/logs', 301)
+request('/prx103_platform/audit', 403)
+request('/prx100/audit', 301)
 # prx212: временные ссылки — только после входа (раньше аноним читал токены и выпускал ссылки на любой файл).
 request('/prx212_link/list?file_id=1', 403)
 request('/prx212_link/create', 403, {'file_id': '1'})
-request('/architecture/guide', 403)
+request('/prx101_architecture/guide', 403)
+request('/architecture/guide', 301)
 request('/prx212_file_storage/settings', 403)
 request('/prx218_module_manager/scanner', 403)
 for path in ['/prx208_events/api/subscribe', '/prx208_events/api/unsubscribe', '/prx208_events/api/publish_event']:
     request(path, 403, {})
-request('/prx300/admin', 403)
-request('/prx595/admin', 403)
+request('/prx300_employee/admin', 403)
+request('/prx300/admin', 301)
+request('/prx595_useradmin/admin', 403)
+request('/prx595/admin', 301)
 request('/about', 200)
 request('/privacy', 200)
 request('/terms', 200)
@@ -103,8 +115,8 @@ if staff_username and staff_password:
         request('/auth/login?return_url=%2F', 302, {
             'username': staff_username, 'password': staff_password, 'csrf': staff_token,
         })
-        staff_plan = request('/portal-plan?state=approved', 200)
-        assert 'action="/portal-plan/approve"' not in staff_plan
+        staff_plan = request('/prx112_portal_plan?state=approved', 200)
+        assert 'action="/prx112_portal_plan/approve"' not in staff_plan
         staff_sidebar = re.search(r'<[^>]+data-nav-csrf="([^"]+)"', staff_plan)
         assert staff_sidebar, 'Staff session has no CSRF token'
         request('/portal-plan/approve', 403, {
@@ -118,11 +130,25 @@ if not password:
     raise RuntimeError('ADMIN_PASSWORD is required for authenticated smoke; load local .env')
 request('/auth/login?return_url=%2F', 302, {'username': username, 'password': password, 'csrf': token[1]})
 pages = {}
-for path in ['/', '/services', '/dashboard', '/admin', '/prx595/admin', '/account/security', '/prx597', '/prx597/admin', '/prx560', '/prx115', '/tasks', '/prx120/monitor', '/prx395_document_extract', '/prx120/workers', '/prx400_specflow/quality', '/prx400_specflow/quality?days=7', '/prx120/channels', '/prx120/usage', '/health/metrics', '/migrate_pg', '/llm_admin', '/prx218_module_manager', '/prx100/errors', '/prx100/logs', '/prx100/audit', '/architecture', '/architecture/guide', '/prx208_events', '/prx208_events/list_events', '/employee', '/employee/directory', '/prx300/admin', '/prx300/admin/employees', '/prx300/admin/employee/0', '/prx300/admin/import', '/prx300/admin/import_template']:
+# Канонические адреса страниц (legacy-пути проверяются отдельно как 301).
+for path in ['/', '/prx110_catalog', '/prx103_platform/dashboard', '/prx103_platform',
+             '/prx595_useradmin/admin', '/prx599_account', '/prx597_notifications',
+             '/prx597_notifications/admin', '/prx560_knowledge', '/prx115_semantic',
+             '/prx120_jobs/tasks', '/prx120_jobs/monitor', '/prx395_document_extract',
+             '/prx120_jobs/workers', '/prx400_specflow/quality', '/prx400_specflow/quality?days=7',
+             '/prx120_jobs/channels', '/prx120_jobs/usage', '/health/metrics',
+             '/prx111_migrations', '/llm_admin', '/prx218_module_manager',
+             '/prx103_platform/errors', '/prx103_platform/logs', '/prx103_platform/audit',
+             '/prx101_architecture', '/prx101_architecture/guide', '/prx208_events',
+             '/prx208_events/list_events', '/prx300_employee', '/prx300_employee/directory',
+             '/prx300_employee/admin', '/prx300_employee/admin/employees',
+             '/prx300_employee/admin/employee/0', '/prx300_employee/admin/import',
+             '/prx300_employee/admin/import_template']:
     pages[path] = request(path, 200)
-assert 'href="/portal-plan"' in pages['/services']
-request('/prx212', 302)
-request('/prx218', 302)
+assert 'href="/prx112_portal_plan"' in pages['/prx110_catalog']
+# Старые короткие адреса отвечают постоянным редиректом, а не рендером.
+for legacy_path in ['/prx212', '/prx218']:
+    request(legacy_path, 301)
 files_page = request('/prx212_file_storage', 200)
 assert 'href="/prx212_file_storage/upload"' in files_page
 assert 'href="/prx212_file_storage/settings"' in files_page
@@ -152,37 +178,39 @@ request('/prx218_module_manager/scanner/run', 405)
 request('/prx218_module_manager/scanner/run', 403, {})
 
 home = pages['/']
-assert 'Рабочий стол' in home and 'href="/portal-plan"' in home
+assert 'Рабочий стол' in home and 'href="/prx112_portal_plan"' in home
 assert 'Отработка рекламаций' not in home
-archive = request('/portal-plan', 200)
+archive = request('/prx112_portal_plan', 200)
 assert 'План и архив' in archive and 'План производственных пайплайнов' not in archive
-assert 'В каталог (/services) попадают только одобренные.' in archive
+assert 'В каталог (/prx110_catalog) попадают только одобренные.' in archive
 assert re.search(r'>Глобальный поиск</span>\s*<span class="prx-badge [^"]+">Не опубликован</span>', archive)
 for module in ['prx100_search', 'prx110_catalog', 'prx112_portal_plan']:
     assert f'name="module" value="{module}"' not in archive
-assert 'action="/portal-plan/approve"' in archive
+assert 'action="/prx112_portal_plan/approve"' in archive
 for state in ['approved', 'wip', 'unpublished', 'archived', 'planned']:
-    filtered = request(f'/portal-plan?state={state}', 200)
-    assert re.search(rf'href="/portal-plan\?state={state}"\s+class="[^"]*is-active" aria-current="page"', filtered)
+    filtered = request(f'/prx112_portal_plan?state={state}', 200)
+    assert re.search(rf'href="/prx112_portal_plan\?state={state}"\s+class="[^"]*is-active" aria-current="page"', filtered)
     if state == 'wip':
         assert re.search(r'<a class="prx-link [^"]*" href="/prx395_document_extract"', filtered)
         assert 'id="portal-plan-search"' in filtered
-request('/portal-plan/approve', 405)
-request('/portal-plan/approve', 403, {'module': 'prx395_document_extract', 'state': 'archived'})
-plan_csrf = html_module.unescape(re.search(r'action="/portal-plan/approve"[^>]*>\s*<input type="hidden" name="csrf" value="([^"]+)"', archive)[1])
+request('/prx112_portal_plan/approve', 405)
+request('/portal-plan/approve', 301)
+request('/prx112_portal_plan/approve', 403, {'module': 'prx395_document_extract', 'state': 'archived'})
+plan_csrf = html_module.unescape(re.search(r'action="/prx112_portal_plan/approve"[^>]*>\s*<input type="hidden" name="csrf" value="([^"]+)"', archive)[1])
 request('/portal-plan/approve', 400, {'module': 'prx395_document_extract', 'state': 'unknown', 'csrf': plan_csrf})
 # Mutates publication audit/history: opt in only on a disposable smoke database.
 if os.environ.get('SMOKE_PUBLICATION_WRITE') == '1':
     module = 'prx395_document_extract'
     marker = 'data-nav-pin-card="/prx395_document_extract"'
-    assert marker not in pages['/services'], 'Publication fixture must start in wip'
+    assert marker not in pages['/prx110_catalog'], 'Publication fixture must start in wip'
     try:
         for state, visible in [('approved', True), ('archived', False), ('wip', False)]:
+            # POST уходит на legacy-адрес и там обрабатывается прежним обработчиком.
             request('/portal-plan/approve', 303, {
                 'module': module, 'state': state, 'csrf': plan_csrf, 'return_state': state,
             })
-            request(f'/portal-plan?state={state}', 200)
-            assert (marker in request('/services', 200)) is visible, state
+            request(f'/prx112_portal_plan?state={state}', 200)
+            assert (marker in request('/prx110_catalog', 200)) is visible, state
     finally:
         request('/portal-plan/approve', 303, {'module': module, 'state': 'wip', 'csrf': plan_csrf})
 
@@ -191,12 +219,12 @@ for heading in ['Ведение проектов', 'Разработка кон�
     assert heading in archive, heading
 assert 'Лента новостей' in archive and 'Ответы на письма' in archive
 assert 'Мой профиль сотрудника' in archive and 'Не опубликован' in archive
-assert 'href="/employee"' not in archive
-assert 'value="probe"' in pages['/prx120/monitor'], 'Worker probe button is missing'
-assert 'href="/prx120/channels"' in pages['/prx120/monitor'], 'Channels link is missing'
-assert 'name="max_concurrent"' in pages['/prx120/channels'], 'Channel limits form is missing'
+assert 'href="/employee"' not in archive and 'href="/prx300_employee"' not in archive
+assert 'value="probe"' in pages['/prx120_jobs/monitor'], 'Worker probe button is missing'
+assert 'href="/prx120_jobs/channels"' in pages['/prx120_jobs/monitor'], 'Channels link is missing'
+assert 'name="max_concurrent"' in pages['/prx120_jobs/channels'], 'Channel limits form is missing'
 assert 'prx_queue_channel_pending{' in pages['/health/metrics'] and 'prx_db_up 1' in pages['/health/metrics']
-assert 'Стоимость LLM' in pages['/prx120/usage']
+assert 'Стоимость LLM' in pages['/prx120_jobs/usage']
 assert 'Распознать пробный PDF' in pages['/prx395_document_extract']
 assert 'href="/prx395_document_extract"' in home
 request('/prx395_document_extract', 403, {'sample': '1'})
@@ -208,8 +236,17 @@ if worker_token:
     assert health.get('docflow_enabled') is legacy, 'Worker health disagrees with the module block'
 legacy_paths = {'/inbox', '/prx391_documents', '/analysis', '/sla'}
 archived_paths = {'/replies', '/vlm-demo'} | (set() if legacy else legacy_paths)
-for path in sorted(legacy_paths):
-    request(path, 200 if legacy else 404)
+if legacy:
+    # Канонические страницы модулей рендерятся, короткие адреса уходят
+    # постоянным редиректом — и не 404, и не рендером.
+    request('/prx391_documents', 200)
+    for path, canonical in {'/inbox': '/prx390_intake', '/analysis': '/prx392_analysis',
+                            '/sla': '/prx393_workflow'}.items():
+        request(path, 301)
+        request(canonical, 200)
+else:
+    for path in sorted(legacy_paths):
+        request(path, 404)
 if legacy:
     # Старый короткий адрес остаётся 301-редиректом, а не 404.
     request('/documents', 301)
@@ -217,7 +254,8 @@ for module in [390, 392, 393]:
     request(f'/prx{module}/api/health', 403 if legacy else 404)
 if legacy:
     assert 'Стенд и диагностика' in pages['/']
-    request('/inbox/scan', 405)
+    request('/prx390_intake/scan', 405)
+    request('/inbox/scan', 301)
     request('/inbox/upload', 403, {'sample': '1'})
 else:
     request('/inbox/scan', 404)
@@ -314,20 +352,20 @@ assert published['status'] == 'success' and published['event_id'] is None
 favorites = json.loads(request('/prx110/api/favorites', 200))
 assert isinstance(favorites['user_id'], int) and isinstance(favorites['items'], list)
 favorite_hrefs = [item['href'] for item in favorites['items']]
-for path in ['/', '/services', '/employee']:
+for path in ['/', '/prx110_catalog', '/prx300_employee']:
     html = pages[path]
     assert re.search(r'<html[^>]+data-company-accent="(?:orange|blue|yellow)"', html), path
     assert 'data-nav-status="ready"' in html, path
     assert 'Загрузка Избранного' not in html, path
     nav = re.search(r'<nav id="sidebar-nav"[^>]*>(.*?)</nav>', html, re.S)
     assert nav, path
-    assert [html_module.unescape(href) for href in re.findall(r'<a\s+href="([^"]+)"', nav[1])] == favorite_hrefs + ['/services', '/favorites'], path
+    assert [html_module.unescape(href) for href in re.findall(r'<a\s+href="([^"]+)"', nav[1])] == favorite_hrefs + ['/prx110_catalog', '/prx113_favorites'], path
     group = re.search(r'<div class="sidebar-group" data-nav-group="pinned">(.*?)</ul>', nav[1], re.S)
     assert group, path
     assert [html_module.unescape(href) for href in re.findall(r'<a\s+href="([^"]+)"', group[1])] == favorite_hrefs, path
 
 # POST не принимает чужой account_id, неверный сервис и запрос без CSRF.
-sidebar_tag = re.search(r'<aside id="sidebar"(.*?)>', pages['/services'], re.S)
+sidebar_tag = re.search(r'<aside id="sidebar"(.*?)>', pages['/prx110_catalog'], re.S)
 assert sidebar_tag
 nav_csrf = html_module.unescape(re.search(r'data-nav-csrf="([^"]+)"', sidebar_tag[1])[1])
 account_id = favorites['user_id']
@@ -348,7 +386,7 @@ try:
     assert [item['href'] for item in saved['items']].count('/prx597_notifications') == 1
     saved_again = json.loads(request('/prx110/api/favorites', 200, {'csrf': nav_csrf, 'account_id': account_id, 'href': '/prx597_notifications', 'pinned': '1'}))
     assert saved_again == saved
-    services_pinned = request('/services', 200)
+    services_pinned = request('/prx110_catalog', 200)
     card = re.search(r'<button\s+type="button"\s+data-nav-pin-card="/prx597_notifications"[^>]*>', services_pinned, re.S)
     assert card and 'aria-pressed="true"' in card[0], 'Card state must be present in HTML'
     notifications_pinned = request('/prx597_notifications', 200)
@@ -361,7 +399,7 @@ assert json.loads(request('/prx110/api/favorites', 200)) == favorites
 # Мобильный ряд содержит контекстные ссылки, в том числе те, которых нет
 # в каталоге; он отдельный от короткого sidebar и без повторяющихся href.
 for path, expected in {
-    '/prx595/admin': {'/prx595/admin', '/prx595/admin/roles', '/prx595/admin/activity'},
+    '/prx595_useradmin/admin': {'/prx595_useradmin/admin', '/prx595_useradmin/admin/roles', '/prx595_useradmin/admin/activity'},
 }.items():
     mobile = re.search(r'<nav id="mobile-section-nav"[^>]*>(.*?)</nav>', pages[path], re.S)
     assert mobile, path

@@ -68,9 +68,9 @@ PHP и воркер.
 
 ## 2. Проверка воркера
 
-`/prx120/monitor` → **«Проверить воркер»** (или `bin/console prx120:probe
+`/prx120_jobs/monitor` → **«Проверить воркер»** (или `bin/console prx120:probe
 --wait=30`) подтверждает, что Python забирает задачи. Для канала `pdf.chunks`
-карточка `/prx120/task/<id>` показывает стадии: `plan`, `download_pdf`,
+карточка `/prx120_jobs/task/<id>` показывает стадии: `plan`, `download_pdf`,
 `validate_pdf`, `extract_part` (с номером части и диапазоном страниц),
 `store_part`, `complete`. Проба страниц и нарезка части выполняются в
 изолированном подпроцессе с лимитом памяти и таймаутом — падение подпроцесса
@@ -124,6 +124,10 @@ curl --fail-with-body "$PRX_URL/api/v1/pdf-chunks/42/result" \
   контрактные `invalid_part`/`invalid_plan`/`invalid_attempt` и другие 4xx от
   `/part`. **Повторяемые** (сеть, таймаут OCR): `worker_endpoint_unavailable`,
   `ocr_timeout`, `batch_incomplete` — ретраятся до `PRX396_MAX_ATTEMPTS`.
+  При `OCR_PROVIDER=remote` timeout одного блока сначала включает адаптивное
+  деление этого блока пополам вплоть до одной страницы; если timeout остаётся
+  на одной странице, задачу повторяет очередь. Текст объединяется в исходном
+  порядке, а `PRX396_CHUNK_PAGES` и снимок лимитов партии не меняются.
 
 ## 4. Возобновление после сбоя
 

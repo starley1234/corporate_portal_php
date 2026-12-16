@@ -51,6 +51,7 @@ class PortalFoundationTest extends TestCase {
             $this->assertGreaterThan(0, $nid);
             $rows = Service_Prx597_Notify::latest($uid);
             $this->assertSame($nid, (int) $rows[0]['id']);
+            $this->assertSame('/prx120_jobs/tasks', $rows[0]['href']);
             Service_Prx597_Notify::mark_read($uid, [$nid]);
             $this->assertSame(0, Service_Prx597_Notify::unread_count($uid));
         }

@@ -131,7 +131,7 @@
         if (event.defaultPrevented || !form.matches('[data-portal-plan-action]')) return;
         var content = form.closest(contentSelector);
         var action = new URL(form.action, window.location.href);
-        if (!content || action.origin !== window.location.origin || action.pathname !== '/portal-plan/approve') return;
+        if (!content || action.origin !== window.location.origin || action.pathname !== '/prx112_portal_plan/approve') return;
 
         event.preventDefault();
         if (saving) return;

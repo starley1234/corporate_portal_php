@@ -15,7 +15,7 @@ Scaffold создаёт закрытый модуль, проверяет ID и�
 27.11.2026: `portal:maintain` исполняет секции `schedule` всех манифестов
 (раньше — зашитый список prx120/prx597, уборки модулей не запускал никто).
 27.11.2026: журнал администратора — `Audit::log()` (был заглушкой в лог) пишет в
-`prx_103_audit_log` через `Service_Prx103_Audit`; страница `/prx100/audit`.
+`prx_103_audit_log` через `Service_Prx103_Audit`; страница `/prx103_platform/audit`.
 
 ## Публичные контракты
 - `module:list`, `module:scaffold`, `dev:doctor`, `portal:maintain`
@@ -26,10 +26,10 @@ Scaffold создаёт закрытый модуль, проверяет ID и�
   `dev:doctor` проверяет приватный storage и runtime без создания каталогов; права
   и владельца задаёт `bin/setup.sh`. Каталоги архивного docflow не проверяются.
 - `Service_Prx103_Health`, `Service_Prx103_Ratelimit`, `Service_Prx103_Doctor` — общие помощники.
-- `/admin`, `/dashboard`, `/prx100/errors`, `/prx100/logs`, `/prx100/cleanup`, `/prx100/update`, `/prx100/selfcheck`.
-- `/prx100/logs` — «Логи платформы» (`Service_Prx103_Logs`): журнал сайта (Log_Plain) и
+- `/prx103_platform`, `/prx103_platform/dashboard`, `/prx103_platform/errors`, `/prx103_platform/logs`, `/prx103_platform/cleanup`, `/prx103_platform/update`, `/prx103_platform/selfcheck` (legacy `/admin`, `/dashboard`, `/prx100/*` — 301).
+- `/prx103_platform/logs` — «Логи платформы» (`Service_Prx103_Logs`): журнал сайта (Log_Plain) и
   php-лог Kohana по дням/уровням, панель «где что пишется». Только чтение.
-- `/prx100/selfcheck` — «Проверка сервера»: `Service_Prx103_Doctor` кнопкой
+- `/prx103_platform/selfcheck` — «Проверка сервера»: `Service_Prx103_Doctor` кнопкой
   из браузера. Быстрые проверки (среда/БД/миграции/очередь/каталоги/доки) —
   сразу POST-ом; компиляция php-кода — ПОРЦИЯМИ из браузера (`action_lint`,
   offset/count; список файлов пересчитывается в каждом запросе —

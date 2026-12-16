@@ -67,7 +67,7 @@
             </div>
         </div>
         <div class="mt-4">
-            <a href="/prx218/scan" class="text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium">
+            <a href="/prx218_module_manager/scanner" class="text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium">
                 Запустить сканирование <i class="fas fa-arrow-right ml-1"></i>
             </a>
         </div>
@@ -78,7 +78,7 @@
 <div class="prx-card p-0 overflow-hidden">
     <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
         <h4 class="font-bold text-gray-700 dark:text-gray-200">Недавние изменения</h4>
-        <a href="/prx218/modules" class="text-xs text-gray-500 transition-colors hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400">Все модули</a>
+        <a href="/prx218_module_manager" class="text-xs text-gray-500 transition-colors hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400">Все модули</a>
     </div>
     <div class="overflow-x-auto">
         <table class="prx-table">

@@ -5,7 +5,7 @@
 			<h2 class="prx-h3">Сообщение от системы</h2>
 			<p class="prx-hint mt-0.5">Одному пользователю, только в колокольчик и ленту. Без почты и мессенджеров. Сообщение добавится даже при выключенных уведомлениях на сайте.</p>
 		</div>
-		<form autocomplete="off" method="post" action="/prx597/admin" class="prx597-busy grid gap-3 px-4 py-4 sm:grid-cols-2">
+		<form autocomplete="off" method="post" action="/prx597_notifications/admin" class="prx597-busy grid gap-3 px-4 py-4 sm:grid-cols-2">
 			<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 			<input type="hidden" name="act" value="notify_user">
 			<input type="hidden" name="tab" value="message">

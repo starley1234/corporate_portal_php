@@ -23,7 +23,7 @@ return [
 	'keywords' => 'уведомления колокольчик оповещения письма телеграм max шаблоны подписки email notification',
 	'api'      => ['/prx597/api/unread', '/prx597/api/outbox'],
 	// раздел управления модуля: чип в шапке (только администратору)
-	'admin'    => ['title' => 'Управление', 'href' => '/prx597/admin'],
+	'admin'    => ['title' => 'Управление', 'href' => '/prx597_notifications/admin'],
 	'auth'     => TRUE,
 
 	// --- Пятый контракт: расписание пинков --------------------------------
@@ -74,7 +74,7 @@ return [
 		'prx_597_outbox' => [
 			'label' => 'prx597 · сообщение не дошло',
 			'code'  => '"event_alias"',
-			'href'  => '/prx597/admin?tab=journal',
+			'href'  => '/prx597_notifications/admin?tab=journal',
 		],
 	],
 

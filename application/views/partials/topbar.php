@@ -261,7 +261,7 @@
                         var html = '';
                         items.forEach(function (n) {
                             var ic = icon(n.kind);
-                            html += '<a href="' + esc(n.href || '/prx597') + '" data-id="' + n.id + '"'
+                            html += '<a href="' + esc(n.href || '/prx597_notifications') + '" data-id="' + n.id + '"'
                                 + ' class="prx597-item block border-b border-gray-50 px-4 py-2.5 transition-colors hover:bg-gray-50 dark:border-gray-700/40 dark:hover:bg-gray-700/40'
                                 + (n.unread ? ' bg-blue-50/50 dark:bg-blue-950/20' : '') + '">'
                                 + '<p class="flex items-start gap-2 text-sm font-semibold text-gray-900 dark:text-white">'
@@ -373,18 +373,18 @@
                                 <a href="/auth/profile" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                     <i class="fas fa-user-circle mr-3 text-gray-400"></i> Профиль
                                 </a>
-                                <a href="/dashboard" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                <a href="/prx103_platform/dashboard" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                     <i class="fas fa-gauge-high mr-3 text-gray-400"></i> Рабочий стол
                                 </a>
                                 <?php if (in_array('admin', $current_user_roles)): ?>
                                     <div class="my-1 border-t border-gray-100 dark:border-gray-700"></div>
-                                    <a href="/admin" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 text-amber-600 dark:text-amber-400 transition-colors">
+                                    <a href="/prx103_platform" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 text-amber-600 dark:text-amber-400 transition-colors">
                                         <i class="fas fa-screwdriver-wrench mr-3"></i> Панель управления
                                     </a>
                                     <a href="/prx595_useradmin" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 text-amber-600 dark:text-amber-400 transition-colors">
                                         <i class="fas fa-users-gear mr-3"></i> Пользователи и роли
                                     </a>
-                                    <a href="/prx595/admin/activity" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 text-amber-600 dark:text-amber-400 transition-colors">
+                                    <a href="/prx595_useradmin/admin/activity" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 text-amber-600 dark:text-amber-400 transition-colors">
                                         <i class="fas fa-chart-line mr-3"></i> Активность системы
                                     </a>
                                     <a href="/prx120_jobs" class="flex items-center px-3 py-2.5 text-sm rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 text-amber-600 dark:text-amber-400 transition-colors">

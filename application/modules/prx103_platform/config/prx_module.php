@@ -18,7 +18,7 @@ return [
     'group' => 'Платформа',
     'audience' => 'admin',
     'title' => 'Инструменты платформы',
-    'short' => 'CLI (`module:list`, `module:scaffold`, `dev:doctor`) и страница самопроверки `/prx100/selfcheck`',
+    'short' => 'CLI (`module:list`, `module:scaffold`, `dev:doctor`) и страница самопроверки `/prx103_platform/selfcheck`',
 
     // Журнал администратора (/prx100/audit): срок хранения — год.
     'cleanup' => [
