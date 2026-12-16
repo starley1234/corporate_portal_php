@@ -23,7 +23,7 @@ return [
         ],
     ],
     'worker' => ['channels' => [
-        'helpdesk.classify' => ['label' => 'Классификация заявок', 'url' => '/prx120/monitor'],
+        'helpdesk.classify' => ['label' => 'Классификация заявок', 'url' => '/prx120_jobs/monitor'],
     ]],
     'schedule' => ['helpdesk_classify_purge' => [
         'label' => 'Удаление истёкших заявок и результатов prx452',

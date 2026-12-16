@@ -22,9 +22,9 @@ class Controller_Prx103_Usage extends Controller_Prx102_Base {
 
         $this->set_title('Использование модулей — администрирование');
         $this->set_module_nav([
-            ['title' => 'Администрирование', 'href' => '/admin', 'icon' => 'fas fa-gear'],
+            ['title' => 'Администрирование', 'href' => '/prx103_platform', 'icon' => 'fas fa-gear'],
             ['title' => 'События', 'href' => '/prx208_events', 'icon' => 'fas fa-bolt'],
-            ['title' => 'Очередь', 'href' => '/prx120/monitor', 'icon' => 'fas fa-list-check'],
+            ['title' => 'Очередь', 'href' => '/prx120_jobs/monitor', 'icon' => 'fas fa-list-check'],
             ['title' => 'API-вызовы', 'href' => '/prx150_api_hub?tab=usage', 'icon' => 'fas fa-key'],
         ]);
     }

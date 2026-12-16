@@ -7,7 +7,7 @@
  * сообщения в outbox (в той же транзакции, что и бизнес-событие), а движок
  * разбирает их отдельным проходом — bin/console prx597:outbox по расписанию
  * (манифест schedule.notifications, раз в минуту через portal:maintain),
- * администратор кнопкой в /prx597/admin или внешний вызов HTTP-эндпоинта
+ * администратор кнопкой в /prx597_notifications/admin или внешний вызов HTTP-эндпоинта
  * /prx597/api/outbox с токеном воркера.
  *
  * Порядок работы с одним сообщением:
@@ -697,7 +697,7 @@ class Service_Prx597_Engine extends Service_Prx597_Base
 			$body .= "\n".'И ещё уведомлений: '.$extra;
 		}
 
-		$body .= "\n\n".'Все уведомления: '.self::base_url().'/prx597';
+		$body .= "\n\n".'Все уведомления: '.self::base_url().'/prx597_notifications';
 
 		try
 		{
@@ -707,7 +707,7 @@ class Service_Prx597_Engine extends Service_Prx597_Base
 				'subject'     => $subject,
 				'body'        => trim($body),
 				'format'      => 'text',
-				'href'        => '/prx597',
+				'href'        => '/prx597_notifications',
 				'event_alias' => 'digest',
 				'priority'    => 5,
 			]);

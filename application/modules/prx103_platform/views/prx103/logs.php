@@ -25,7 +25,7 @@ $when = function (?int $ts): string {
 };
 
 $url = function (array $override) use ($source, $day, $threshold, $q, $limit): string {
-    return '/prx100/logs?'.http_build_query(array_filter(array_merge([
+    return '/prx103_platform/logs?'.http_build_query(array_filter(array_merge([
         'source' => $source, 'day' => $day, 'level' => $threshold, 'q' => $q, 'limit' => $limit,
     ], $override), 'strlen'));
 };
@@ -41,13 +41,13 @@ $level_groups = [
 
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs'  => [['Администрирование', '/admin'], ['Хвост ошибок', '/prx100/errors'], ['Логи платформы']],
+        'crumbs'  => [['Администрирование', '/prx103_platform'], ['Хвост ошибок', '/prx103_platform/errors'], ['Логи платформы']],
         'title'   => 'Логи платформы',
         'pill'    => ['prx100 · только чтение', 'fa-terminal'],
         'lead'    => 'Журнал сайта и php-лог Kohana: по дням, уровням и подстроке. На момент: '.$now.'. Ошибки модулей и очереди — в «Хвосте ошибок».',
         'actions' => [
             ['label' => 'Обновить', 'href' => $url([]), 'icon' => 'fa-rotate', 'role' => 'secondary'],
-            ['label' => 'Хвост ошибок', 'href' => '/prx100/errors', 'icon' => 'fa-heart-crack', 'role' => 'secondary'],
+            ['label' => 'Хвост ошибок', 'href' => '/prx103_platform/errors', 'icon' => 'fa-heart-crack', 'role' => 'secondary'],
         ],
     ]); ?>
 
@@ -67,7 +67,7 @@ $level_groups = [
 
     <?php echo View::factory('partials/filters', [
         'id'     => 'logs',
-        'action' => '/prx100/logs',
+        'action' => '/prx103_platform/logs',
         'fields' => array_values(array_filter([
             $source === 'kohana'
                 ? ['type' => 'select', 'name' => 'day', 'label' => 'День', 'value' => $day, 'options' => $days ? array_column($days, 'label', 'day') : [$day => $day]]
@@ -141,7 +141,7 @@ $level_groups = [
                 <ul class="mt-2 space-y-1.5 text-sm text-gray-600 dark:text-gray-300">
                     <li><i class="fas fa-bolt mr-1.5 w-4 text-gray-400" aria-hidden="true"></i>Срочное — <code>Log_Plain::event()</code>: пишет на диск сразу, а не в конце запроса.</li>
                     <li><i class="fas fa-user-shield mr-1.5 w-4 text-gray-400" aria-hidden="true"></i>Без секретов, приватного контента и идентификаторов анонимных обращений.</li>
-                    <li><i class="fas fa-rotate mr-1.5 w-4 text-gray-400" aria-hidden="true"></i>Журнал сайта ротируется по 5 МБ (.1 … .5); старые php-логи — <a class="prx-link" href="/prx100/cleanup">чистка</a>.</li>
+                    <li><i class="fas fa-rotate mr-1.5 w-4 text-gray-400" aria-hidden="true"></i>Журнал сайта ротируется по 5 МБ (.1 … .5); старые php-логи — <a class="prx-link" href="/prx103_platform/cleanup">чистка</a>.</li>
                 </ul>
             </section>
         </aside>

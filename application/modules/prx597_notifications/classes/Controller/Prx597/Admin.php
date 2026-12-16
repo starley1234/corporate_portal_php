@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * Управление центром уведомлений (prx597): /prx597/admin. Только роль admin.
+ * Управление центром уведомлений (prx597): /prx597_notifications/admin. Только роль admin.
  *
  * Вкладки:
  *   summary   — сводка: KPI по каналам, очередь, привязки, боты;
@@ -104,7 +104,7 @@ class Controller_Prx597_Admin extends Controller_Prx102_Base
 		]);
 	}
 
-	/** GET /prx597/admin/preview — как выглядит письмо-сводка (без отправки). */
+	/** GET /prx597_notifications/admin/preview — как выглядит письмо-сводка (без отправки). */
 	public function action_preview()
 	{
 		$rows = Service_Prx597_Notify::admin_recent(5);
@@ -112,7 +112,7 @@ class Controller_Prx597_Admin extends Controller_Prx102_Base
 		if ( ! $rows)
 		{
 			$rows = [
-				['title' => 'Задача «Профиль компании» выполнена', 'body' => 'Профиль собран: 12 страниц, 5 активностей.', 'href' => '/tasks', 'created_at' => date('Y-m-d H:i:s')],
+				['title' => 'Задача «Профиль компании» выполнена', 'body' => 'Профиль собран: 12 страниц, 5 активностей.', 'href' => '/prx120_jobs/tasks', 'created_at' => date('Y-m-d H:i:s')],
 				['title' => 'Контент-конвейер: статья ждёт модерации', 'body' => '«Металлообработка в 2026» — собрана из 6 источников.', 'href' => '/content', 'created_at' => date('Y-m-d H:i:s')],
 			];
 		}
@@ -122,9 +122,9 @@ class Controller_Prx597_Admin extends Controller_Prx102_Base
 		$this->response->body(Service_Prx597_Notify::digest_html($rows, 2));
 	}
 
-	/** GET /prx597/admin/template — предпросмотр шаблона с демо-данными. */
+	/** GET /prx597_notifications/admin/template — предпросмотр шаблона с демо-данными. */
 	/**
-	 * POST /prx597/admin/ai_template — ИИ-составление шаблона по имеющемуся
+	 * POST /prx597_notifications/admin/ai_template — ИИ-составление шаблона по имеющемуся
 	 * сообщению (владелец, 15.10.2026: «добавь составление шаблона с помощью ИИ
 	 * на основании имеющегося сообщения»).
 	 *
@@ -199,7 +199,7 @@ class Controller_Prx597_Admin extends Controller_Prx102_Base
 	{
 		$act  = (string) $this->request->post('act');
 		$tab  = (string) $this->request->post('tab');
-		$back = '/prx597/admin'.(in_array($tab, self::TABS, TRUE) ? '?tab='.$tab : '');
+		$back = '/prx597_notifications/admin'.(in_array($tab, self::TABS, TRUE) ? '?tab='.$tab : '');
 
 		if ( ! Security::check((string) Arr::get($_POST, 'csrf', '')))
 		{
@@ -327,7 +327,7 @@ class Controller_Prx597_Admin extends Controller_Prx102_Base
 				$msg = ! empty($res['ok'])
 					? 'Сообщение от системы добавлено в ленту пользователя #'.(int) $res['user_id'].'.'
 					: 'Не отправлено: '.(string) ($res['error'] ?? 'ошибка записи');
-				$back = '/prx597/admin?tab=message';
+				$back = '/prx597_notifications/admin?tab=message';
 				break;
 
 			case 'notify_all':
@@ -590,7 +590,7 @@ class Controller_Prx597_Admin extends Controller_Prx102_Base
 				'event_alias' => 'system.message',
 				'title'       => $title,
 				'body'        => $body,
-				'href'        => $href !== '' ? $href : '/prx597',
+				'href'        => $href !== '' ? $href : '/prx597_notifications',
 				'category'    => 'system',
 				'icon'        => 'fas fa-bullhorn',
 				'priority'    => 5,

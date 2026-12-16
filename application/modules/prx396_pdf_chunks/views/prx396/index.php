@@ -91,7 +91,7 @@ $next_part = $batch['next_part'] ?? NULL;
                 <?php endif; ?>
                 <?php if ($state === 'queued'): ?><p class="prx-hint mt-2">Ожидаем воркер канала <code>pdf.chunks</code>.</p><?php endif; ?>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <?php if ($can_monitor && ! empty($batch['job_id'])): ?><a class="prx-link text-sm" href="/prx120/task/<?php echo (int) $batch['job_id']; ?>">Задача в мониторе</a><?php endif; ?>
+                    <?php if ($can_monitor && ! empty($batch['job_id'])): ?><a class="prx-link text-sm" href="/prx120_jobs/task/<?php echo (int) $batch['job_id']; ?>">Задача в мониторе</a><?php endif; ?>
                     <?php if ($pending): ?><a class="prx-link text-sm" href="/prx396_pdf_chunks/<?php echo (int) $id; ?>">Обновить статус</a><?php endif; ?>
                     <a class="prx-link text-sm" href="/prx396_pdf_chunks">Другой PDF</a>
                 </div>

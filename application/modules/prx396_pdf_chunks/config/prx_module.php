@@ -22,7 +22,7 @@ return [
         ],
     ],
     'worker' => ['channels' => [
-        'pdf.chunks' => ['label' => 'PDF → текст по частям', 'url' => '/prx120/monitor'],
+        'pdf.chunks' => ['label' => 'PDF → текст по частям', 'url' => '/prx120_jobs/monitor'],
     ]],
     'schedule' => ['pdf_chunks_purge' => [
         'label' => 'Удаление истёкших PDF и результатов prx396',

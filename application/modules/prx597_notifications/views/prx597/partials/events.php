@@ -40,7 +40,7 @@
 						<td class="px-3 py-2.5 text-center"><?php echo $event['mandatory'] ? '<i class="fas fa-lock text-amber-500"></i>' : '<span class="text-gray-300">—</span>'; ?></td>
 						<td class="px-3 py-2.5 text-center"><?php echo $event['digest'] ? '<i class="fas fa-layer-group text-blue-500"></i>' : '<span class="text-gray-300">—</span>'; ?></td>
 						<td class="px-3 py-2.5 text-center">
-							<form autocomplete="off" method="post" action="/prx597/admin">
+							<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 								<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 								<input type="hidden" name="act" value="event_toggle">
 								<input type="hidden" name="tab" value="events">
@@ -70,7 +70,7 @@
 
 	<!-- форма правки события -->
 	<div id="prx597-event-form" class="prx-panel mt-4 hidden border-blue-300 dark:border-blue-700">
-		<form autocomplete="off" method="post" action="/prx597/admin" class="grid gap-3 px-4 py-4 sm:grid-cols-2">
+		<form autocomplete="off" method="post" action="/prx597_notifications/admin" class="grid gap-3 px-4 py-4 sm:grid-cols-2">
 			<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 			<input type="hidden" name="act" value="event_save">
 			<input type="hidden" name="tab" value="events">

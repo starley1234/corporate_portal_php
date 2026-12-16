@@ -50,7 +50,7 @@ class Controller_MyModule_Example extends Controller_Prx102_Base {
             ],
             [
                 'title' => 'Админка',
-                'href'  => '/admin',
+                'href'  => '/prx103_platform',
                 'icon'  => 'fas fa-cog',
                 'acl'   => 'admin.access' // Проверка через ACL
             ]

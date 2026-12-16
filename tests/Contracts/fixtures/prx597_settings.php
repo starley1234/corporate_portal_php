@@ -254,8 +254,8 @@ foreach ($tags as $tag) { $depth += $tag[1] === '/' ? -1 : 1; $max_depth = max($
 check('экран: нет вложенных форм', $max_depth, 1);
 check('экран: все формы закрыты', $depth, 0);
 $html = prx597_render('feed', Service_Prx597_Base::user_channels(), [], [
-    ['id' => 17, 'title' => 'Первое', 'body' => '', 'href' => '/prx597', 'created_at' => '2026-10-15 12:00:00', 'read_at' => NULL],
-    ['id' => 18, 'title' => 'Второе', 'body' => '', 'href' => '/prx597', 'created_at' => '2026-10-15 12:01:00', 'read_at' => NULL],
+    ['id' => 17, 'title' => 'Первое', 'body' => '', 'href' => '/prx597_notifications', 'created_at' => '2026-10-15 12:00:00', 'read_at' => NULL],
+    ['id' => 18, 'title' => 'Второе', 'body' => '', 'href' => '/prx597_notifications', 'created_at' => '2026-10-15 12:01:00', 'read_at' => NULL],
 ]);
 check('лента: read_all только у общей кнопки', substr_count($html, 'value="read_all"'), 1);
 check('лента: отдельный id каждого сообщения', substr_count($html, 'name="id"'), 2);
@@ -265,7 +265,7 @@ $last = end($db->queries);
 check('прочтение: только свой пользователь и одно id', strpos($last, 'WHERE user_id = 7 AND id IN (17)') !== FALSE, TRUE);
 $c = new Prx597_Test_Controller(['act' => 'unbind', 'channel' => 'telegram', 'csrf' => 'csrf-test']);
 $c->post();
-check('возврат в настройки с корректным query string', strpos($c->location, '/prx597?tab=settings&flash=') === 0, TRUE);
+check('возврат в настройки с корректным query string', strpos($c->location, '/prx597_notifications?tab=settings&flash=') === 0, TRUE);
 restore_error_handler();
 putenv('PRX597_NOTIFICATIONS_TELEGRAM_BOT_TOKEN'); putenv('PRX597_NOTIFICATIONS_TELEGRAM_BOT_NICK');
 // ---------------------------------------------------------------------------
@@ -310,7 +310,7 @@ Bcc: чужой@example.test"), []);
 $shell = Service_Prx597_Notify::email_shell('Тема', '<p>Тело</p>', ['user_id' => 7, 'channel' => 'email', 'event_alias' => 'prx593.review.done']);
 check('подвал: есть отказ от события', strpos($shell, 'Больше не присылать это событие') !== FALSE, TRUE);
 check('подвал: есть отказ от писем', strpos($shell, 'Отключить письма') !== FALSE, TRUE);
-check('подвал: остались настройки', strpos($shell, '/prx597') !== FALSE, TRUE);
+check('подвал: остались настройки', strpos($shell, '/prx597_notifications') !== FALSE, TRUE);
 check('подвал: без получателя ссылок отказа нет', strpos(Service_Prx597_Notify::email_shell('Тема', '<p>Тело</p>'), 'Отключить письма'), FALSE);
 check('подвал: у сводки нет отказа «это событие»', strpos(Service_Prx597_Notify::email_shell('Тема', '<p>Тело</p>', ['user_id' => 7, 'channel' => 'email', 'event_alias' => 'digest']), 'Больше не присылать это событие'), FALSE);
 
@@ -354,10 +354,10 @@ check('страница отказа: сессию не требует', strpos(
 check('страница отказа: пропуск — подпись ссылки', strpos($un_ctrl, 'unsub_verify') !== FALSE, TRUE);
 check('страница отказа: умеет ответить почтовому клиенту', strpos($un_ctrl, 'Request::POST') !== FALSE, TRUE);
 check('страница отказа: без верной подписи отвечает 403', strpos($un_ctrl, ', 403,') !== FALSE, TRUE);
-check('страница отказа: уводит в настройки уведомлений', strpos($un_ctrl, '/prx597?tab=settings') !== FALSE, TRUE);
+check('страница отказа: уводит в настройки уведомлений', strpos($un_ctrl, '/prx597_notifications?tab=settings') !== FALSE, TRUE);
 check('маршрут отказа зарегистрирован', strpos($un_init, "Route::set('prx597_unsub', 'prx597/unsub')") !== FALSE, TRUE);
 check('маршрут отказа стоит раньше страницы /prx597',
-    strpos($un_init, "'prx597/unsub'") < strpos($un_init, "Route::set('prx597_page', 'prx597')"), TRUE);
+    strpos($un_init, "'prx597/unsub'") < strpos($un_init, "Route::set('prx597_page_legacy', 'prx597')"), TRUE);
 
 // Страница отказа целиком: запрос → ответ (без сессии).
 function prx597_unsub_page(array $get, array $post = [], $method = 'POST')
@@ -380,7 +380,7 @@ $page = prx597_unsub_page($good, [], 'GET');
 check('страница отказа: отвечает 200', $page->code, 200);
 check('страница отказа: страница отдана', strpos($page->body, 'Готово') !== FALSE, TRUE);
 check('страница отказа: объясняет, что колокольчик остался', strpos($page->body, 'колокольчике') !== FALSE, TRUE);
-check('страница отказа: ведёт в настройки', strpos($page->body, '/prx597?tab=settings') !== FALSE, TRUE);
+check('страница отказа: ведёт в настройки', strpos($page->body, '/prx597_notifications?tab=settings') !== FALSE, TRUE);
 check('страница отказа: тип ответа — html', $page->headers_list['Content-Type'] ?? '', 'text/html; charset=utf-8');
 
 $page = prx597_unsub_page(array_merge($good, ['t' => str_repeat('f', 40)]), [], 'GET');

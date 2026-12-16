@@ -184,7 +184,7 @@ curl -s http://127.0.0.1:8080/api/v1/document-ocr/parse \
 ```
 
 Администратору: `/prx450_document_ocr` — пробный файл и код ошибки;
-`/prx150_api_hub/usage` — кто и с каким статусом звал; `/prx100/logs` —
+`/prx150_api_hub/usage` — кто и с каким статусом звал; `/prx103_platform/logs` —
 технический лог без текста документа.
 
 

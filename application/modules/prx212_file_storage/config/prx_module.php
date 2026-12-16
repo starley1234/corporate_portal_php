@@ -14,7 +14,7 @@ return [
     'status' => 'stable',
     'acl' => 'prx212_storage.view_files',
     'href' => '/prx212_file_storage',
-    'nav_paths' => ['/prx212', '/prx212_storage'],
+    'nav_paths' => ['/prx212_file_storage'],
     'icon' => 'fas fa-folder-open',
     'group' => 'Платформа',
     'audience' => 'admin',

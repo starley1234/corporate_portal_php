@@ -18,7 +18,7 @@
  *      только оно не критичное (приоритет 1).
  *
  * Все числа — из настроек администратора (prx_597_settings), умолчания —
- * из config/prx597_notifications.php. Администратор видит их в /prx597/admin/limits.
+ * из config/prx597_notifications.php. Администратор видит их в /prx597_notifications/admin/limits.
  */
 class Service_Prx597_Limits extends Service_Prx597_Base
 {

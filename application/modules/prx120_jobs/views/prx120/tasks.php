@@ -19,7 +19,7 @@ foreach ((array) $tasks as $t) { if (in_array($t['status'], ['pending', 'process
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Мои задачи']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Мои задачи']],
         'title'  => 'Мои задачи',
         'pill'   => ['prx120 · задачи', 'fa-list-check'],
         'lead'   => 'Фоновые операции ИИ-воркеров из всех сервисов PRX.ru'.($has_active ? ' — страница сама обновит статус' : '').'.',

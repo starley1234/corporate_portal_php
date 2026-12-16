@@ -32,7 +32,7 @@ $json = $result ? json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_S
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Администрирование', '/admin'], ['Поиск чувствительных данных']],
+        'crumbs' => [['Администрирование', '/prx103_platform'], ['Поиск чувствительных данных']],
         'title'  => 'Поиск чувствительных данных',
         'pill'   => ['prx451 · Microsoft Presidio', 'fa-user-secret'],
         'lead'   => 'Найдите пароли, токены, API-ключи, персональные, финансовые и сетевые данные в тексте или коде. Данные не маскируются и не сохраняются.',

@@ -8,9 +8,9 @@
  *   3. клик по клетке матрицы «событие × канал» — запрос к /prx597/api/sub;
  *   4. получение кода привязки мессенджера (/prx597/api/bind);
  *   5. правка типа события в админке (заполнение формы);
- *   6. предпросмотр шаблона (/prx597/admin/template);
+ *   6. предпросмотр шаблона (/prx597_notifications/admin/template);
  *   7. ИИ-составление шаблона из имеющегося сообщения
- *      (/prx597/admin/ai_template), выбор готового сообщения из ленты,
+ *      (/prx597_notifications/admin/ai_template), выбор готового сообщения из ленты,
  *      чипы подстановок, поиск по событиям и подстановка результата в редактор.
  */
 ?>
@@ -201,7 +201,7 @@
             if (!form) { return; }
 
             var out = form.querySelector('[data-prx597-tpl-out]');
-            var url = '/prx597/admin/template?event=' + encodeURIComponent(form.getAttribute('data-prx597-tpl-event')) +
+            var url = '/prx597_notifications/admin/template?event=' + encodeURIComponent(form.getAttribute('data-prx597-tpl-event')) +
                       '&channel=' + encodeURIComponent(form.getAttribute('data-prx597-tpl-channel'));
 
             fetch(url, {credentials: 'same-origin'})
@@ -268,7 +268,7 @@
             if (btnRun) { btnRun.disabled = true; btnRun.classList.add('opacity-70'); }
             flash('Собираю… это занимает несколько секунд');
 
-            fetch('/prx597/admin/ai_template', {
+            fetch('/prx597_notifications/admin/ai_template', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},

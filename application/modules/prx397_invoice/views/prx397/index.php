@@ -95,7 +95,7 @@ $check_labels = [
                 </div>
                 <?php endif; ?>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <?php if ($can_monitor): ?><a class="prx-link text-sm" href="/prx120/task/<?php echo (int)$id; ?>">Задача в мониторе</a><?php endif; ?>
+                    <?php if ($can_monitor): ?><a class="prx-link text-sm" href="/prx120_jobs/task/<?php echo (int)$id; ?>">Задача в мониторе</a><?php endif; ?>
                     <?php if ($pending): ?><a class="prx-link text-sm" href="/prx397_invoice/<?php echo (int)$id; ?>">Обновить статус</a><?php endif; ?>
                     <a class="prx-link text-sm" href="/prx397_invoice">Другой PDF</a>
                 </div>

@@ -77,7 +77,7 @@ return [
         ],
     ],
     'worker' => ['channels' => [
-        'specflow.parse' => ['label' => 'Разбор спецификации', 'url' => '/prx120/monitor'],
+        'specflow.parse' => ['label' => 'Разбор спецификации', 'url' => '/prx120_jobs/monitor'],
     ]],
     'schedule' => ['specflow_purge' => [
         'label' => 'Сверка разборов с очередью, срок хранения, осиротевшие файлы и автопересопоставление после сбоя НСИ prx400',

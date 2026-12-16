@@ -1,12 +1,12 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Администрирование', '/admin'], ['Кадровые данные']],
+        'crumbs' => [['Администрирование', '/prx103_platform'], ['Кадровые данные']],
         'title' => 'Структура холдинга',
         'pill' => [$dashboard['scope']['global'] ? 'Все организации' : 'Своя организация', 'fa-sitemap'],
         'actions' => [
-            ['label' => 'Сотрудники', 'href' => '/prx300/admin/employees', 'icon' => 'fa-users', 'role' => 'secondary'],
-            ['label' => 'Импорт HR-данных', 'href' => '/prx300/admin/import', 'icon' => 'fa-file-import', 'role' => 'secondary'],
+            ['label' => 'Сотрудники', 'href' => '/prx300_employee/admin/employees', 'icon' => 'fa-users', 'role' => 'secondary'],
+            ['label' => 'Импорт HR-данных', 'href' => '/prx300_employee/admin/import', 'icon' => 'fa-file-import', 'role' => 'secondary'],
         ],
         'lead' => 'Организации, площадки и иерархия подразделений. HR-пользователь видит и изменяет только организацию своего сопоставленного сотрудника; администратор платформы — все.',
     ]); ?>
@@ -32,7 +32,7 @@
 
     <?php if ($can_manage): ?>
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
-        <form method="post" action="/prx300/admin/organization" class="prx-card">
+        <form method="post" action="/prx300_employee/admin/organization" class="prx-card">
             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
             <input type="hidden" name="id" value="<?php echo $selected_organization ? (int) $selected_organization['id'] : ''; ?>">
             <h2 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700"><?php echo $selected_organization ? 'Изменить организацию' : 'Новая организация'; ?></h2>
@@ -44,10 +44,10 @@
                 <div><label class="prx-label" for="org-status">Статус</label><select id="org-status" name="status" class="prx-select mt-1 w-full"><option value="active" <?php echo ($selected_organization['status'] ?? '') === 'active' ? 'selected' : ''; ?>>Активна</option><option value="archived" <?php echo ($selected_organization['status'] ?? '') === 'archived' ? 'selected' : ''; ?>>Архив</option></select></div>
             </div>
             <button class="prx-btn-cta mt-4 w-full" type="submit"><i class="fas fa-save"></i>Сохранить организацию</button>
-            <?php if ($selected_organization): ?><a class="prx-btn-secondary mt-2 w-full" href="/prx300/admin">Сбросить выбор</a><?php endif; ?>
+            <?php if ($selected_organization): ?><a class="prx-btn-secondary mt-2 w-full" href="/prx300_employee/admin">Сбросить выбор</a><?php endif; ?>
         </form>
 
-        <form method="post" action="/prx300/admin/site" class="prx-card">
+        <form method="post" action="/prx300_employee/admin/site" class="prx-card">
             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
             <input type="hidden" name="id" value="<?php echo $selected_site ? (int) $selected_site['id'] : ''; ?>">
             <h2 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700"><?php echo $selected_site ? 'Изменить площадку' : 'Новая площадка'; ?></h2>
@@ -59,10 +59,10 @@
                 <div class="grid gap-3 sm:grid-cols-2"><div><label class="prx-label" for="site-timezone">Часовой пояс</label><input id="site-timezone" name="timezone" required value="<?php echo HTML::chars($selected_site['timezone'] ?? 'UTC'); ?>" class="prx-input mt-1 w-full"></div><div><label class="prx-label" for="site-status">Статус</label><select id="site-status" name="status" class="prx-select mt-1 w-full"><option value="active" <?php echo ($selected_site['status'] ?? '') === 'active' ? 'selected' : ''; ?>>Активна</option><option value="archived" <?php echo ($selected_site['status'] ?? '') === 'archived' ? 'selected' : ''; ?>>Архив</option></select></div></div>
             </div>
             <button class="prx-btn-cta mt-4 w-full" type="submit"><i class="fas fa-save"></i>Сохранить площадку</button>
-            <?php if ($selected_site): ?><a class="prx-btn-secondary mt-2 w-full" href="/prx300/admin">Сбросить выбор</a><?php endif; ?>
+            <?php if ($selected_site): ?><a class="prx-btn-secondary mt-2 w-full" href="/prx300_employee/admin">Сбросить выбор</a><?php endif; ?>
         </form>
 
-        <form method="post" action="/prx300/admin/department" class="prx-card">
+        <form method="post" action="/prx300_employee/admin/department" class="prx-card">
             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
             <input type="hidden" name="id" value="<?php echo $selected_department ? (int) $selected_department['id'] : ''; ?>">
             <h2 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700"><?php echo $selected_department ? 'Изменить подразделение' : 'Новое подразделение'; ?></h2>
@@ -76,7 +76,7 @@
                 <div><label class="prx-label" for="dept-status">Статус</label><select id="dept-status" name="status" class="prx-select mt-1 w-full"><option value="active" <?php echo ($selected_department['status'] ?? '') === 'active' ? 'selected' : ''; ?>>Активно</option><option value="archived" <?php echo ($selected_department['status'] ?? '') === 'archived' ? 'selected' : ''; ?>>Архив</option></select></div>
             </div>
             <button class="prx-btn-cta mt-4 w-full" type="submit"><i class="fas fa-save"></i>Сохранить подразделение</button>
-            <?php if ($selected_department): ?><a class="prx-btn-secondary mt-2 w-full" href="/prx300/admin">Сбросить выбор</a><?php endif; ?>
+            <?php if ($selected_department): ?><a class="prx-btn-secondary mt-2 w-full" href="/prx300_employee/admin">Сбросить выбор</a><?php endif; ?>
         </form>
     </div>
     <?php endif; ?>
@@ -85,7 +85,7 @@
         <section class="prx-card overflow-x-auto p-0">
             <div class="border-b border-gray-100 px-5 py-4 dark:border-gray-700"><h2 class="prx-h3">Организации</h2></div>
             <table class="prx-table min-w-[620px]"><thead><tr><th>Код</th><th>Название</th><th>Статус</th><th></th></tr></thead><tbody>
-            <?php foreach ($organizations as $org): ?><tr><td class="font-mono text-xs"><?php echo HTML::chars($org['code']); ?></td><td><span class="block font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($org['name']); ?></span><span class="block text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars($org['legal_name']); ?></span></td><td><?php echo ($org['status'] === 'active') ? 'Активна' : 'Архив'; ?></td><td class="text-right"><?php if ($can_manage): ?><a class="prx-btn-secondary prx-btn-sm" href="/prx300/admin?organization_id=<?php echo (int) $org['id']; ?>">Изменить</a><?php endif; ?></td></tr><?php endforeach; ?>
+            <?php foreach ($organizations as $org): ?><tr><td class="font-mono text-xs"><?php echo HTML::chars($org['code']); ?></td><td><span class="block font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($org['name']); ?></span><span class="block text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars($org['legal_name']); ?></span></td><td><?php echo ($org['status'] === 'active') ? 'Активна' : 'Архив'; ?></td><td class="text-right"><?php if ($can_manage): ?><a class="prx-btn-secondary prx-btn-sm" href="/prx300_employee/admin?organization_id=<?php echo (int) $org['id']; ?>">Изменить</a><?php endif; ?></td></tr><?php endforeach; ?>
             <?php if (empty($organizations)): ?><tr><td colspan="4" class="text-center text-gray-500 dark:text-gray-400">Организаций пока нет.</td></tr><?php endif; ?>
             </tbody></table>
         </section>
@@ -93,7 +93,7 @@
         <section class="prx-card overflow-x-auto p-0">
             <div class="border-b border-gray-100 px-5 py-4 dark:border-gray-700"><h2 class="prx-h3">Площадки</h2></div>
             <table class="prx-table min-w-[760px]"><thead><tr><th>Площадка</th><th>Организация</th><th>Город / пояс</th><th>Сотрудников</th><th></th></tr></thead><tbody>
-            <?php foreach ($sites as $site): ?><tr><td><span class="block font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($site['name']); ?></span><span class="block font-mono text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars($site['code']); ?></span></td><td><?php echo HTML::chars($site['organization_name']); ?></td><td><?php echo HTML::chars(trim(($site['city'] ?: '—').' · '.$site['timezone'])); ?></td><td><?php echo (int) $site['employee_count']; ?></td><td class="text-right"><?php if ($can_manage): ?><a class="prx-btn-secondary prx-btn-sm" href="/prx300/admin?site_id=<?php echo (int) $site['id']; ?>">Изменить</a><?php endif; ?></td></tr><?php endforeach; ?>
+            <?php foreach ($sites as $site): ?><tr><td><span class="block font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($site['name']); ?></span><span class="block font-mono text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars($site['code']); ?></span></td><td><?php echo HTML::chars($site['organization_name']); ?></td><td><?php echo HTML::chars(trim(($site['city'] ?: '—').' · '.$site['timezone'])); ?></td><td><?php echo (int) $site['employee_count']; ?></td><td class="text-right"><?php if ($can_manage): ?><a class="prx-btn-secondary prx-btn-sm" href="/prx300_employee/admin?site_id=<?php echo (int) $site['id']; ?>">Изменить</a><?php endif; ?></td></tr><?php endforeach; ?>
             <?php if (empty($sites)): ?><tr><td colspan="5" class="text-center text-gray-500 dark:text-gray-400">Площадок пока нет.</td></tr><?php endif; ?>
             </tbody></table>
         </section>
@@ -101,7 +101,7 @@
         <section class="prx-card overflow-x-auto p-0">
             <div class="border-b border-gray-100 px-5 py-4 dark:border-gray-700"><h2 class="prx-h3">Подразделения</h2></div>
             <table class="prx-table min-w-[900px]"><thead><tr><th>Подразделение</th><th>Родитель</th><th>Площадка</th><th>Руководитель</th><th>Сотрудников</th><th></th></tr></thead><tbody>
-            <?php foreach ($departments as $dept): $head = trim((string) ($dept['manager_last_name'] ?? '').' '.(string) ($dept['manager_first_name'] ?? '').' '.(string) ($dept['manager_middle_name'] ?? '')); ?><tr><td><span class="block font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($dept['name']); ?></span><span class="block font-mono text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars($dept['code']); ?> · <?php echo HTML::chars($dept['organization_name']); ?></span></td><td><?php echo HTML::chars($dept['parent_name'] ?: '—'); ?></td><td><?php echo HTML::chars($dept['site_name'] ?: '—'); ?></td><td><?php echo HTML::chars($head ?: '—'); ?></td><td><?php echo (int) $dept['employee_count']; ?></td><td class="text-right"><?php if ($can_manage): ?><a class="prx-btn-secondary prx-btn-sm" href="/prx300/admin?department_id=<?php echo (int) $dept['id']; ?>">Изменить</a><?php endif; ?></td></tr><?php endforeach; ?>
+            <?php foreach ($departments as $dept): $head = trim((string) ($dept['manager_last_name'] ?? '').' '.(string) ($dept['manager_first_name'] ?? '').' '.(string) ($dept['manager_middle_name'] ?? '')); ?><tr><td><span class="block font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($dept['name']); ?></span><span class="block font-mono text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars($dept['code']); ?> · <?php echo HTML::chars($dept['organization_name']); ?></span></td><td><?php echo HTML::chars($dept['parent_name'] ?: '—'); ?></td><td><?php echo HTML::chars($dept['site_name'] ?: '—'); ?></td><td><?php echo HTML::chars($head ?: '—'); ?></td><td><?php echo (int) $dept['employee_count']; ?></td><td class="text-right"><?php if ($can_manage): ?><a class="prx-btn-secondary prx-btn-sm" href="/prx300_employee/admin?department_id=<?php echo (int) $dept['id']; ?>">Изменить</a><?php endif; ?></td></tr><?php endforeach; ?>
             <?php if (empty($departments)): ?><tr><td colspan="6" class="text-center text-gray-500 dark:text-gray-400">Подразделений пока нет.</td></tr><?php endif; ?>
             </tbody></table>
         </section>

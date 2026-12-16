@@ -54,6 +54,43 @@ def test_no_forced_response_format(monkeypatch):
     assert len(posted) == 1
 
 
+def test_json_mode_from_site_is_passed_to_local_model(monkeypatch):
+    posted = setup_api(monkeypatch, {'type': 'json_object'})
+    ctx = Context(['{"type":"other"}'])
+    asyncio.run(analyze.handle(ctx, {'run_id': 3}))
+    assert ctx.calls[0]['response_format'] == {'type': 'json_object'}
+    assert len(posted) == 1
+
+
+def test_parser_handles_reasoning_fence_and_only_trailing_commas():
+    reply = '''<think>пример: {"type":"wrong"}</think>
+Ответ:
+```json
+{"type":"claim","fields":{"outbound_no":{"value":"A,}"}},"summary":"Проверка, запятая.",}
+```'''
+    data = analyze.parse_json_reply(reply)
+    assert data['type'] == 'claim'
+    assert data['fields']['outbound_no']['value'] == 'A,}'
+    assert data['summary'] == 'Проверка, запятая.'
+
+
+def test_parser_extracts_final_object_after_explanatory_text():
+    data = analyze.parse_json_reply('Пример {не json}; результат: {"type":"other","summary":"готово"}')
+    assert data == {'type': 'other', 'summary': 'готово'}
+
+
+def test_parser_does_not_treat_nested_type_as_the_document_type():
+    reply = 'Результат: {"type":"claim","fields":{"type":"outbound_no","value":"A-7"}}'
+    data = analyze.parse_json_reply(reply)
+    assert data == {'type': 'claim', 'fields': {'type': 'outbound_no', 'value': 'A-7'}}
+
+
+def test_parser_preserves_think_markup_inside_json_strings():
+    reply = '{"type":"other","summary":"Документ содержит <think>literal</think>"}'
+    data = analyze.parse_json_reply(reply)
+    assert data['summary'] == 'Документ содержит <think>literal</think>'
+
+
 def test_legacy_json_object_rejected_then_plain_json_succeeds(monkeypatch):
     posted = setup_api(monkeypatch, {'type': 'json_object'})
     ctx = Context([failure('response_format json_object unsupported; use json_schema'), '{"type":"other"}'])

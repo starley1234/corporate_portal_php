@@ -38,7 +38,7 @@ class View
 }
 
 $service = ['title' => 'Отчёты', 'href' => '/reports', 'icon' => 'fas fa-file'];
-$platform = ['title' => 'Реестр модулей', 'href' => '/prx218', 'icon' => 'fas fa-cubes'];
+$platform = ['title' => 'Реестр модулей', 'href' => '/prx218_module_manager', 'icon' => 'fas fa-cubes'];
 $favorites = ['items' => [$service], 'status' => 'ready'];
 $catalog = View::factory('prx110/index', [
     'total' => 2, 'nav_favorites' => $favorites,
@@ -47,7 +47,7 @@ $catalog = View::factory('prx110/index', [
         ['title' => 'Данные', 'slug' => 'dannye', 'icon' => 'fas fa-file', 'count' => 1, 'items' => [$service]],
     ],
 ]);
-if (!preg_match('/Рабочие сервисы.*href="\/reports".*Инструменты платформы.*href="\/prx218"/s', $catalog)
+if (!preg_match('/Рабочие сервисы.*href="\/reports".*Инструменты платформы.*href="\/prx218_module_manager"/s', $catalog)
     || str_contains($catalog, 'data-catalog-favorites')
     || !str_contains($catalog, 'data-nav-pin-card="/reports"')
     || !str_contains($catalog, 'id="catalog-search"')) {

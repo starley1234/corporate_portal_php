@@ -39,14 +39,14 @@ class Controller_Prx560_Knowledge extends Controller_Prx102_Base {
         ]);
     }
 
-    /** POST /prx560/delete/<id>. */
+    /** POST /prx560_knowledge/delete/<id>. */
     public function action_delete()
     {
         $this->_post('delete', (int) $this->request->param('id'), 'Запись удалена');
     }
 
 
-    /** POST /prx560/cleanup — удалить записи старше retention_days. */
+    /** POST /prx560_knowledge/cleanup — удалить записи старше retention_days. */
     public function action_cleanup()
     {
         $this->_post('cleanup', NULL, 'Очистка выполнена');
@@ -66,6 +66,6 @@ class Controller_Prx560_Knowledge extends Controller_Prx102_Base {
 
         Service_Prx560_Knowledge::{$method}($id);
 
-        HTTP::redirect('/prx560?flash='.urlencode($ok_message), 303);
+        HTTP::redirect('/prx560_knowledge?flash='.urlencode($ok_message), 303);
     }
 }

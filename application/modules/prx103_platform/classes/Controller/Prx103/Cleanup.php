@@ -58,7 +58,7 @@ class Controller_Prx103_Cleanup extends Controller_Prx102_Base {
                 }
             }
 
-            HTTP::redirect('/prx100/cleanup?flash='.urlencode($flash), 303);
+            HTTP::redirect('/prx103_platform/cleanup?flash='.urlencode($flash), 303);
         }
 
         foreach ($items as $key => $conf)

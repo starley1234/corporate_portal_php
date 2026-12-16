@@ -8,7 +8,7 @@
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Администрирование', '/admin'], ['Чистка данных']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Администрирование', '/prx103_platform'], ['Чистка данных']],
         'title'  => 'Чистка данных',
         'pill'   => ['prx103 · обслуживание', 'fa-broom'],
         'lead'   => 'Обслуживание под присмотром человека: за клик удаляется порция до 5 000 строк — счётчик покажет, что осталось. Суммаризации (компактные профили и т.п.) не трогаются — только сырьё и устаревшие данные.',
@@ -30,7 +30,7 @@
                     <?php echo $state[$key] === NULL ? '—' : number_format((float) $state[$key], 0, ',', ' '); ?>
                 </span>
             </div>
-            <form method="post" action="/prx100/cleanup" class="mt-3">
+            <form method="post" action="/prx103_platform/cleanup" class="mt-3">
                 <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                 <input type="hidden" name="act" value="run">
                 <input type="hidden" name="item" value="<?php echo HTML::chars($key); ?>">

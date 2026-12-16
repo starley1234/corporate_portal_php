@@ -458,7 +458,7 @@ check('панель: администратору передают отметк�
 check('панель: администратору передают лимит источника', strpos($admin_ctrl, "limit('source_hour'") !== FALSE, TRUE);
 check('панель: в ленте видно нагрузку за час', strpos($admin_tpl, 'за час:') !== FALSE, TRUE);
 check('панель: сработавший предохранитель назван', strpos($admin_tpl, 'Предохранитель') !== FALSE, TRUE);
-check('панель: из предупреждения можно выключить событие', strpos($admin_tpl, '/prx597/admin?tab=events') !== FALSE, TRUE);
+check('панель: из предупреждения можно выключить событие', strpos($admin_tpl, '/prx597_notifications/admin?tab=events') !== FALSE, TRUE);
 
 $engine_src = file_get_contents(dirname(__DIR__, 3).'/application/modules/prx597_notifications/classes/Service/Prx597/Engine.php');
 $reports_src = file_get_contents(dirname(__DIR__, 3).'/application/modules/prx597_notifications/classes/Service/Prx597/EngineReports.php');

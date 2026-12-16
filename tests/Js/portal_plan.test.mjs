@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 const source = readFileSync(new URL('../../public_html/assets/js/portal-plan.js', import.meta.url), 'utf8');
 const searchLayout = readFileSync(new URL('../../public_html/assets/js/search-layout.js', import.meta.url), 'utf8');
 const row = `<li data-portal-plan-item="Распознавание PDF сканы" data-portal-plan-module="prx395_document_extract" tabindex="-1">
-    <form method="post" action="/portal-plan/approve" data-portal-plan-action>
+    <form method="post" action="/prx112_portal_plan/approve" data-portal-plan-action>
         <input name="csrf" value="test-csrf" type="hidden">
         <input name="module" value="prx395_document_extract" type="hidden">
         <input name="state" value="approved" type="hidden">
@@ -15,7 +15,7 @@ const row = `<li data-portal-plan-item="Распознавание PDF скан�
     </form>
 </li>`;
 const root = (body) => `<div data-portal-plan-content>${body}</div>`;
-const filter = (count) => `<a href="/portal-plan?state=wip" aria-current="page">В работе (${count})</a>`;
+const filter = (count) => `<a href="/prx112_portal_plan?state=wip" aria-current="page">В работе (${count})</a>`;
 const success = (body) => ({ ok: true, text: async () => root(`<p data-portal-plan-message>Сервис одобрен.</p>${body}`) });
 const settle = () => new Promise((done) => setImmediate(done));
 
@@ -28,7 +28,7 @@ const searchBox = `<div data-service-search hidden>
 function page(t, fetch) {
     const body = `${filter(1)}${group('Документы', row)}${group('Календарь', otherRow)}`;
     const dom = new JSDOM(`<header>План портала</header>${searchBox}${root(body)}`, {
-        url: 'https://portal.example.test/portal-plan?state=wip', runScripts: 'outside-only',
+        url: 'https://portal.example.test/prx112_portal_plan?state=wip', runScripts: 'outside-only',
     });
     const { window } = dom;
     t.after(() => window.close());
@@ -63,7 +63,7 @@ test('submits CSRF and the current filter once, then replaces only the plan with
     assert.equal(p.submit(), false);
     assert.equal(requests.length, 1);
     const [url, opts] = requests[0];
-    assert.equal(url, 'https://portal.example.test/portal-plan/approve');
+    assert.equal(url, 'https://portal.example.test/prx112_portal_plan/approve');
     assert.equal(opts.method, 'POST');
     assert.equal(opts.mode, 'same-origin');
     assert.deepEqual(Object.fromEntries(opts.body), {

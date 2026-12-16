@@ -54,7 +54,7 @@ def check_file(path: Path) -> list[str]:
 
         if base != "pgMigration":
             problems.append(f"{name} наследует {base}, а нужно pgMigration "
-                            "(иначе /migrate_pg падает: Class \"Migration\" not found)")
+                            "(иначе /prx111_migrations падает: Class \"Migration\" not found)")
 
         if not name.startswith("pgMigration_"):
             problems.append(f"имя класса {name} — ожидается pgMigration_<Модуль>_<номер>_<Название>")

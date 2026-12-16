@@ -5,7 +5,7 @@
 	<div class="mt-5 rounded-xl border border-rose-200 bg-rose-50/60 shadow-xs dark:border-rose-900 dark:bg-rose-950/20">
 		<div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 px-4 py-3.5 dark:border-rose-900">
 			<h2 class="prx-h3 text-rose-800 dark:text-rose-300"><i class="fas fa-skull mr-1.5"></i>DLQ — не дошло ни с какой попытки</h2>
-			<form autocomplete="off" method="post" action="/prx597/admin">
+			<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 				<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 				<input type="hidden" name="act" value="retry_dead">
 				<input type="hidden" name="tab" value="journal">

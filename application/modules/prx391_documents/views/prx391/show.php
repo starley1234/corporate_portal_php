@@ -32,7 +32,7 @@ $actions[] = ['label' => 'К реестру', 'href' => '/prx391_documents', 'ic
 <div class="prx-ds w-full px-3.5 pt-4 pb-20 sm:px-6 lg:px-8">
 <?php
 echo View::factory('partials/page_header', [
-    'crumbs' => [['Кабинет', '/dashboard'], ['Реестр', '/prx391_documents'], [$doc['reg_no']]],
+    'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Реестр', '/prx391_documents'], [$doc['reg_no']]],
     'title' => $doc['subject'] ?: 'Без темы',
     'pill' => [$doc['reg_no'], 'fa-file-lines'],
     'actions' => $actions,

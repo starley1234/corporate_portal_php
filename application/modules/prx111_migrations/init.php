@@ -3,39 +3,30 @@
 /**
  * Инициализация модуля миграций (prx111_migrations).
  *
- * ID: 111 (диапазон 100–199, Ядро)
- * Слой: ядро — схема базы данных. Модуль знает, какие миграции применены, а
- *       какие ждут, и умеет их применять.
- *
- * Роуты:
- *   /migrate_pg          — человеческая страница со списком миграций;
- *   /migrate_pg/api/*    — то же машинно, для развёртывания и мониторинга.
+ * UI: /prx111_migrations. Машинный API /migrate_pg/api/* остаётся прежним.
  */
 
-/**
- * Роут для запуска миграций через контроллер Controller_Prx111_Migrate Postgreesql
- */
-Route::set('prx111_migrations', 'migrate_pg')
-    ->defaults(array(
+// Canonical module UI page.
+Route::set('prx111_migrations', 'prx111_migrations')
+    ->defaults([
         'controller' => 'Migrate',
         'action'     => 'index',
         'directory'  => 'Prx111',
-    ));
+    ]);
 
-// Канонический адрес главной модуля (префикс+слаг): /prx111_migrations.
-// Короткий URL выше остаётся рабочим алиасом.
-Route::set('prx111_migrations_home', 'prx111_migrations')
-
-    ->defaults(array(
+// Legacy UI alias. The API route below intentionally remains at its existing URL.
+Route::set('prx111_migrations_legacy', 'migrate_pg')
+    ->defaults([
         'controller' => 'Migrate',
         'action'     => 'index',
         'directory'  => 'Prx111',
-    ));
+    ])
+    ->filter(Prx_Route::legacy_ui_alias('/migrate_pg', '/prx111_migrations', ['exact_only' => TRUE]));
 
-// JSON API: состояние схемы доступно машинам (доступ — право prx111.view)
+// JSON API: path and contract unchanged.
 Route::set('prx111_api', 'migrate_pg/api/<action>')
-    ->defaults(array(
+    ->defaults([
         'directory'  => 'Prx111',
         'controller' => 'Api',
         'action'     => 'status',
-    ));
+    ]);

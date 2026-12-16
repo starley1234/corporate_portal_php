@@ -7,6 +7,8 @@ $messages = [
     'worker_crash_loop' => 'Воркер падает именно на этом файле — повтор не поможет. Проверьте файл и журнал воркера.',
     'budget_exceeded' => 'Бюджет токенов исчерпан — задание не поставлено в очередь. Пополните бюджет или дождитесь сброса периода.',
     'job_timeout' => 'Обработка не уложилась в отведённое время. Попробуйте файл поменьше или повторите позже.',
+    'job_failed' => 'Воркер завершил задачу без результата. Откройте карточку задачи в мониторе: проверьте последнее событие и журнал воркера, затем проверьте настройки OCR/LLM и чекпойнта перед повторной загрузкой.',
+    'job_unavailable' => 'Задача очереди недоступна или уже удалена. Проверьте срок хранения и карточку в мониторе.',
     'worker_not_configured'=>'На стороне PHP не задан WORKER_API_TOKEN.',
     'file_required'=>'Выберите PDF-файл.', 'file_too_large'=>'Файл больше '.$labels_limits['max_pdf'].'.',
     'pdf_required'=>'Загрузите именно PDF.', 'page_limit'=>'Превышен лимит страниц: '.$labels_limits['max_pages'].'.',
@@ -79,7 +81,7 @@ $type_labels = ['invoice'=>'Счёт', 'contract'=>'Договор', 'letter'=>'
                 </div>
                 <?php endif; ?>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <?php if ($can_monitor): ?><a class="prx-link text-sm" href="/prx120/task/<?php echo (int)$id; ?>">Задача в мониторе</a><?php endif; ?>
+                    <?php if ($can_monitor): ?><a class="prx-link text-sm" href="/prx120_jobs/task/<?php echo (int)$id; ?>">Задача в мониторе</a><?php endif; ?>
                     <a class="prx-link text-sm" href="/prx398_doc_router">Другой PDF</a>
                 </div>
             </section>

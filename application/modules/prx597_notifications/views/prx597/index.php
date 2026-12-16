@@ -33,7 +33,7 @@ $chip = function ($key) use ($binding) {
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
 		<?php echo View::factory('partials/page_header', [
-		'crumbs'  => [['Кабинет', '/dashboard'], ['Уведомления']],
+		'crumbs'  => [['Кабинет', '/prx103_platform/dashboard'], ['Уведомления']],
 		'title'   => 'Уведомления',
 		'pill'    => ['prx597 · каналы', 'fa-bell'],
 		'actions' => [
@@ -95,17 +95,17 @@ $chip = function ($key) use ($binding) {
 			<div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5 sm:px-5 dark:border-gray-700/60">
 				<h2 class="prx-h3">Последние события</h2>
 				<div class="flex flex-wrap gap-2">
-					<form method="post" action="/prx597">
+					<form method="post" action="/prx597_notifications">
 						<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 						<input type="hidden" name="act" value="read_all">
 						<button type="submit" class="prx-btn-secondary prx-btn-sm">Прочитано всё</button>
 					</form>
-					<form method="post" action="/prx597">
+					<form method="post" action="/prx597_notifications">
 						<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 						<input type="hidden" name="act" value="archive">
 						<button type="submit" class="prx-btn-secondary prx-btn-sm">В архив</button>
 					</form>
-					<form method="post" action="/prx597">
+					<form method="post" action="/prx597_notifications">
 						<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 						<input type="hidden" name="act" value="clear_read">
 						<button data-prx-arm="Удалить?" type="submit" class="prx-btn-secondary prx-btn-sm">Очистить прочитанные</button>
@@ -139,7 +139,7 @@ $chip = function ($key) use ($binding) {
 						</p>
 					</div>
 					<?php if (empty($n['read_at'])): ?>
-					<form method="post" action="/prx597">
+					<form method="post" action="/prx597_notifications">
 						<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 						<input type="hidden" name="act" value="read">
 						<input type="hidden" name="id" value="<?php echo (int) $n['id']; ?>">
@@ -157,14 +157,14 @@ $chip = function ($key) use ($binding) {
 	<!-- ================= НАСТРОЙКИ ================= -->
 	<?php foreach (['telegram', 'max'] as $key): ?>
 	<?php if (isset($binding[$key]) AND $binding[$key]['status'] === 'active'): ?>
-	<form method="post" action="/prx597" id="prx597-unbind-<?php echo HTML::chars($key); ?>">
+	<form method="post" action="/prx597_notifications" id="prx597-unbind-<?php echo HTML::chars($key); ?>">
 		<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 		<input type="hidden" name="act" value="unbind">
 		<input type="hidden" name="channel" value="<?php echo HTML::chars($key); ?>">
 	</form>
 	<?php endif; ?>
 	<?php endforeach; ?>
-	<form method="post" action="/prx597" id="prx597-prefs-form">
+	<form method="post" action="/prx597_notifications" id="prx597-prefs-form">
 		<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 		<input type="hidden" name="act" value="prefs">
 

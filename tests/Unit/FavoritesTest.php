@@ -42,14 +42,14 @@ class FavoritesTest extends TestCase
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx597', TRUE, $ctx));
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/account/security', TRUE, $ctx));
             $this->assertTrue(Service_Prx110_Favorites::set($second, '/prx597', TRUE, $ctx));
-            $this->assertSame(['/account/security', '/prx597'], array_column(Service_Prx110_Favorites::items($first, $ctx), 'href'));
-            $this->assertSame(['/prx597'], array_column(Service_Prx110_Favorites::items($second, $ctx), 'href'));
+            $this->assertSame(['/prx599_account', '/prx597_notifications'], array_column(Service_Prx110_Favorites::items($first, $ctx), 'href'));
+            $this->assertSame(['/prx597_notifications'], array_column(Service_Prx110_Favorites::items($second, $ctx), 'href'));
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/account/security', FALSE, $ctx));
-            $this->assertSame(['/prx597'], array_column(Service_Prx110_Favorites::items($first, $ctx), 'href'));
-            $this->assertSame(['/prx597'], array_column(Service_Prx110_Favorites::items($second, $ctx), 'href'));
+            $this->assertSame(['/prx597_notifications'], array_column(Service_Prx110_Favorites::items($first, $ctx), 'href'));
+            $this->assertSame(['/prx597_notifications'], array_column(Service_Prx110_Favorites::items($second, $ctx), 'href'));
             DB::delete('users')->where('id', '=', $first)->execute();
             $this->assertSame([], Service_Prx110_Favorites::items($first, $ctx));
-            $this->assertSame(['/prx597'], array_column(Service_Prx110_Favorites::items($second, $ctx), 'href'));
+            $this->assertSame(['/prx597_notifications'], array_column(Service_Prx110_Favorites::items($second, $ctx), 'href'));
         });
     }
 
@@ -60,11 +60,12 @@ class FavoritesTest extends TestCase
         $this->with_users(function ($first) use ($login, $admin) {
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx560', TRUE, $admin));
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/account/security', TRUE, $admin));
-            $this->assertSame(['/account/security'], array_column(Service_Prx110_Favorites::items($first, $login), 'href'));
-            $this->assertSame(['/prx560', '/account/security'], array_column(Service_Prx110_Favorites::items($first, $admin), 'href'));
+            $this->assertSame(['/prx599_account'], array_column(Service_Prx110_Favorites::items($first, $login), 'href'));
+            $this->assertSame(['/prx560_knowledge', '/prx599_account'], array_column(Service_Prx110_Favorites::items($first, $admin), 'href'));
             $this->assertFalse(Service_Prx110_Favorites::set($first, '/prx560', TRUE, $login));
             // Чужие/внешние адреса и любые страницы невидимого сервиса (по префиксу
             // /prxNNN… или по href/nav_paths манифеста) закрепить нельзя.
+            // /services нормализуется в /prx110_catalog; корень самого каталога намеренно нельзя закрепить.
             foreach (['//evil.test', 'https://evil.test', '/employee', '/inbox', '/services', "/account/security\n",
                       '/prx560_knowledge', '/prx560_knowledge/admin', '/prx560_index', '/prx560/anything'] as $href) {
                 $this->assertFalse(Service_Prx110_Favorites::set($first, $href, TRUE, $login), $href);
@@ -74,7 +75,7 @@ class FavoritesTest extends TestCase
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/not-a-service', FALSE, $login));
             // Удалить свою невидимую запись можно, но только по своему user_id.
             $this->assertTrue(Service_Prx110_Favorites::set($first, '/prx560', FALSE, $login));
-            $this->assertSame(['/account/security'], array_column(Service_Prx110_Favorites::items($first, $admin), 'href'));
+            $this->assertSame(['/prx599_account'], array_column(Service_Prx110_Favorites::items($first, $admin), 'href'));
         });
     }
 
@@ -189,7 +190,7 @@ class FavoritesTest extends TestCase
 
     public function test_server_render_escapes_favorite_metadata(): void
     {
-        $items = [['href' => '/inbox', 'title' => '<script>alert(1)</script>', 'icon' => 'fas fa-inbox', 'nav_paths' => []]];
+        $items = [['href' => '/prx390_intake', 'title' => '<script>alert(1)</script>', 'icon' => 'fas fa-inbox', 'nav_paths' => []]];
         $sidebar = View::factory('partials/sidebar', [
             'site_name' => 'PRX',
             'nav_favorites' => ['status' => 'ready', 'user_id' => 9, 'csrf' => 'csrf-test', 'items' => $items],

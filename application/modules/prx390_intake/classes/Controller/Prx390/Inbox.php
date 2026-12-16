@@ -7,7 +7,7 @@ class Controller_Prx390_Inbox extends Controller_Prx39x_Base
         $this->_require('prx390.view');
         $this->set_title('Входящие документы');
         $this->set_description('Приём PDF из папки, дедупликация и распознавание текста');
-        $this->_nav('/inbox');
+        $this->_nav('/prx390_intake');
 
         $filters = [
             'status' => (string) $this->request->query('status'),
@@ -41,7 +41,7 @@ class Controller_Prx390_Inbox extends Controller_Prx39x_Base
 
             return 'Папка: найдено '.$report['found'].', принято '.$report['accepted']
                 .', дублей '.$report['duplicates'].', ошибок '.$report['errors'];
-        }, '/inbox');
+        }, '/prx390_intake');
     }
 
     public function action_upload()
@@ -67,7 +67,7 @@ class Controller_Prx390_Inbox extends Controller_Prx39x_Base
             return $res['state'] === 'duplicate'
                 ? 'Этот файл уже принят (#' . $res['message_id'] . ')'
                 : 'Файл принят: входящий #' . $res['message_id'] . ', поставлено в очередь';
-        }, '/inbox');
+        }, '/prx390_intake');
     }
 
     public function action_retry()
@@ -79,6 +79,6 @@ class Controller_Prx390_Inbox extends Controller_Prx39x_Base
             $res = Service_Prx390_Intake::retry((int) $id, $this->actor());
 
             return is_int($res) ? 'Задача распознавания #'.$res.' поставлена' : 'Текст уже готов — документ зарегистрирован';
-        }, '/inbox');
+        }, '/prx390_intake');
     }
 }

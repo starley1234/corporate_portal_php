@@ -32,30 +32,100 @@ def _api_base() -> str:
     return site.module_api_base(_PREFIX, _ROUTE_BASE)
 
 
+def _without_trailing_commas(raw: str) -> str:
+    """Удалить только запятые перед }/], не затрагивая строки JSON."""
+    out: list[str] = []
+    in_string = False
+    escaped = False
+    i = 0
+    while i < len(raw):
+        char = raw[i]
+        if in_string:
+            out.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            i += 1
+            continue
+        if char == '"':
+            in_string = True
+            out.append(char)
+            i += 1
+            continue
+        if char == ",":
+            look = i + 1
+            while look < len(raw) and raw[look].isspace():
+                look += 1
+            if look < len(raw) and raw[look] in "}]":
+                i += 1
+                continue
+        out.append(char)
+        i += 1
+    return "".join(out)
+
+
 def parse_json_reply(text: str) -> dict:
-    """Достать JSON из ответа модели: без markdown-заборов и лишних слов."""
+    """Достать объект результата из ответа модели.
+
+    Локальные модели иногда добавляют закрытый блок reasoning, Markdown или
+    одну лишнюю запятую. Убираем только эти безопасные обёртки; JSON не
+    «додумываем» и не восстанавливаем из усечённого ответа.
+    """
     raw = (text or "").strip()
     if not raw:
         raise ValueError("пустой ответ модели")
 
-    fence = re.search(r"```(?:json)?\s*(.*?)```", raw, re.S | re.I)
-    if fence:
-        raw = fence.group(1).strip()
+    # Qwen-подобные модели могут добавлять в начало закрытый блок рассуждений.
+    # Якорь не даёт удалить буквальные <think> в строковом значении JSON.
+    raw = re.sub(r"\A\s*(?:<think>.*?</think>\s*)+", "", raw, flags=re.S | re.I).strip()
+    decoder = json.JSONDecoder(strict=False)
 
-    start = raw.find("{")
-    end = raw.rfind("}")
-    if start >= 0 and end > start:
-        raw = raw[start:end + 1]
+    # Сначала пробуем fenced-блоки с конца: если модель вывела пример и затем
+    # ответ, используем последний пригодный JSON-объект.
+    fenced = re.findall(r"```(?:json)?\s*(.*?)```", raw, re.S | re.I)
+    candidates = [_without_trailing_commas(block.strip()) for block in reversed(fenced)]
+    candidates.append(_without_trailing_commas(raw))
 
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError:
-        raise ValueError("модель вернула невалидный JSON") from None
+    non_object = False
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate, strict=False)
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if isinstance(data, dict):
+            return data
+        non_object = True
 
-    if not isinstance(data, dict):
+    # Ищем завершённые JSON-объекты, если вокруг ответа остался текст. raw_decode
+    # учитывает кавычки/экранирование, в отличие от среза от первой до последней
+    # фигурной скобки. После успешного разбора перескакиваем вложенные объекты,
+    # чтобы не принять `fields.type` за корневой `type`.
+    source = _without_trailing_commas(raw)
+    objects: list[dict] = []
+    start = 0
+    while start < len(source):
+        if source[start] != "{":
+            start += 1
+            continue
+        try:
+            data, end = decoder.raw_decode(source, start)
+        except (json.JSONDecodeError, TypeError):
+            start += 1
+            continue
+        if isinstance(data, dict):
+            objects.append(data)
+            start = end
+        else:
+            start += 1
+
+    if objects:
+        return objects[-1]
+    if non_object:
         raise ValueError("ответ модели должен быть JSON-объектом")
-
-    return data
+    raise ValueError("модель вернула невалидный JSON")
 
 
 async def handle(ctx: HandlerContext, payload: dict) -> dict:

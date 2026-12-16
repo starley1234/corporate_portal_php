@@ -9,7 +9,7 @@ return [
     'audience' => 'auth',
     'acl' => 'portal.access',
     'href' => '/prx112_portal_plan',
-    'nav_paths' => ['/portal-plan'],
+    'nav_paths' => ['/prx112_portal_plan'],
     'group' => 'Платформа',
     'icon' => 'fas fa-box-archive',
 ];

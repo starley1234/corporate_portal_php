@@ -24,8 +24,8 @@ class Controller_Prx150_Admin extends Controller_Prx102_Base
         $this->set_module_nav([
             ['title' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fas fa-key',
              'active_paths' => ['/prx150_api_hub/usage', '/prx150_api_hub/docs']],
-            ['title' => 'Администрирование', 'href' => '/admin', 'icon' => 'fas fa-gear'],
-            ['title' => 'Логи платформы', 'href' => '/prx100/logs', 'icon' => 'fas fa-terminal'],
+            ['title' => 'Администрирование', 'href' => '/prx103_platform', 'icon' => 'fas fa-gear'],
+            ['title' => 'Логи платформы', 'href' => '/prx103_platform/logs', 'icon' => 'fas fa-terminal'],
         ]);
     }
 

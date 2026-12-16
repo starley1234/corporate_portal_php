@@ -8,7 +8,7 @@ const searchSource = readFileSync(new URL('../../public_html/assets/js/search-la
 const source = readFileSync(new URL('../../public_html/assets/js/navpalette.js', import.meta.url), 'utf8');
 const catalog = {
     items: [
-        { href: '/inbox', title: 'Входящие документы', icon: 'fas fa-inbox', group: 'Документооборот', status: 'stable', nav_paths: [] },
+        { href: '/prx390_intake', title: 'Входящие документы', icon: 'fas fa-inbox', group: 'Документооборот', status: 'stable', nav_paths: [] },
         { href: '/prx391_documents', title: 'Реестр входящих', icon: 'fas fa-folder', group: 'Документооборот', status: 'stable', nav_paths: ['/document-card'] },
     ],
     groups: [],
@@ -46,7 +46,7 @@ function makeServer(initial = []) {
     return server;
 }
 
-async function page({ path = '/inbox', initial = [], card = '', server = makeServer(initial), storageBlocked = false } = {}) {
+async function page({ path = '/prx390_intake', initial = [], card = '', server = makeServer(initial), storageBlocked = false } = {}) {
     const rows = initial.map(item => `<li class="group relative"><a class="sidebar-item${item.active ? ' is-active' : ''}" href="${attr(item.href)}" data-search="${attr(item.title.toLowerCase())}">${attr(item.title)}</a><button class="nav-pin" data-nav-pin="${attr(item.href)}" aria-pressed="true">★</button></li>`).join('');
     const dom = new JSDOM(`<!doctype html><html><body>
         <aside id="sidebar" data-nav-status="ready" data-nav-user-id="7" data-nav-csrf="csrf-test" data-nav-items="${attr(JSON.stringify(initial))}">
@@ -54,7 +54,7 @@ async function page({ path = '/inbox', initial = [], card = '', server = makeSer
             <nav id="sidebar-nav"><div class="sidebar-group" data-nav-group="pinned">
                 <div>Избранное</div><ul data-nav-pinned-list>${rows || '<li data-nav-pinned-empty>Добавляйте сервисы звёздочкой в каталоге</li>'}</ul>
                 <div id="nav-favorite-status" class="hidden" role="status"></div>
-            </div><div class="sidebar-group"><a class="sidebar-item" href="/services">Все сервисы</a></div></nav>
+            </div><div class="sidebar-group"><a class="sidebar-item" href="/prx110_catalog">Все сервисы</a></div></nav>
         </aside>${card}
     </body></html>`, { url: 'https://portal.test' + path, runScripts: 'outside-only', pretendToBeVisual: true });
     const { window } = dom;
@@ -91,17 +91,17 @@ test('звезда в палитре сохраняет и удаляет зак
     const p = await page();
     click(p.window, p.doc.getElementById('nav-palette-open'));
     await tick();
-    const row = [...p.doc.querySelectorAll('.palette-item')].find(el => el.querySelector('a').getAttribute('href') === '/inbox');
+    const row = [...p.doc.querySelectorAll('.palette-item')].find(el => el.querySelector('a').getAttribute('href') === '/prx390_intake');
     assert.equal(row.querySelector('a button'), null);
     click(p.window, row.querySelector('button'));
     await tick();
-    assert.deepEqual(p.server.items.map(it => it.href), ['/inbox']);
+    assert.deepEqual(p.server.items.map(it => it.href), ['/prx390_intake']);
     const pinRequest = p.server.calls.find(call => call.options.method === 'POST');
     assert.equal(new URLSearchParams(pinRequest.options.body).get('pinned'), '1');
     assert.equal(pinRequest.options.credentials, 'same-origin');
     assert.equal(p.window.localStorage.getItem('prx.nav.v1'), null);
     const group = p.doc.querySelector('[data-nav-group="pinned"]');
-    assert.equal(group.querySelector('a[href="/inbox"]').getAttribute('aria-current'), 'page');
+    assert.equal(group.querySelector('a[href="/prx390_intake"]').getAttribute('aria-current'), 'page');
     assert.equal(group.querySelector('a button'), null);
     click(p.window, group.querySelector('button'));
     await tick();
@@ -111,7 +111,7 @@ test('звезда в палитре сохраняет и удаляет зак
 });
 
 test('карточка обновляется после подтверждения сервера и учитывает фильтр', async () => {
-    const p = await page({ path: '/services', card: '<button class="nav-pin-card" data-nav-pin-card="/prx391_documents" data-nav-pin-title="Реестр входящих" data-nav-pin-icon="fas fa-folder">⋆</button>' });
+    const p = await page({ path: '/prx110_catalog', card: '<button class="nav-pin-card" data-nav-pin-card="/prx391_documents" data-nav-pin-title="Реестр входящих" data-nav-pin-icon="fas fa-folder">⋆</button>' });
     let filterUpdates = 0;
     p.doc.getElementById('nav-search').value = 'реестр';
     p.doc.getElementById('nav-search').addEventListener('input', () => filterUpdates++);
@@ -125,11 +125,11 @@ test('карточка обновляется после подтвержден�
 });
 
 test('ошибка сохранения не выдаётся за успех и не меняет Избранное', async () => {
-    const p = await page({ card: '<button class="nav-pin-card" data-nav-pin-card="/inbox" data-nav-pin-title="Входящие документы">⋆</button>' });
-    p.server.failNext = { method: 'POST', url: '/favorites', status: 503 };
+    const p = await page({ card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake" data-nav-pin-title="Входящие документы">⋆</button>' });
+    p.server.failNext = { method: 'POST', url: '/prx110/api/favorites', status: 503 };
     click(p.window, p.doc.querySelector('.nav-pin-card'));
     await tick();
-    assert.equal(p.doc.querySelector('[data-nav-group="pinned"] a[href="/inbox"]'), null);
+    assert.equal(p.doc.querySelector('[data-nav-group="pinned"] a[href="/prx390_intake"]'), null);
     assert.equal(p.doc.querySelector('.nav-pin-card').getAttribute('aria-pressed'), 'false');
     assert.match(p.doc.getElementById('nav-favorite-status').textContent, /Не удалось подтвердить/);
     assert.deepEqual(p.server.items, []);
@@ -137,11 +137,11 @@ test('ошибка сохранения не выдаётся за успех и
 });
 
 test('отказ сервера закрепить страницу (422) объясняется, а не выдаётся за сбой связи', async () => {
-    const p = await page({ card: '<button class="nav-pin-card" data-nav-pin-card="/inbox" data-nav-pin-title="Входящие документы">⋆</button>' });
-    p.server.failNext = { method: 'POST', url: '/favorites', status: 422 };
+    const p = await page({ card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake" data-nav-pin-title="Входящие документы">⋆</button>' });
+    p.server.failNext = { method: 'POST', url: '/prx110/api/favorites', status: 422 };
     click(p.window, p.doc.querySelector('.nav-pin-card'));
     await tick();
-    assert.equal(p.doc.querySelector('[data-nav-group="pinned"] a[href="/inbox"]'), null);
+    assert.equal(p.doc.querySelector('[data-nav-group="pinned"] a[href="/prx390_intake"]'), null);
     assert.equal(p.doc.querySelector('.nav-pin-card').getAttribute('aria-pressed'), 'false');
     assert.match(p.doc.getElementById('nav-favorite-status').textContent, /нельзя добавить в Избранное/);
     assert.doesNotMatch(p.doc.getElementById('nav-favorite-status').textContent, /Не удалось подтвердить/);
@@ -187,32 +187,32 @@ test('запоздавший ответ другой вкладки не зат�
         }
         return realFetch(url, options);
     };
-    const p = await page({ server, card: '<button class="nav-pin-card" data-nav-pin-card="/inbox" data-nav-pin-title="Входящие документы">⋆</button>' });
+    const p = await page({ server, card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake" data-nav-pin-title="Входящие документы">⋆</button>' });
     p.window.dispatchEvent(new p.window.StorageEvent('storage', {
         key: 'prx.nav.favorites.changed.v1', newValue: JSON.stringify({ user_id: 7, nonce: 'old' }),
     }));
     click(p.window, p.doc.querySelector('.nav-pin-card'));
     await tick();
-    assert.ok(p.doc.querySelector('[data-nav-group="pinned"] a[href="/inbox"]'));
+    assert.ok(p.doc.querySelector('[data-nav-group="pinned"] a[href="/prx390_intake"]'));
     release();
     await tick();
     await tick();
-    assert.ok(p.doc.querySelector('[data-nav-group="pinned"] a[href="/inbox"]'));
+    assert.ok(p.doc.querySelector('[data-nav-group="pinned"] a[href="/prx390_intake"]'));
     assert.equal(server.calls.filter(call => call.url === '/prx110/api/favorites' && !call.options.method).length, 2);
     p.dom.window.close();
 });
 
 test('аккаунт не зависит от доступности localStorage', async () => {
-    const p = await page({ storageBlocked: true, card: '<button class="nav-pin-card" data-nav-pin-card="/inbox" data-nav-pin-title="Входящие документы">⋆</button>' });
+    const p = await page({ storageBlocked: true, card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake" data-nav-pin-title="Входящие документы">⋆</button>' });
     click(p.window, p.doc.querySelector('.nav-pin-card'));
     await tick();
-    assert.deepEqual(p.server.items.map(it => it.href), ['/inbox']);
-    assert.ok(p.doc.querySelector('[data-nav-group="pinned"] a[href="/inbox"]'));
+    assert.deepEqual(p.server.items.map(it => it.href), ['/prx390_intake']);
+    assert.ok(p.doc.querySelector('[data-nav-group="pinned"] a[href="/prx390_intake"]'));
     p.dom.window.close();
 });
 
 test('устаревшая вкладка не меняет другой аккаунт и прячет прежние закладки и каталог', async () => {
-    const p = await page({ initial: [catalog.items[1]], card: '<button class="nav-pin-card" data-nav-pin-card="/inbox" data-nav-pin-title="Входящие документы">⋆</button>' });
+    const p = await page({ initial: [catalog.items[1]], card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake" data-nav-pin-title="Входящие документы">⋆</button>' });
     click(p.window, p.doc.getElementById('nav-palette-open'));
     await tick();
     assert.ok(p.doc.querySelector('.palette-item'));
@@ -228,7 +228,7 @@ test('устаревшая вкладка не меняет другой акк�
 });
 
 test('запрос каталога другого аккаунта закрывает устаревшую вкладку без показа его данных', async () => {
-    const p = await page({ initial: [catalog.items[1]], card: '<button class="nav-pin-card" data-nav-pin-card="/inbox">⋆</button>' });
+    const p = await page({ initial: [catalog.items[1]], card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake">⋆</button>' });
     p.server.userId = 8;
     click(p.window, p.doc.getElementById('nav-palette-open'));
     await tick();
@@ -288,7 +288,7 @@ test('запоздавшее успешное сохранение не восс
         }
         throw new Error('unexpected request');
     };
-    const p = await page({ initial: [catalog.items[1]], server, card: '<button class="nav-pin-card" data-nav-pin-card="/inbox">⋆</button>' });
+    const p = await page({ initial: [catalog.items[1]], server, card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake">⋆</button>' });
     p.window.dispatchEvent(new p.window.StorageEvent('storage', {
         key: 'prx.nav.favorites.changed.v1', newValue: JSON.stringify({ user_id: 7, nonce: 'check' }),
     }));
@@ -314,7 +314,7 @@ test('запоздавшее чтение не восстанавливает с
         if (url === '/prx110/api/favorites' && options.method === 'POST') return Promise.resolve(response({ error: 'changed' }, 409));
         throw new Error('unexpected request');
     };
-    const p = await page({ initial: [catalog.items[1]], server, card: '<button class="nav-pin-card" data-nav-pin-card="/inbox">⋆</button>' });
+    const p = await page({ initial: [catalog.items[1]], server, card: '<button class="nav-pin-card" data-nav-pin-card="/prx390_intake">⋆</button>' });
     p.window.dispatchEvent(new p.window.StorageEvent('storage', {
         key: 'prx.nav.favorites.changed.v1', newValue: JSON.stringify({ user_id: 7, nonce: 'check' }),
     }));
@@ -338,7 +338,7 @@ test('ошибка каталога отображается и повторно
     input.dispatchEvent(new p.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     click(p.window, p.doc.getElementById('nav-palette-open'));
     await tick();
-    assert.ok(p.doc.querySelector('.palette-item a[href="/inbox"]'));
+    assert.ok(p.doc.querySelector('.palette-item a[href="/prx390_intake"]'));
     input.dispatchEvent(new p.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
     assert.ok(p.doc.querySelector('.palette-item.bg-blue-50'));
     p.dom.window.close();
@@ -352,6 +352,6 @@ test('поиск палитры понимает английскую раскл
     const input = p.doc.querySelector('input[aria-label="Поиск по всем сервисам"]');
     input.value = String.raw`d\[jzobt`;
     input.dispatchEvent(new p.window.Event('input', { bubbles: true }));
-    assert.ok(p.doc.querySelector('.palette-item a[href="/inbox"]'));
+    assert.ok(p.doc.querySelector('.palette-item a[href="/prx390_intake"]'));
     p.dom.window.close();
 });

@@ -21,15 +21,24 @@ class Controller_Welcome extends Controller_Base {
         // хука нет, блока нет).
         $visible = array_column(Prx_Hooks::call('nav.catalog_plan') ?: [], NULL, 'module_name');
         $plan = Prx_Hooks::call('nav.welcome_plan') ?: [];
-        $work = array_merge(
-            [['title' => 'Все сервисы', 'href' => '/services']],
-            $this->_plan_links((array) Arr::get($plan, 'work', []), $visible));
+        $work = $this->_plan_links((array) Arr::get($plan, 'work', []), $visible);
+        $catalog_home = Prx_Hooks::call('nav.catalog_home');
+        if (is_array($catalog_home) && ! empty($catalog_home['href']))
+        {
+            array_unshift($work, [
+                'title' => (string) ($catalog_home['title'] ?? 'Все сервисы'),
+                'href' => Prx_Route::canonical_ui_href((string) $catalog_home['href']),
+            ]);
+        }
         $stand = $this->_plan_links((array) Arr::get($plan, 'stand', []), $visible);
 
         $account_link = Prx_Hooks::call('account.security_link');
         if ($account_link !== NULL)
         {
-            $work[] = ['title' => 'Мой аккаунт', 'href' => $account_link];
+            $work[] = [
+                'title' => 'Мой аккаунт',
+                'href' => Prx_Route::canonical_ui_href((string) $account_link),
+            ];
         }
 
         $monitor_acl = Prx_Hooks::call('nav.monitor_acl');

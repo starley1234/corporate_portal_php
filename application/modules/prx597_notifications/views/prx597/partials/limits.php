@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 
 	<!-- ================= ЛИМИТЫ ================= -->
-	<form autocomplete="off" method="post" action="/prx597/admin">
+	<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 		<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 		<input type="hidden" name="act" value="limits_save">
 		<input type="hidden" name="tab" value="limits">
@@ -44,7 +44,7 @@
 		</div>
 	</form>
 
-	<form autocomplete="off" method="post" action="/prx597/admin">
+	<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 		<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 		<input type="hidden" name="act" value="settings_save">
 		<input type="hidden" name="tab" value="limits">
@@ -111,7 +111,7 @@
 			<h2 class="prx-h3">Важность событий по категориям</h2>
 			<p class="prx-hint mt-0.5">1 — будим сразу, 9 — фон. Чем выше категория в списке, тем важнее её события: важность ≤ <?php echo (int) $priority_skip; ?> не ждёт тихих часов, важность ≥ <?php echo (int) $priority_digest; ?> может уехать в суточную сводку.</p>
 		</div>
-		<form autocomplete="off" method="post" action="/prx597/admin">
+		<form autocomplete="off" method="post" action="/prx597_notifications/admin">
 			<input type="hidden" name="csrf" value="<?php echo $csrf_h; ?>">
 			<input type="hidden" name="act" value="priority_move">
 			<input type="hidden" name="tab" value="limits">

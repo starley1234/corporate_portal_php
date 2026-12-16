@@ -25,7 +25,7 @@ return [
         'channels' => [
             'doc.analyze' => [
                 'label' => 'ИИ-разбор входящего документа',
-                'url' => '/analysis',
+                'url' => '/prx392_analysis',
                 'reconcile' => "SELECT 1 FROM prx_392_runs r
                                 WHERE r.id = (j.payload->>'run_id')::bigint
                                   AND r.status IN ('ready', 'failed')",

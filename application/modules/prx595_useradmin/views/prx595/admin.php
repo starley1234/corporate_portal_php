@@ -12,7 +12,7 @@ $role_badge = function ($name) {
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Пользователи и роли']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Пользователи и роли']],
         'title'  => 'Пользователи',
         'pill'   => ['prx595 · управление доступом', 'fa-users'],
     ]); ?>
@@ -52,7 +52,7 @@ $role_badge = function ($name) {
 
         <!-- ============ Таблица пользователей (2/3) ============ -->
         <div class="min-w-0 md:col-span-2">
-            <form method="get" action="/prx595/admin" class="prx-card">
+            <form method="get" action="/prx595_useradmin/admin" class="prx-card">
                 <label for="prx595-q" class="prx-label">Поиск по email или имени</label>
                 <div class="mt-1.5 flex flex-col gap-2 sm:flex-row">
                     <input type="text" id="prx595-q" name="q" value="<?php echo HTML::chars($q); ?>" placeholder="напр. «иван» или «@mail.ru»"
@@ -89,7 +89,7 @@ $role_badge = function ($name) {
                             <td class="px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400"><?php $ll = (string) ($u['last_login'] ?? ''); echo ($ll !== '' AND $ll !== '0') ? HTML::chars(Date::formatted_time(ctype_digit($ll) ? '@'.(int) $ll : $ll, 'd.m.y H:i')) : '—'; ?></td>
                             <td class="py-2.5 pr-4 text-right sm:pr-5">
                                 <span class="inline-flex items-center gap-1.5">
-                                    <a href="/prx595/admin/user/<?php echo (int) $u['id']; ?>" class="prx-btn-secondary prx-btn-sm">открыть</a>
+                                    <a href="/prx595_useradmin/admin/user/<?php echo (int) $u['id']; ?>" class="prx-btn-secondary prx-btn-sm">открыть</a>
                                 </span>
                             </td>
                         </tr>
@@ -114,7 +114,7 @@ $role_badge = function ($name) {
         <div class="min-w-0 space-y-5 md:col-span-1">
             <div class="prx-card">
                 <h3 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700"><i class="fas fa-user-plus mr-1.5 text-blue-500"></i>Создать пользователя</h3>
-                <form method="post" action="/prx595/admin/create" class="mt-3 space-y-3">
+                <form method="post" action="/prx595_useradmin/admin/create" class="mt-3 space-y-3">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <div>
                         <label for="prx595-email" class="prx-label">Email</label>

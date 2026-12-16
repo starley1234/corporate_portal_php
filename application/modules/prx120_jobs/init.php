@@ -11,65 +11,47 @@ Route::set('prx120_api', 'prx120/api(/<action>(/<id>))')
         'action'     => 'stats',
     ]);
 
-// «Мои задачи» — задачи текущего посетителя из всех модулей;
-// /tasks/<code> — страница одной задачи по коду артефакта (ссылки из
-// уведомлений prx597 вида /tasks/cmp17e47f29 больше не 404)
-Route::set('prx120_tasks', 'tasks(/<code>)')
-    ->defaults([
-        'controller' => 'Prx120_Tasks',
-        'action'     => 'index',
-    ]);
-
-// «Ресурсы и потребление» — управление: отчёты воркеров о ресурсах (prx120/004)
-Route::set('prx120_usage', 'prx120/usage')
-    ->defaults([
-        'controller' => 'Prx120_Usage',
-        'action'     => 'index',
-    ]);
-
-// «Бюджеты токенов» — управление: лимиты по ролям и владельцам (prx120/006)
-Route::set('prx120_budgets', 'prx120/budgets')
-    ->defaults([
-        'controller' => 'Prx120_Budgets',
-        'action'     => 'index',
-    ]);
-
-// «Документация воркеров» — управление: автосправка по обработчикам (mermaid-схемы)
-Route::set('prx120_workers', 'prx120/workers')
-    ->defaults([
-        'controller' => 'Prx120_Workers',
-        'action'     => 'index',
-    ]);
-
-// «Задача» — управление: одна задача очереди с журналом событий-прогресса
-Route::set('prx120_task', 'prx120/task(/<id>)', ['id' => '\d+'])
-    ->defaults([
-        'controller' => 'Prx120_Task',
-        'action'     => 'index',
-    ]);
-
-// «Каналы очереди» — управление: сводка по каналам, лимиты, повтор упавших
-Route::set('prx120_channels', 'prx120/channels')
-    ->defaults([
-        'controller' => 'Prx120_Channels',
-        'action'     => 'index',
-    ]);
-
-// «Монитор воркеров» — управление: очередь/пульс/управление задачами
-Route::set('prx120_monitor', 'prx120/monitor')
-    ->defaults([
-        'controller' => 'Prx120_Monitor',
-        'action'     => 'index',
-    ]);
-
-// Канонический адрес главной модуля (префикс+слаг): /prx120_jobs.
-// Короткий URL выше остаётся рабочим алиасом.
+// Канонические UI-маршруты живут под полным slug модуля.
+Route::set('prx120_tasks', 'prx120_jobs/tasks(/<code>)')
+    ->defaults(['controller' => 'Prx120_Tasks', 'action' => 'index']);
+Route::set('prx120_usage', 'prx120_jobs/usage')
+    ->defaults(['controller' => 'Prx120_Usage', 'action' => 'index']);
+Route::set('prx120_budgets', 'prx120_jobs/budgets')
+    ->defaults(['controller' => 'Prx120_Budgets', 'action' => 'index']);
+Route::set('prx120_workers', 'prx120_jobs/workers')
+    ->defaults(['controller' => 'Prx120_Workers', 'action' => 'index']);
+Route::set('prx120_task', 'prx120_jobs/task(/<id>)', ['id' => '\\d+'])
+    ->defaults(['controller' => 'Prx120_Task', 'action' => 'index']);
+Route::set('prx120_channels', 'prx120_jobs/channels')
+    ->defaults(['controller' => 'Prx120_Channels', 'action' => 'index']);
+Route::set('prx120_monitor', 'prx120_jobs/monitor')
+    ->defaults(['controller' => 'Prx120_Monitor', 'action' => 'index']);
 Route::set('prx120_jobs_home', 'prx120_jobs')
+    ->defaults(['controller' => 'Prx120_Monitor', 'action' => 'index']);
 
-    ->defaults([
-        'controller' => 'Prx120_Monitor',
-        'action'     => 'index',
-    ]);
+// Legacy aliases: GET/HEAD redirect permanently; mutation methods still run
+// their existing actions, which return a 303 to the canonical UI URL.
+Route::set('prx120_tasks_legacy', 'tasks(/<code>)')
+    ->defaults(['controller' => 'Prx120_Tasks', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/tasks', '/prx120_jobs/tasks'));
+Route::set('prx120_usage_legacy', 'prx120/usage')
+    ->defaults(['controller' => 'Prx120_Usage', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx120/usage', '/prx120_jobs/usage'));
+Route::set('prx120_budgets_legacy', 'prx120/budgets')
+    ->defaults(['controller' => 'Prx120_Budgets', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx120/budgets', '/prx120_jobs/budgets'));
+Route::set('prx120_workers_legacy', 'prx120/workers')
+    ->defaults(['controller' => 'Prx120_Workers', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx120/workers', '/prx120_jobs/workers'));
+Route::set('prx120_task_legacy', 'prx120/task(/<id>)', ['id' => '\\d+'])
+    ->defaults(['controller' => 'Prx120_Task', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx120/task', '/prx120_jobs/task'));
+Route::set('prx120_channels_legacy', 'prx120/channels')
+    ->defaults(['controller' => 'Prx120_Channels', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx120/channels', '/prx120_jobs/channels'));
+Route::set('prx120_monitor_legacy', 'prx120/monitor')
+    ->defaults(['controller' => 'Prx120_Monitor', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx120/monitor', '/prx120_jobs/monitor'));
 
 // Точка расширения для «Рабочего стола»: ядро спрашивает имя ACL монитора,
 // не зная о модуле (docs/SKELETON-ADR.md Д2/Д7). Без модуля хука нет —

@@ -7,7 +7,7 @@ class Task_Prx120_Probe extends Minion_Task
     protected function _execute(array $params)
     {
         [$id, $nonce] = Service_Prx120_Probe::submit();
-        Minion_CLI::write('Задача #'.$id.' [echo] поставлена PHP. Монитор: /prx120/task/'.$id);
+        Minion_CLI::write('Задача #'.$id.' [echo] поставлена PHP. Монитор: /prx120_jobs/task/'.$id);
         $queue = Service_Prx120_JobQueue::instance();
         $until = hrtime(TRUE) + max(1, min(120, (int) $params['wait'])) * 1000000000;
         $last = NULL;
@@ -21,7 +21,7 @@ class Task_Prx120_Probe extends Minion_Task
                 return;
             }
             if (in_array($state, ['failed', 'cancelled', 'missing', 'done'], TRUE))
-                throw new Minion_Exception('Проверка не пройдена. Откройте /prx120/task/:id и журнал воркера.', [':id' => $id]);
+                throw new Minion_Exception('Проверка не пройдена. Откройте /prx120_jobs/task/:id и журнал воркера.', [':id' => $id]);
             $last = $state;
             usleep(250000);
         } while (hrtime(TRUE) < $until);

@@ -245,7 +245,7 @@ echo "\n-- глобальные подстановки --\n";
 
 $globals = Service_Prx597_Render::with_globals([], 0);
 
-check('with_globals: ссылка на центр', (bool) preg_match('~/prx597$~', $globals['inbox_url']), TRUE);
+check('with_globals: ссылка на центр', (bool) preg_match('~/prx597_notifications$~', $globals['inbox_url']), TRUE);
 check('with_globals: есть дата', (bool) preg_match('~^\d{2}\.\d{2}\.\d{4}$~', $globals['date']), TRUE);
 check('with_globals: свои значения не затёрты', Service_Prx597_Render::with_globals(['site_url' => 'https://x'], 0)['site_url'], 'https://x');
 
@@ -411,6 +411,10 @@ class ORM
 }
 
 require dirname(__DIR__, 2).'/application/modules/prx597_notifications/classes/Service/Prx597/Notify/Unsubscribe.php';
+require dirname(__DIR__, 2).'/application/classes/Prx/Route.php';
+Prx_Route::register_ui_alias('/tasks', '/prx120_jobs/tasks');
+Prx_Route::register_ui_alias('/prx597/admin', '/prx597_notifications/admin');
+Prx_Route::register_ui_alias('/prx597', '/prx597_notifications', ['exact_only' => TRUE]);
 require dirname(__DIR__, 2).'/application/modules/prx597_notifications/classes/Service/Prx597/Notify/Inbox.php';
 require dirname(__DIR__, 2).'/application/modules/prx597_notifications/classes/Service/Prx597/Preferences.php';
 require dirname(__DIR__, 2).'/application/modules/prx597_notifications/classes/Service/Prx597/EmailContent.php';
@@ -445,8 +449,10 @@ check('получатели: force_self оставляет', call_hidden('Servic
 check('получатели: никого', call_hidden('Service_Prx597_Notify', '_recipients', [[], []]), []);
 
 check('ссылка: внутренняя пропущена', Service_Prx597_Notify::safe_href('/docs/abc123'), '/docs/abc123');
-check('ссылка: мусор заменён', Service_Prx597_Notify::safe_href('javascript:alert(1)'), '/prx597');
-check('ссылка: пусто заменено', Service_Prx597_Notify::safe_href(''), '/prx597');
+check('ссылка: legacy tasks нормализуется', Service_Prx597_Notify::safe_href('/tasks/abc123'), '/prx120_jobs/tasks/abc123');
+check('ссылка: legacy home уведомлений нормализуется', Service_Prx597_Notify::safe_href('/prx597'), '/prx597_notifications');
+check('ссылка: мусор заменён', Service_Prx597_Notify::safe_href('javascript:alert(1)'), '/prx597_notifications');
+check('ссылка: пусто заменено', Service_Prx597_Notify::safe_href(''), '/prx597_notifications');
 
 echo "\n-- сводка: склейка строк --\n";
 

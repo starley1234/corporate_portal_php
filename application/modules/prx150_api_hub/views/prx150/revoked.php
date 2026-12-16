@@ -13,7 +13,7 @@ $when = function ($value): string {
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
 <?php echo View::factory('partials/page_header', [
-    'crumbs' => [['Кабинет', '/dashboard'], ['API-ключи', '/prx150_api_hub'], ['Отозванные']],
+    'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['API-ключи', '/prx150_api_hub'], ['Отозванные']],
     'title'  => 'Отозванные ключи',
     'pill'   => ['prx150 · API-доступ', 'fa-ban'],
     'lead'   => 'Отозванный ключ не работает с момента отзыва и не восстанавливается: список — для аудита. Нужен новый ключ — создайте на странице «Ключи».',

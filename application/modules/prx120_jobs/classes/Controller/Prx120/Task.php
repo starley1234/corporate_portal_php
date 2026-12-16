@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * prx120: «Задача» /prx120/task/<id> — страница одной задачи очереди.
+ * prx120: «Задача» /prx120_jobs/task/<id> — страница одной задачи очереди.
  *
  * Для администратора: статус, параметры (payload), итог (result), журнал
  * событий-прогресса prx_120_job_events (в т.ч. рапорты ctx.progress() от
@@ -21,7 +21,7 @@ class Controller_Prx120_Task extends Controller_Prx102_Base {
 
 
         $this->set_module_nav([
-            ['title' => 'Монитор очереди', 'href' => '/prx120/monitor', 'icon' => 'fas fa-gauge-high'],
+            ['title' => 'Монитор очереди', 'href' => '/prx120_jobs/monitor', 'icon' => 'fas fa-gauge-high'],
         ]);
     }
 

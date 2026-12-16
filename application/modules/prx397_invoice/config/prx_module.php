@@ -23,7 +23,7 @@ return [
         ],
     ],
     'worker' => ['channels' => [
-        'invoice.extract' => ['label' => 'Поля из счёта', 'url' => '/prx120/monitor'],
+        'invoice.extract' => ['label' => 'Поля из счёта', 'url' => '/prx120_jobs/monitor'],
     ]],
     'schedule' => ['invoice_purge' => [
         'label' => 'Удаление истёкших файлов и результатов prx397',

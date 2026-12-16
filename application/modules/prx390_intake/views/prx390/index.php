@@ -1,17 +1,17 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php
-    $scan_form = '<form method="post" action="/inbox/scan" class="inline-flex">'
+    $scan_form = '<form method="post" action="/prx390_intake/scan" class="inline-flex">'
         .'<input type="hidden" name="csrf" value="'.HTML::chars($csrf).'">'
         .'<button type="submit" class="prx-btn-process"><i class="fas fa-folder-open"></i><span>Сканировать папку</span></button>'
         .'</form>';
 
     echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Документооборот'], ['Входящие']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Документооборот'], ['Входящие']],
         'title' => 'Входящие документы',
         'pill' => ['Тестовый режим', 'fa-inbox'],
         'actions' => $can_manage ? [
-            ['html' => '<form method="post" action="/inbox/upload"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'">'
+            ['html' => '<form method="post" action="/prx390_intake/upload"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'">'
                 .'<button class="prx-btn-process" type="submit" name="sample" value="1"><i class="fas fa-play"></i>Принять пробное письмо</button></form>'],
             ['html' => $scan_form],
             ['label' => 'Реестр', 'href' => '/prx391_documents', 'icon' => 'fa-folder-open', 'role' => 'secondary'],
@@ -45,7 +45,7 @@
 
     <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div class="min-w-0">
-            <form method="get" action="/inbox" class="prx-card">
+            <form method="get" action="/prx390_intake" class="prx-card">
                 <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_200px_auto]">
                     <div>
                         <label class="prx-label" for="inbox-q">Поиск по конвертам</label>
@@ -114,7 +114,7 @@
                             <td><span class="block"><?php echo HTML::chars(date('d.m.Y', strtotime($m['received_at']))); ?></span><span class="block text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars(date('H:i', strtotime($m['received_at']))); ?></span></td>
                             <td class="text-right">
                                 <?php if ($can_manage AND in_array($m['status'], ['error', 'received', 'needs_ocr'], TRUE)): ?>
-                                    <form method="post" action="/inbox/retry/<?php echo (int) $m['id']; ?>" class="inline-flex">
+                                    <form method="post" action="/prx390_intake/retry/<?php echo (int) $m['id']; ?>" class="inline-flex">
                                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                                         <button type="submit" class="prx-btn-secondary prx-btn-sm" title="Повторить распознавание"><i class="fas fa-rotate"></i></button>
                                     </form>
@@ -161,7 +161,7 @@
             <section class="prx-card">
                 <h2 class="text-base font-semibold text-gray-900 dark:text-white"><i class="fas fa-upload mr-2 text-blue-500"></i>Загрузить PDF</h2>
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Ручной приём для проверки: файл сразу уходит в тот же конвейер.</p>
-                <form method="post" action="/inbox/upload" enctype="multipart/form-data" class="mt-3 space-y-3">
+                <form method="post" action="/prx390_intake/upload" enctype="multipart/form-data" class="mt-3 space-y-3">
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <input type="file" name="file" accept="application/pdf,.pdf" required class="block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-700 dark:text-gray-200">
                     <button class="prx-btn-cta w-full" type="submit"><i class="fas fa-arrow-up-from-bracket"></i>Принять файл</button>

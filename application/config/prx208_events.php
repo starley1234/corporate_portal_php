@@ -21,7 +21,7 @@ return [
             ['1', 'true', 'yes', 'on'], TRUE),
 
         // ЖУРНАЛ СОБЫТИЙ: писать каждое publish() в prx_208_events
-        // (активность платформы; чистка старых — /prx100/cleanup)
+        // (активность платформы; чистка старых — /prx103_platform/cleanup)
         'log_published_events' => TRUE,
 
         // Мост в центр уведомлений (prx597): publish() с target_user_id или

@@ -90,13 +90,13 @@ class Controller_Prx300_Profile extends Controller_Base
     protected function _nav()
     {
         $items = [
-            ['title' => 'Мой профиль', 'href' => '/employee', 'icon' => 'fas fa-id-card', 'acl' => 'prx300.view'],
-            ['title' => 'Коллеги', 'href' => '/employee/directory', 'icon' => 'fas fa-users', 'acl' => 'prx300.directory'],
-            ['title' => 'Аккаунт и безопасность', 'href' => '/account/security', 'icon' => 'fas fa-shield-halved', 'acl' => 'portal.access'],
+            ['title' => 'Мой профиль', 'href' => '/prx300_employee', 'icon' => 'fas fa-id-card', 'acl' => 'prx300.view'],
+            ['title' => 'Коллеги', 'href' => '/prx300_employee/directory', 'icon' => 'fas fa-users', 'acl' => 'prx300.directory'],
+            ['title' => 'Аккаунт и безопасность', 'href' => '/prx599_account', 'icon' => 'fas fa-shield-halved', 'acl' => 'portal.access'],
         ];
         if ($this->_can_admin())
         {
-            $items[] = ['title' => 'Кадровые данные', 'href' => '/prx300/admin', 'icon' => 'fas fa-sitemap'];
+            $items[] = ['title' => 'Кадровые данные', 'href' => '/prx300_employee/admin', 'icon' => 'fas fa-sitemap'];
         }
         $this->set_module_nav($items);
     }

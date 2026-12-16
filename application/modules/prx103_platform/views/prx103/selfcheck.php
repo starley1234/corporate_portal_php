@@ -28,7 +28,7 @@ $badge = [
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Администрирование', '/admin'], ['Проверка сервера']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Администрирование', '/prx103_platform'], ['Проверка сервера']],
         'title'  => 'Проверка сервера',
         'pill'   => ['prx103 · selfcheck', 'fa-clipboard-check'],
         'lead'   => 'Проверки bin/console dev:doctor плюс компиляция всех php-файлов (php -l) по частям. Ничего не исполняется и не меняется — только читается состояние. Быстрая часть — секунды, компиляция идёт после неё порциями с прогрессом.',
@@ -38,7 +38,7 @@ $badge = [
     <div class="prx-flash prx-flash-info mt-4 text-xs font-semibold block"><?php echo HTML::chars($flash); ?></div>
     <?php endif; ?>
 
-    <form method="post" action="/prx100/selfcheck" class="mt-4">
+    <form method="post" action="/prx103_platform/selfcheck" class="mt-4">
         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
         <button type="submit" class="prx-btn-cta">
             <i class="fas fa-play mr-1.5"></i><span>Прогнать проверки</span>
@@ -162,7 +162,7 @@ $badge = [
         body.append('offset', String(offset));
         body.append('count', String(CHUNK));
 
-        fetch('/prx100/selfcheck/lint', { method: 'POST', body: body })
+        fetch('/prx103_platform/selfcheck/lint', { method: 'POST', body: body })
             .then(function (r) {
                 return r.text().then(function (text) {
                     var data = null;
@@ -170,7 +170,7 @@ $badge = [
                     if (!r.ok || !data || data.ok === undefined) {
                         stopped = true;
                         note('сервер ответил HTTP ' + r.status + ' вместо JSON — '
-                            + 'подробности в /prx100/logs (HTTP-лог Kohana)');
+                            + 'подробности в /prx103_platform/logs (HTTP-лог Kohana)');
                         return null;
                     }
                     return data;

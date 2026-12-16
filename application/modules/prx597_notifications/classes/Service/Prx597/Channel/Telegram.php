@@ -178,7 +178,7 @@ class Service_Prx597_Channel_Telegram extends Service_Prx597_Channel
 
 		$href = Service_Prx597_Notify::safe_href((string) Arr::get($message, 'href', ''));
 
-		if ($href !== '/prx597' AND $href !== '')
+		if ($href !== '/prx597_notifications' AND $href !== '')
 		{
 			$url = self::base_url().$href;
 			$out .= "\n\n".'<a href="'.HTML::chars($url, TRUE).'">Открыть</a>';

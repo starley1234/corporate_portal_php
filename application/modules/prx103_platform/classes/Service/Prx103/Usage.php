@@ -142,7 +142,7 @@ class Service_Prx103_Usage {
                     : (in_array($job['status'], ['failed', 'cancelled'], TRUE) ? 'err' : 'run'),
                 'detail' => in_array($job['status'], ['failed', 'cancelled'], TRUE)
                     ? mb_substr((string) $job['error'], 0, 200) : '',
-                'href' => '/prx120/task/'.(int) $job['id'],
+                'href' => '/prx120_jobs/task/'.(int) $job['id'],
             ];
         }
         return $rows;

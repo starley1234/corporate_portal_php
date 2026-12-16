@@ -1,13 +1,13 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * prx120: /tasks/<code> — задачи по коду артефакта (посадочная для ссылок из
+ * prx120: /prx120_jobs/tasks/<code> — задачи по коду артефакта (посадочная для ссылок из
  * уведомлений prx597: «деталь готова», «обзор собран» и т.п.).
  *
  * Почему отдельная вьюха: раньше эта страница рендерила views/prx120/task.php —
  * вьюху ОДНОЙ задачи, которая ждёт `job`, `job_id`, `label` и `events`. Здесь
  * этих переменных нет по определению (мы показываем список задач по коду), и
- * живой /tasks/cad5e0ff1e1 падал: «Undefined variable $job_id»
+ * живой /prx120_jobs/tasks/cad5e0ff1e1 падал: «Undefined variable $job_id»
  * (APPATH/modules/prx120_jobs/views/prx120/task.php [41]). Один шаблон на две
  * разные формы экрана — типовая причина таких падений.
  *
@@ -54,7 +54,7 @@ $latest_status = $latest ? (string) $latest['status'] : '';
         $codepage_actions[] = ['label' => 'Открыть результат', 'href' => $result_url, 'icon' => 'fa-arrow-up-right-from-square', 'role' => 'secondary'];
     }
     echo View::factory('partials/page_header', [
-        'crumbs'  => [['Мои задачи', '/tasks'], ['Задача '.HTML::chars($code)]],
+        'crumbs'  => [['Мои задачи', '/prx120_jobs/tasks'], ['Задача '.HTML::chars($code)]],
         'title'   => 'Задача '.HTML::chars($code),
         'pill'    => $latest ? [(string) $latest['label'], 'fa-list-check'] : [],
         'actions' => $codepage_actions,
@@ -63,7 +63,7 @@ $latest_status = $latest ? (string) $latest['status'] : '';
     <?php if ( ! $tasks): ?>
     <div class="prx-card mt-4 text-sm text-gray-600 dark:text-gray-300">
         По этому коду задач не нашлось. Возможно, ссылка устарела или задача была удалена —
-        <a href="/tasks" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">все мои задачи</a>.
+        <a href="/prx120_jobs/tasks" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">все мои задачи</a>.
     </div>
     <?php else: ?>
 
@@ -89,7 +89,7 @@ $latest_status = $latest ? (string) $latest['status'] : '';
                 <?php foreach ($tasks as $t): $st = (string) $t['status']; ?>
                 <tr class="border-b border-gray-50 last:border-0 dark:border-gray-700/40">
                     <td class="px-3.5 py-2.5 font-mono text-gray-400">
-                        <a href="/prx120/task/<?php echo (int) $t['id']; ?>" class="transition hover:text-blue-600 hover:underline dark:hover:text-blue-400" title="Открыть журнал задачи"><?php echo (int) $t['id']; ?></a>
+                        <a href="/prx120_jobs/task/<?php echo (int) $t['id']; ?>" class="transition hover:text-blue-600 hover:underline dark:hover:text-blue-400" title="Открыть журнал задачи"><?php echo (int) $t['id']; ?></a>
                     </td>
                     <td class="px-3 py-2.5 text-gray-700 dark:text-gray-200">
                         <?php echo HTML::chars((string) $t['label']); ?>

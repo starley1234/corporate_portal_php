@@ -271,7 +271,7 @@ class Service_Prx597_Channel_Max extends Service_Prx597_Channel
 
 		$href = Service_Prx597_Notify::safe_href((string) Arr::get($message, 'href', ''));
 
-		if ($href !== '' AND $href !== '/prx597')
+		if ($href !== '' AND $href !== '/prx597_notifications')
 		{
 			$url = self::base_url().$href;
 			$out .= "\n\n".'<a href="'.HTML::chars($url, TRUE).'">Открыть</a>';

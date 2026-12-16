@@ -8,7 +8,7 @@
  *
  * Кто действует — текущий пользователь сессии (CLI — «cli»). Секреты из data
  * вырезаются; запись не роняет журналируемое действие. Хранит prx103_platform
- * (точка Prx_Hooks `audit.write`, prx_103_audit_log, /prx100/audit); без prx103 — системный лог.
+ * (точка Prx_Hooks `audit.write`, prx_103_audit_log, /prx103_platform/audit); без prx103 — системный лог.
  */
 class Audit {
 

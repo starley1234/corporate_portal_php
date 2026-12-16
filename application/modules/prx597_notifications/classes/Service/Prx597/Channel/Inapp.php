@@ -74,7 +74,7 @@ class Service_Prx597_Channel_Inapp extends Service_Prx597_Channel
 			'subject'     => 'Проверка внутренних уведомлений',
 			'body'        => $text !== NULL ? (string) $text : 'Канал «на сайте» работает: строка попала в вашу ленту.',
 			'format'      => 'text',
-			'href'        => '/prx597',
+			'href'        => '/prx597_notifications',
 			'event_alias' => 'test',
 			'priority'    => 5,
 		]);

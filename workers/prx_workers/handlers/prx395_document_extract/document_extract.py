@@ -45,8 +45,12 @@ async def extract_local(path: Path, probe: dict, progress) -> dict:
     }
 
 
-async def extract_remote(path: Path, pages: int, *, transport=None) -> dict:
-    return await ocr_remote.extract_remote(path, pages, max_text_bytes=limits()["max_text_bytes"], transport=transport, module="PRX395")
+async def extract_remote(path: Path, pages: int, *, transport=None, progress=None) -> dict:
+    lim = limits()
+    return await ocr_remote.extract_remote_resilient(
+        path, pages, max_text_bytes=lim["max_text_bytes"], limits=lim,
+        progress=progress, transport=transport, module="PRX395",
+    )
 
 
 async def extract(path: Path, progress) -> dict:
@@ -59,4 +63,4 @@ async def extract(path: Path, progress) -> dict:
     if provider == "tesseract":
         return await extract_local(path, probe, progress)
     await progress("ocr_remote")
-    return await extract_remote(path, probe["pages"])
+    return await extract_remote(path, probe["pages"], progress=progress)

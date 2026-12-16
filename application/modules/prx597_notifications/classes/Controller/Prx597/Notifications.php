@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * Центр уведомлений пользователя (prx597): /prx597.
+ * Центр уведомлений пользователя (prx597): /prx597_notifications.
  *
  * Две вкладки:
  *   «Лента»     — уведомления: прочитать, в архив, очистить прочитанные;
@@ -42,7 +42,7 @@ class Controller_Prx597_Notifications extends Controller_Prx102_Base
 		}
 	}
 
-	/** GET /prx597 — лента и настройки. */
+	/** GET /prx597_notifications — лента и настройки. */
 	public function action_index()
 	{
 		if ($this->request->method() === Request::POST)
@@ -76,11 +76,11 @@ class Controller_Prx597_Notifications extends Controller_Prx102_Base
 		]);
 	}
 
-	/** POST /prx597 — действия без JS: prefs, sub, read, read_all, archive, clear_read. */
+	/** POST /prx597_notifications — действия без JS: prefs, sub, read, read_all, archive, clear_read. */
 	protected function _action_post()
 	{
 		$act  = (string) $this->request->post('act');
-		$back = '/prx597';
+		$back = '/prx597_notifications';
 
 		if ( ! Security::check((string) Arr::get($_POST, 'csrf', '')))
 		{
@@ -93,18 +93,18 @@ class Controller_Prx597_Notifications extends Controller_Prx102_Base
 		{
 			case 'prefs':
 				$msg = $this->_save_prefs();
-				$back = '/prx597?tab=settings';
+				$back = '/prx597_notifications?tab=settings';
 				break;
 
 			case 'sub':
 				$msg = $this->_save_sub();
-				$back = '/prx597?tab=settings';
+				$back = '/prx597_notifications?tab=settings';
 				break;
 
 			case 'unbind':
 				Service_Prx597_Bind::unbind($this->_user_id, (string) $this->request->post('channel'));
 				$msg = 'Канал отвязан';
-				$back = '/prx597?tab=settings';
+				$back = '/prx597_notifications?tab=settings';
 				break;
 
 			case 'read':

@@ -23,8 +23,8 @@ PHP 8.4, Konine/Kohana HMVC, PostgreSQL, PHP views + локальный Tailwind
   подключены для проверки явным блоком в `application/bootstrap.php`. Новый фокус —
   API-пайплайны для корпоративных систем: `docs/AI-DOCUMENT-PIPELINES.md`.
 - Архитектура: `docs/ARCHITECTURE.md`, модель и схемы — `docs/architecture/model`
-  (`make architecture`, страница `/architecture`); создание: `docs/MODULE_GUIDE.md`.
-  Наглядная карта для человека — `/architecture/guide` (философия, запрос, анатомия
+  (`make architecture`, страница `/prx101_architecture`); создание: `docs/MODULE_GUIDE.md`.
+  Наглядная карта для человека — `/prx101_architecture/guide` (философия, запрос, анатомия
   модуля, имена); она ссылается на документы, а не заменяет их.
 - Фундамент (actor/policy, `Prx_Db`, `Event::publish`, `Storage::`, CSRF, page-kit):
   `docs/FOUNDATION.md` — читать перед новым модулем.

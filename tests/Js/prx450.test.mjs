@@ -23,6 +23,15 @@ test('OCR submit is single-flight, busy via shared PRX and restorable after back
     dom.window.close();
 });
 
+test('OCR print output overrides screen-white text so the preview remains readable without background graphics', () => {
+    const css = load('.tools/tailwind/input.css');
+    const print = css.split('/* Печать одной области')[1].split('.page-break')[0];
+    assert.match(print, /\.prx-print-area pre\s*\{[^}]*color:\s*#111827\s*!important/s);
+    assert.match(print, /\.prx-print-area pre\s*\{[^}]*background:\s*transparent\s*!important/s);
+    assert.match(print, /\.prx-print-area,\s*\.prx-print-area \*\s*\{[^}]*color:\s*#111827\s*!important/s);
+    assert.match(load('public_html/assets/css/app.css'), /\.prx-print-area pre\{[^}]*color:#111827!important/);
+});
+
 test('OCR result download is a browser blob, never an upload or stored portal artifact', () => {
     const dom=new JSDOM('<form id="prx450-upload"><button type="submit"></button></form><pre id="prx450-content"># Hello</pre><button id="prx450-download"></button>',{runScripts:'outside-only'});
     const w=dom.window; let blob; let download;

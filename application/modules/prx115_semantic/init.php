@@ -11,22 +11,15 @@ Route::set('prx115_api', 'prx115/api(/<action>(/<id>))')
         'action'     => 'stats',
     ]);
 
-// Страница модуля: коллекции, состояние индексации, проверка и тестовый поиск.
-// Регистрируется ПОСЛЕ API: /prx115/api/* уходит в JSON-контроллер, /prx115 — сюда.
-Route::set('prx115_page', 'prx115(/<action>)')
-    ->defaults([
-        'controller' => 'Prx115_Page',
-        'action'     => 'index',
-    ]);
+// Canonical UI route under the full module slug. The separate API above is
+// intentionally kept at /prx115/api/*.
+Route::set('prx115_semantic_home', 'prx115_semantic(/<action>)')
+    ->defaults(['controller' => 'Prx115_Page', 'action' => 'index']);
 
-// Канонический адрес главной модуля (префикс+слаг): /prx115_semantic.
-// Короткий URL выше остаётся рабочим алиасом.
-Route::set('prx115_semantic_home', 'prx115_semantic')
-
-    ->defaults([
-        'controller' => 'Prx115_Page',
-        'action'     => 'index',
-    ]);
+// Legacy UI alias. /prx115/api/* is matched by the API route before this one.
+Route::set('prx115_page_legacy', 'prx115(/<action>)')
+    ->defaults(['controller' => 'Prx115_Page', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx115', '/prx115_semantic', ['except' => ['/prx115/api']]));
 
 // --- Очередь -------------------------------------------------------------------
 // Канал semantic.index обрабатывает python-воркер (workers/, режим pg):

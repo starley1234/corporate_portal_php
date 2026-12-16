@@ -14,7 +14,7 @@ return [
     'status' => 'stable',
     'acl' => 'module_manager.view',
     'href' => '/prx218_module_manager',
-    'nav_paths' => ['/prx218'],
+    'nav_paths' => ['/prx218_module_manager'],
     'icon' => 'fas fa-cubes',
     'group' => 'Платформа',
     'audience' => 'admin',

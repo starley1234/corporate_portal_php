@@ -14,7 +14,9 @@ final class Prx_ModuleNavigation
             foreach (array_merge([(string) ($manifest['href'] ?? ''), (string) ($manifest['admin']['href'] ?? '')],
                 (array) ($manifest['nav_paths'] ?? [])) as $path)
             {
-                if (is_string($path) && $path !== '' && $path[0] === '/') $paths[rtrim($path, '/')] = $id;
+                if ( ! is_string($path) || $path === '') continue;
+                $path = Prx_Route::canonical_ui_href($path);
+                if ($path[0] === '/') $paths[rtrim($path, '/')] = $id;
             }
         }
         return array_values(array_filter($items, static function ($item) use ($owner, $paths) {

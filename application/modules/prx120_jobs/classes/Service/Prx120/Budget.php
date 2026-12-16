@@ -305,7 +305,7 @@ class Service_Prx120_Budget
 			try
 			{
 				Service_Prx597_Notify::notify($uid, 'system',
-					$state['over'] ? 'Бюджет токенов исчерпан' : 'Бюджет токенов почти исчерпан', $msg, '/tasks');
+					$state['over'] ? 'Бюджет токенов исчерпан' : 'Бюджет токенов почти исчерпан', $msg, '/prx120_jobs/tasks');
 			}
 			catch (Throwable $e)
 			{

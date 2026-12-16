@@ -1,12 +1,12 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Сервисы', '/services'], ['Мой профиль сотрудника']],
+        'crumbs' => [['Сервисы', '/prx110_catalog'], ['Мой профиль сотрудника']],
         'title' => 'Мой профиль сотрудника',
         'pill' => ['HR', 'fa-id-card'],
         'actions' => [
-            ['label' => 'Справочник коллег', 'href' => '/employee/directory', 'icon' => 'fa-users', 'role' => 'secondary'],
-            ['label' => 'Безопасность аккаунта', 'href' => '/account/security', 'icon' => 'fa-shield-halved', 'role' => 'secondary'],
+            ['label' => 'Справочник коллег', 'href' => '/prx300_employee/directory', 'icon' => 'fa-users', 'role' => 'secondary'],
+            ['label' => 'Безопасность аккаунта', 'href' => '/prx599_account', 'icon' => 'fa-shield-halved', 'role' => 'secondary'],
         ],
         'lead' => 'Рабочие данные из кадрового источника. Пароль, роли и сессии остаются настройками аккаунта, а не профиля сотрудника.',
     ]); ?>
@@ -18,7 +18,7 @@
             <p class="prx-empty-text mt-4">Аккаунт пока не сопоставлен с сотрудником.</p>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Обратитесь к HR или администратору платформы. До сопоставления справочник коллег и будущие HR-сервисы не смогут определить вашу организацию.</p>
             <?php if ($can_admin): ?>
-            <a href="/prx300/admin/employees" class="prx-btn-secondary mt-5"><i class="fas fa-sitemap"></i>Открыть сопоставления</a>
+            <a href="/prx300_employee/admin/employees" class="prx-btn-secondary mt-5"><i class="fas fa-sitemap"></i>Открыть сопоставления</a>
             <?php endif; ?>
         </div>
     </div>
@@ -64,7 +64,7 @@
                     <dt class="prx-label">Руководитель</dt>
                     <dd class="mt-1 font-semibold text-gray-900 dark:text-white">
                         <?php if ($profile['manager_employee_id']): ?>
-                        <a class="prx-link" href="/employee/colleague/<?php echo (int) $profile['manager_employee_id']; ?>"><?php echo HTML::chars($profile['manager_name']); ?></a>
+                        <a class="prx-link" href="/prx300_employee/colleague/<?php echo (int) $profile['manager_employee_id']; ?>"><?php echo HTML::chars($profile['manager_name']); ?></a>
                         <?php else: ?>Не указан<?php endif; ?>
                     </dd>
                     <?php if ($profile['manager_position_title']): ?><dd class="prx-hint"><?php echo HTML::chars($profile['manager_position_title']); ?></dd><?php endif; ?>

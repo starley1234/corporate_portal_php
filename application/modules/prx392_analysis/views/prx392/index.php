@@ -1,12 +1,12 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Документооборот'], ['ИИ-разбор']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Документооборот'], ['ИИ-разбор']],
         'title' => 'ИИ-разбор входящих',
         'pill' => ['prx392 · предложения', 'fa-wand-magic-sparkles'],
         'actions' => [
             ['label' => 'Реестр', 'href' => '/prx391_documents', 'icon' => 'fa-folder-open', 'role' => 'secondary'],
-            ['label' => 'Сроки', 'href' => '/sla', 'icon' => 'fa-clock', 'role' => 'secondary'],
+            ['label' => 'Сроки', 'href' => '/prx393_workflow', 'icon' => 'fa-clock', 'role' => 'secondary'],
         ],
         'lead' => 'Модель извлекает тип и реквизиты, но не пишет в карточку: результат ждёт проверки человеком. Разрешён только локальный провайдер — текст документов не уходит наружу.',
     ]); ?>
@@ -64,14 +64,14 @@
                         <td class="text-right">
                             <div class="inline-flex flex-wrap justify-end gap-1">
                                 <?php if ($can_run): ?>
-                                    <form method="post" action="/analysis/accept/<?php echo (int) $p['id']; ?>" class="inline-flex">
+                                    <form method="post" action="/prx392_analysis/accept/<?php echo (int) $p['id']; ?>" class="inline-flex">
                                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                                         <input type="hidden" name="type" value="<?php echo HTML::chars($payload['type'] ?? 'other'); ?>">
                                         <input type="hidden" name="summary" value="<?php echo HTML::chars($payload['summary'] ?? ''); ?>">
                                         <?php foreach (($payload['fields'] ?? []) as $key => $item): ?><input type="hidden" name="fields[<?php echo HTML::chars($key); ?>]" value="<?php echo HTML::chars($item['value'] ?? ''); ?>"><?php endforeach; ?>
                                         <button class="prx-btn-cta prx-btn-sm" type="submit"><i class="fas fa-check"></i>Применить</button>
                                     </form>
-                                    <form method="post" action="/analysis/reject/<?php echo (int) $p['id']; ?>" class="inline-flex">
+                                    <form method="post" action="/prx392_analysis/reject/<?php echo (int) $p['id']; ?>" class="inline-flex">
                                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                                         <button class="prx-btn-secondary prx-btn-sm" type="submit"><i class="fas fa-xmark"></i></button>
                                     </form>

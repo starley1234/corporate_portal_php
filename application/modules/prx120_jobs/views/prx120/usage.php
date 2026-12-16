@@ -16,15 +16,15 @@ $cost_user    = isset($cost_user) ? (array) $cost_user : [];
     $usage_seg = '<div class="prx-seg gap-1">';
     foreach ($periods as $k => $label)
     {
-        $usage_seg .= '<a href="/prx120/usage?p='.$k.'" class="prx-seg-item'.($k === $p ? ' is-active' : '').'">'.HTML::chars($label).'</a>';
+        $usage_seg .= '<a href="/prx120_jobs/usage?p='.$k.'" class="prx-seg-item'.($k === $p ? ' is-active' : '').'">'.HTML::chars($label).'</a>';
     }
     $usage_seg .= '</div>';
     echo View::factory('partials/page_header', [
-        'crumbs'  => [['Задачи', '/tasks'], ['Ресурсы и потребление']],
+        'crumbs'  => [['Задачи', '/prx120_jobs/tasks'], ['Ресурсы и потребление']],
         'title'   => 'Ресурсы и потребление',
         'pill'    => ['Отчёты воркеров', 'fa-gauge-high'],
         'actions' => [
-            ['label' => 'Бюджеты', 'href' => '/prx120/budgets', 'icon' => 'fa-coins', 'role' => 'secondary'],
+            ['label' => 'Бюджеты', 'href' => '/prx120_jobs/budgets', 'icon' => 'fa-coins', 'role' => 'secondary'],
             ['html' => $usage_seg],
         ],
     ]);

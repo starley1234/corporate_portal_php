@@ -85,7 +85,7 @@ class Controller_Prx212_Storage extends Controller_Prx212_Main
                 $file->values($data, array('filename', 'is_public', 'module_prefix'));
                 $file->save();
                 
-                HTTP::redirect(Route::get('prx212_storage')->uri(array('action' => 'file', 'id' => $file->id)));
+                HTTP::redirect(Route::get('prx212_storage_ui')->uri(array('action' => 'file', 'id' => $file->id)));
             } catch (ORM_Validation_Exception $e) {
                 $errors = $e->errors('models');
             }

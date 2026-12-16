@@ -4,7 +4,7 @@
  * /prx150_api_hub/services — каталог API-сервисов: модули-владельцы scope.
  *
  * По умолчанию только одобренные (состояние берётся то же, что у витрины
- * /services); все состояния — по явному «Все» (?all=1). SSR: чипы-ссылки,
+ * /prx110_catalog); все состояния — по явному «Все» (?all=1). SSR: чипы-ссылки,
  * без JS.
  *
  * Переменные: $services, $approved_count, $all_count, $show_all.
@@ -22,7 +22,7 @@ foreach ($services as $s) {
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Администрирование', '/admin'], ['API-доступ', '/prx150_api_hub'], ['Сервисы']],
+        'crumbs' => [['Администрирование', '/prx103_platform'], ['API-доступ', '/prx150_api_hub'], ['Сервисы']],
         'title'  => 'Каталог API-сервисов',
         'pill'   => ['prx150 · сервисы и права', 'fa-key'],
         'lead'   => 'Свой API-сервис модуль объявляет в манифесте (api_scopes). Ключ даёт внешней системе доступ только к отмеченным сервисам; журнал — в «Использовании».',

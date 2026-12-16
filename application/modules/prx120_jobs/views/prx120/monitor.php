@@ -30,18 +30,18 @@ $v = $verdict[$health['verdict']] ?? $verdict['idle'];
     // Шапка по эталону (partials/page_header); формы и переключатель —
     // через 'html'-действия, разметка сохранена один в один.
     $monitor_actions = [
-        ['html' => '<a href="/prx120/channels" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-sliders text-xs"></i>Каналы и лимиты</a>'],
-        ['html' => '<a href="/prx120/workers" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-book text-xs"></i>Документация воркеров</a>'],
-        ['html' => '<form method="post" action="/prx120/monitor" class="inline"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'"><button type="submit" name="act" value="probe" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-heart-pulse text-xs"></i>Проверить воркер</button></form>'],
+        ['html' => '<a href="/prx120_jobs/channels" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-sliders text-xs"></i>Каналы и лимиты</a>'],
+        ['html' => '<a href="/prx120_jobs/workers" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-book text-xs"></i>Документация воркеров</a>'],
+        ['html' => '<form method="post" action="/prx120_jobs/monitor" class="inline"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'"><button type="submit" name="act" value="probe" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-heart-pulse text-xs"></i>Проверить воркер</button></form>'],
     ];
     if ((int) $stale > 0)
     {
-        $monitor_actions[] = ['html' => '<form data-njmon-ajax method="post" action="/prx120/monitor'.($p !== '' ? '?p='.$p : '').'" class="inline"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'"><input type="hidden" name="act" value="kill_stale"><button data-prx-confirm="Будут прерваны задачи «выполняется» без пульса дольше 30 минут." data-prx-title="Прервать все зависшие?" data-prx-ok="Прервать" type="submit" title="Задачи «выполняется» без пульса дольше 30 минут" class="prx-btn-danger prx-btn-sm"><i class="fas fa-skull-crossbones text-xs"></i>Прервать зависшие ('.(int) $stale.')</button></form>'];
+        $monitor_actions[] = ['html' => '<form data-njmon-ajax method="post" action="/prx120_jobs/monitor'.($p !== '' ? '?p='.$p : '').'" class="inline"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'"><input type="hidden" name="act" value="kill_stale"><button data-prx-confirm="Будут прерваны задачи «выполняется» без пульса дольше 30 минут." data-prx-title="Прервать все зависшие?" data-prx-ok="Прервать" type="submit" title="Задачи «выполняется» без пульса дольше 30 минут" class="prx-btn-danger prx-btn-sm"><i class="fas fa-skull-crossbones text-xs"></i>Прервать зависшие ('.(int) $stale.')</button></form>'];
     }
-    $monitor_actions[] = ['html' => '<form data-njmon-ajax method="post" action="/prx120/monitor'.($p !== '' ? '?p='.$p : '').'" class="inline"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'"><input type="hidden" name="act" value="clear"><button data-prx-confirm="Удалятся ВСЕ записи задач: выполненные, ожидающие, исполняющиеся." data-prx-title="Очистить все записи?" data-prx-ok="Очистить" type="submit" title="Удалить ВСЕ записи задач: выполненные, ожидающие, исполняющиеся" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-eraser text-xs"></i>Очистить все записи</button></form>'];
+    $monitor_actions[] = ['html' => '<form data-njmon-ajax method="post" action="/prx120_jobs/monitor'.($p !== '' ? '?p='.$p : '').'" class="inline"><input type="hidden" name="csrf" value="'.HTML::chars($csrf).'"><input type="hidden" name="act" value="clear"><button data-prx-confirm="Удалятся ВСЕ записи задач: выполненные, ожидающие, исполняющиеся." data-prx-title="Очистить все записи?" data-prx-ok="Очистить" type="submit" title="Удалить ВСЕ записи задач: выполненные, ожидающие, исполняющиеся" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-eraser text-xs"></i>Очистить все записи</button></form>'];
     $monitor_actions[] = ['html' => '<label class="flex cursor-pointer items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400"><input type="checkbox" id="njmon-auto" checked class="h-4 w-4 shrink-0 rounded border-gray-300 accent-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700">автообновление 15 с</label>'];
     echo View::factory('partials/page_header', [
-        'crumbs'  => [['Задачи', '/tasks'], ['Монитор воркеров']],
+        'crumbs'  => [['Задачи', '/prx120_jobs/tasks'], ['Монитор воркеров']],
         'title'   => 'Монитор воркеров',
         'pill'    => ['Очередь задач prx120', 'fa-heart-pulse'],
         'actions' => $monitor_actions,
@@ -167,7 +167,7 @@ $v = $verdict[$health['verdict']] ?? $verdict['idle'];
             <tbody class="text-gray-700 dark:text-gray-300">
                 <?php foreach ($jobs as $r): [$stl, $stc] = $st[$r['status']] ?? [$r['status'], 'prx-badge-wait']; ?>
                 <tr class="border-t border-gray-50 align-top dark:border-gray-700/50">
-                    <td class="px-3 py-2 font-mono text-gray-400"><a href="/prx120/task/<?php echo (int) $r['id']; ?>" class="transition hover:text-blue-600 hover:underline dark:hover:text-blue-400" title="Открыть журнал задачи"><?php echo (int) $r['id']; ?></a></td>
+                    <td class="px-3 py-2 font-mono text-gray-400"><a href="/prx120_jobs/task/<?php echo (int) $r['id']; ?>" class="transition hover:text-blue-600 hover:underline dark:hover:text-blue-400" title="Открыть журнал задачи"><?php echo (int) $r['id']; ?></a></td>
                     <td class="max-w-[16rem] py-2">
                         <p class="truncate font-semibold" title="<?php echo HTML::chars($r['label']); ?>"><?php if ( ! empty($r['url'])): ?><a href="<?php echo HTML::chars($r['url']); ?>" class="text-blue-600 hover:underline dark:text-blue-400" title="Открыть результат"><?php echo HTML::chars($r['title'] ?: $r['label']); ?></a><?php else: echo HTML::chars($r['title'] ?: $r['label']); endif; ?></p>
                         <p class="mt-0.5 flex items-center gap-1.5 text-gray-400">
@@ -213,23 +213,23 @@ $v = $verdict[$health['verdict']] ?? $verdict['idle'];
                     <td class="whitespace-nowrap py-2 text-right">
                         <button type="button" data-njmon-details="<?php echo (int) $r['id']; ?>" class="prx-btn-secondary prx-btn-sm">Параметры</button>
                         <?php if ($r['status'] === 'pending'): ?>
-                        <form data-njmon-ajax method="post" action="/prx120/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
+                        <form data-njmon-ajax method="post" action="/prx120_jobs/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>"><input type="hidden" name="act" value="cancel"><input type="hidden" name="job_id" value="<?php echo (int) $r['id']; ?>">
                             <button data-prx-arm="Отменить?" type="submit" class="prx-btn-danger-soft prx-btn-sm"><span data-prx-arm-label>Отменить</span></button>
                         </form>
                         <?php elseif ($r['status'] === 'processing'): ?>
-                        <form data-njmon-ajax method="post" action="/prx120/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
+                        <form data-njmon-ajax method="post" action="/prx120_jobs/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>"><input type="hidden" name="act" value="kill"><input type="hidden" name="job_id" value="<?php echo (int) $r['id']; ?>">
                             <button data-prx-arm="Прервать?" type="submit" class="prx-btn-danger-soft prx-btn-sm"><span data-prx-arm-label>Прервать</span></button>
                         </form>
                         <?php else: ?>
                         <?php if (in_array($r['status'], ['failed', 'cancelled'], TRUE)): ?>
-                        <form data-njmon-ajax method="post" action="/prx120/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
+                        <form data-njmon-ajax method="post" action="/prx120_jobs/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>"><input type="hidden" name="act" value="retry"><input type="hidden" name="job_id" value="<?php echo (int) $r['id']; ?>">
                             <button type="submit" title="Поставить заново новой задачей с теми же параметрами" class="prx-btn-secondary prx-btn-sm"><i class="fas fa-rotate-right text-xs"></i>Повторить</button>
                         </form>
                         <?php endif; ?>
-                        <form data-njmon-ajax method="post" action="/prx120/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
+                        <form data-njmon-ajax method="post" action="/prx120_jobs/monitor<?php echo $p !== '' ? '?p='.$p : ''; ?>" class="inline">
                             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>"><input type="hidden" name="act" value="delete"><input type="hidden" name="job_id" value="<?php echo (int) $r['id']; ?>">
                             <button data-prx-arm="Удалить?" type="submit" class="prx-btn-danger prx-btn-sm"><span data-prx-arm-label>Удалить</span></button>
                         </form>

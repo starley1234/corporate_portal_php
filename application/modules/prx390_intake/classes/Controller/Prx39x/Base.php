@@ -28,10 +28,10 @@ abstract class Controller_Prx39x_Base extends Controller_Base
     protected function _nav($active)
     {
         $items = [
-            ['title' => 'Входящие', 'href' => '/inbox', 'icon' => 'fas fa-inbox', 'acl' => 'prx390.view'],
+            ['title' => 'Входящие', 'href' => '/prx390_intake', 'icon' => 'fas fa-inbox', 'acl' => 'prx390.view'],
             ['title' => 'Реестр', 'href' => '/prx391_documents', 'icon' => 'fas fa-folder-open', 'acl' => 'prx391.view'],
-            ['title' => 'ИИ-разбор', 'href' => '/analysis', 'icon' => 'fas fa-wand-magic-sparkles', 'acl' => 'prx392.view'],
-            ['title' => 'Сроки', 'href' => '/sla', 'icon' => 'fas fa-clock', 'acl' => 'prx393.view'],
+            ['title' => 'ИИ-разбор', 'href' => '/prx392_analysis', 'icon' => 'fas fa-wand-magic-sparkles', 'acl' => 'prx392.view'],
+            ['title' => 'Сроки', 'href' => '/prx393_workflow', 'icon' => 'fas fa-clock', 'acl' => 'prx393.view'],
         ];
 
         foreach ($items as &$item)

@@ -11,7 +11,7 @@ class Controller_Prx112_Plan extends Controller_Base
         }
         if ($action === 'index' && ! Auth::instance()->logged_in())
         {
-            HTTP::redirect('/auth/login?return_url=%2Fportal-plan');
+            HTTP::redirect('/auth/login?return_url=%2Fprx112_portal_plan');
         }
         parent::before();
         $this->actor()->require('portal.access');
@@ -55,7 +55,7 @@ class Controller_Prx112_Plan extends Controller_Base
         Service_Prx110_Publication::set_state($name, $state, $actor, $note);
         Session::instance()->set('prx112_publication', $state);
         $return_state = self::filter_state($this->request->post('return_state'));
-        HTTP::redirect('/portal-plan'.($return_state === 'all' ? '' : '?state='.$return_state), 303);
+        HTTP::redirect('/prx112_portal_plan'.($return_state === 'all' ? '' : '?state='.$return_state), 303);
     }
 
     private static function filter_state(mixed $state): string

@@ -32,9 +32,15 @@ class Service_Prx110_Favorites
 
         $catalog = self::catalog_map($ctx);
         $items = [];
+        $seen = [];
         foreach ($rows as $row)
         {
-            $href = (string) $row['href'];
+            // Старые записи могли сохранить короткий маршрут до миграции
+            // каталога. Показываем их уже по каноническому адресу.
+            $href = Prx_Route::canonical_ui_href((string) $row['href']);
+            if (isset($seen[$href])) continue;
+            $seen[$href] = TRUE;
+
             // Переименование/иконка из prx113 сильнее каталога; остальное
             // (nav_paths, видимость) — только из каталога.
             $own_title = ($row['title'] !== NULL AND $row['title'] !== '') ? (string) $row['title'] : NULL;
@@ -124,7 +130,7 @@ class Service_Prx110_Favorites
     public static function set($user_id, $href, $pinned, $ctx = NULL, $title = NULL, $icon = NULL)
     {
         $user_id = (int) $user_id;
-        $href = is_string($href) ? $href : '';
+        $href = is_string($href) ? Prx_Route::canonical_ui_href($href) : '';
         if ($user_id <= 0 OR ! self::valid_href($href)) return FALSE;
 
         // Метаданные страницы (для пинов вне каталога — подстраницы).
@@ -180,8 +186,18 @@ class Service_Prx110_Favorites
         else
         {
             // Можно удалить свою закладку даже после изменения её видимости.
-            DB::delete('prx_110_favorites')->where('user_id', '=', $user_id)
-                ->where('href', '=', $href)->execute();
+            // Удаляем и сохранённый до миграции alias, который теперь выводится
+            // как тот же канонический href.
+            $stored_hrefs = DB::select('href')->from('prx_110_favorites')
+                ->where('user_id', '=', $user_id)->execute()->as_array();
+            foreach ($stored_hrefs as $stored_row)
+            {
+                $stored_href = (string) ($stored_row['href'] ?? '');
+                if (Prx_Route::canonical_ui_href($stored_href) !== $href) continue;
+
+                DB::delete('prx_110_favorites')->where('user_id', '=', $user_id)
+                    ->where('href', '=', $stored_href)->execute();
+            }
         }
         return TRUE;
     }
@@ -219,7 +235,7 @@ class Service_Prx110_Favorites
     protected static function valid_href($href)
     {
         return is_string($href) AND $href !== '' AND strlen($href) <= 512
-            AND $href !== '/services' AND $href[0] === '/' AND substr($href, 0, 2) !== '//'
+            AND $href !== '/prx110_catalog' AND $href[0] === '/' AND substr($href, 0, 2) !== '//'
             AND strpos($href, '\\') === FALSE AND preg_match('/[\x00-\x20\x7f]/', $href) !== 1;
     }
 

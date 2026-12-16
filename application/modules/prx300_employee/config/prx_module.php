@@ -17,7 +17,7 @@ return [
     'api' => ['/employee/api/me', '/employee/api/directory'],
     'admin' => [
         'title' => 'Кадровые данные',
-        'href' => '/prx300/admin',
+        'href' => '/prx300_employee/admin',
         'icon' => 'fas fa-sitemap',
         'note' => 'Структура, сотрудники, сопоставления и импорт',
     ],
@@ -39,7 +39,7 @@ return [
         'prx_300_import_rows' => [
             'label' => 'prx300 · строка кадрового импорта',
             'code' => 'batch_id::text',
-            'href' => '/prx300/admin/import/',
+            'href' => '/prx300_employee/admin/import/',
         ],
     ],
 
@@ -53,7 +53,7 @@ return [
         'sql'    => "SELECT 'employee' AS kind,"
             ." (e.last_name || ' ' || e.first_name || ' ' || e.middle_name) AS t1,"
             ." COALESCE(NULLIF(e.position_title, ''), e.work_email) AS t2,"
-            ." '' AS sub, '/employee/colleague/' || e.id AS url, e.created_at"
+            ." '' AS sub, '/prx300_employee/colleague/' || e.id AS url, e.created_at"
             ." FROM prx_300_employees e"
             ." WHERE e.employment_status <> 'terminated'"
             ." AND (lower(e.last_name || ' ' || e.first_name || ' ' || e.middle_name) LIKE lower(:l)"

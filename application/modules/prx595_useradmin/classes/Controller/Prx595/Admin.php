@@ -24,9 +24,9 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
 
         // внутренних чипов нет в каталоге — это единственное меню раздела
         $this->set_module_nav([
-            ['title' => 'Пользователи', 'href' => '/prx595/admin',           'icon' => 'fas fa-users'],
-            ['title' => 'Роли',         'href' => '/prx595/admin/roles',     'icon' => 'fas fa-user-tag'],
-            ['title' => 'Активность',   'href' => '/prx595/admin/activity',  'icon' => 'fas fa-chart-line'],
+            ['title' => 'Пользователи', 'href' => '/prx595_useradmin/admin',           'icon' => 'fas fa-users'],
+            ['title' => 'Роли',         'href' => '/prx595_useradmin/admin/roles',     'icon' => 'fas fa-user-tag'],
+            ['title' => 'Активность',   'href' => '/prx595_useradmin/admin/activity',  'icon' => 'fas fa-chart-line'],
         ]);
 
     }
@@ -84,7 +84,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
         ]);
     }
 
-    /** POST /prx595/admin/state/<id> — деактивировать/вернуть пользователя. */
+    /** POST /prx595_useradmin/admin/state/<id> — деактивировать/вернуть пользователя. */
     public function action_state()
     {
         $id = (int) $this->request->param('id');
@@ -92,14 +92,14 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
         if ($this->request->method() !== Request::POST
             OR ! Security::check((string) Arr::get($_POST, 'csrf', '')))
         {
-            $this->redirect('/prx595/admin/user/'.$id.'?flash='.urlencode('Сессия устарела'));
+            $this->redirect('/prx595_useradmin/admin/user/'.$id.'?flash='.urlencode('Сессия устарела'));
         }
 
         $activate = (string) Arr::get($_POST, 'state') === 'activate';
 
         if ($id === (int) $this->_current_user->id)
         {
-            $this->redirect('/prx595/admin/user/'.$id.'?flash='.urlencode('Себя деактивировать нельзя'));
+            $this->redirect('/prx595_useradmin/admin/user/'.$id.'?flash='.urlencode('Себя деактивировать нельзя'));
         }
 
         try
@@ -120,20 +120,20 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
             $msg = 'Не удалось: '.mb_substr($e->getMessage(), 0, 160);
         }
 
-        $this->redirect('/prx595/admin/user/'.$id.'?flash='.urlencode($msg));
+        $this->redirect('/prx595_useradmin/admin/user/'.$id.'?flash='.urlencode($msg));
     }
 
-    /** POST /prx595/admin/create — создать пользователя (email, username, пароль, роль admin?). */
+    /** POST /prx595_useradmin/admin/create — создать пользователя (email, username, пароль, роль admin?). */
     public function action_create()
     {
         if ($this->request->method() !== Request::POST)
         {
-            $this->redirect('/prx595/admin');
+            $this->redirect('/prx595_useradmin/admin');
         }
 
         if ( ! Security::check((string) Arr::get($_POST, 'csrf', '')))
         {
-            $this->redirect('/prx595/admin?flash='.urlencode('Сессия устарела — повторите'));
+            $this->redirect('/prx595_useradmin/admin?flash='.urlencode('Сессия устарела — повторите'));
         }
 
         $email    = trim((string) Arr::get($_POST, 'email', ''));
@@ -184,7 +184,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
                     'username' => $username, 'email' => $email, 'roles' => $as_admin ? ['login', 'admin'] : ['login'],
                 ]);
 
-                $this->redirect('/prx595/admin?flash='.urlencode('Пользователь создан: '.$username.' (id '.$user->id.')'));
+                $this->redirect('/prx595_useradmin/admin?flash='.urlencode('Пользователь создан: '.$username.' (id '.$user->id.')'));
             }
             catch (ORM_Validation_Exception $e)
             {
@@ -201,10 +201,10 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
             }
         }
 
-        $this->redirect('/prx595/admin?flash='.urlencode($fail ?: 'Неизвестная ошибка'));
+        $this->redirect('/prx595_useradmin/admin?flash='.urlencode($fail ?: 'Неизвестная ошибка'));
     }
 
-    /** GET /prx595/admin/user/<id> — карточка пользователя. */
+    /** GET /prx595_useradmin/admin/user/<id> — карточка пользователя. */
     public function action_user()
     {
         $user = $this->_orm_user((int) $this->request->param('id'));
@@ -236,7 +236,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
         ]);
     }
 
-    /** POST /prx595/admin/user/<id> — сохранить карточку (данные, пароль, роли). */
+    /** POST /prx595_useradmin/admin/user/<id> — сохранить карточку (данные, пароль, роли). */
     public function action_save()
     {
         $id = (int) $this->request->param('id');
@@ -244,7 +244,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
         if ($this->request->method() !== Request::POST
             OR ! Security::check((string) Arr::get($_POST, 'csrf', '')))
         {
-            $this->redirect('/prx595/admin/user/'.$id.'?flash='.urlencode('Сессия устарела'));
+            $this->redirect('/prx595_useradmin/admin/user/'.$id.'?flash='.urlencode('Сессия устарела'));
         }
 
         $user = $this->_orm_user($id);
@@ -340,10 +340,10 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
             $msg = 'Не сохранено: '.mb_substr($e->getMessage(), 0, 200).' @ '.basename($e->getFile()).':'.$e->getLine();
         }
 
-        $this->redirect('/prx595/admin/user/'.$id.'?flash='.urlencode($msg));
+        $this->redirect('/prx595_useradmin/admin/user/'.$id.'?flash='.urlencode($msg));
     }
 
-    /** GET /prx595/admin/roles — роли и их состав; POST — создать роль. */
+    /** GET /prx595_useradmin/admin/roles — роли и их состав; POST — создать роль. */
     public function action_roles()
     {
         if ($this->request->method() === Request::POST
@@ -354,7 +354,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
 
             if ( ! preg_match('/^[a-z0-9_]{2,32}$/', $name))
             {
-                $this->redirect('/prx595/admin/roles?flash='.urlencode('Имя роли: латиница/цифры/_, 2–32 знака'));
+                $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('Имя роли: латиница/цифры/_, 2–32 знака'));
             }
 
             try
@@ -363,7 +363,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
                     'INSERT INTO roles (name, description) VALUES (:name, :desc)',
                     [':name' => $name, ':desc' => mb_substr($desc, 0, 200)]);
                 Audit::log('prx595', 'role_created', $name, ['description' => mb_substr($desc, 0, 200)]);
-                $this->redirect('/prx595/admin/roles?flash='.urlencode('Роль добавлена: '.$name));
+                $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('Роль добавлена: '.$name));
             }
             catch (HTTP_Exception_Redirect $e)
             {
@@ -371,7 +371,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
             }
             catch (Throwable $e)
             {
-                $this->redirect('/prx595/admin/roles?flash='.urlencode('Не удалось добавить (возможно, уже есть): '.mb_substr($e->getMessage(), 0, 120)));
+                $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('Не удалось добавить (возможно, уже есть): '.mb_substr($e->getMessage(), 0, 120)));
             }
         }
 
@@ -387,7 +387,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
         ]);
     }
 
-    /** POST /prx595/admin/role_delete/<id> — удалить неиспользуемую роль (2 клика). */
+    /** POST /prx595_useradmin/admin/role_delete/<id> — удалить неиспользуемую роль (2 клика). */
     public function action_role_delete()
     {
         $id = (int) $this->request->param('id');
@@ -395,7 +395,7 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
         if ($this->request->method() !== Request::POST
             OR ! Security::check((string) Arr::get($_POST, 'csrf', '')))
         {
-            $this->redirect('/prx595/admin/roles?flash='.urlencode('Сессия устарела'));
+            $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('Сессия устарела'));
         }
 
         try
@@ -407,17 +407,17 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
 
             if ($core)
             {
-                $this->redirect('/prx595/admin/roles?flash='.urlencode('Системные роли login/admin удалить нельзя'));
+                $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('Системные роли login/admin удалить нельзя'));
             }
 
             if ($used)
             {
-                $this->redirect('/prx595/admin/roles?flash='.urlencode('У роли есть пользователи ('.$used.') — сначала снимите её'));
+                $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('У роли есть пользователи ('.$used.') — сначала снимите её'));
             }
 
             Prx_Db::execute('DELETE FROM roles WHERE id = '.$id);
             Audit::log('prx595', 'role_deleted', $id, ['name' => (string) ($name_row['name'] ?? '')]);
-            $this->redirect('/prx595/admin/roles?flash='.urlencode('Роль удалена'));
+            $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('Роль удалена'));
         }
         catch (HTTP_Exception_Redirect $e)
         {
@@ -425,11 +425,11 @@ class Controller_Prx595_Admin extends Controller_Prx102_Base {
         }
         catch (Throwable $e)
         {
-            $this->redirect('/prx595/admin/roles?flash='.urlencode('Ошибка: '.mb_substr($e->getMessage(), 0, 160)));
+            $this->redirect('/prx595_useradmin/admin/roles?flash='.urlencode('Ошибка: '.mb_substr($e->getMessage(), 0, 160)));
         }
     }
 
-    /** GET /prx595/admin/activity — последняя активность системы (u:/g:ubid). */
+    /** GET /prx595_useradmin/admin/activity — последняя активность системы (u:/g:ubid). */
     public function action_activity()
     {
         try

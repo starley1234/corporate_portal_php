@@ -6,39 +6,38 @@
  */
 
 /**
- * 1. Регистрация роутов модуля
- * Используется ID модуля (218) в именах роутов для предотвращения конфликтов.
+ * Canonical UI paths use /prx218_module_manager; machine API remains at
+ * /prx218/api/* and is intentionally not moved.
  */
 
-// Роут для API методов (JSON ответы)
+// Existing API endpoint — URL and behavior unchanged.
 Route::set('prx218_module_manager_api', 'prx218/api(/<action>(/<id>))')
-    ->defaults(array(
+    ->defaults([
         'directory'  => 'Prx218',
         'controller' => 'Api',
         'action'     => 'index',
-    ));
+    ]);
 
-// Роут для сканера и LLM анализа
-Route::set('prx218_module_manager_scanner', 'prx218/scanner(/<action>(/<id>))')
-    ->defaults(array(
-        'directory'  => 'Prx218',
-        'controller' => 'Scanner',
-        'action'     => 'index',
-    ));
-
-// Canonical module slug, retaining old /prx218 subroutes for existing links.
-Route::set('prx218_module_manager_home', 'prx218_module_manager(/<controller>(/<action>(/<id>)))')
+// Canonical scanner UI and module-manager UI.
+Route::set('prx218_module_manager_scanner', 'prx218_module_manager/scanner(/<action>(/<id>))')
+    ->defaults(['directory' => 'Prx218', 'controller' => 'Scanner', 'action' => 'index']);
+Route::set('prx218_module_manager_home', 'prx218_module_manager')
     ->defaults(['directory' => 'Prx218', 'controller' => 'Index', 'action' => 'index']);
-Route::set('prx218_module_manager_legacy_home', 'prx218')
-    ->defaults(['controller' => 'ModuleHome', 'action' => 'index', 'module_id' => '218']);
+Route::set('prx218_module_manager_admin', 'prx218_module_manager(/<controller>(/<action>(/<id>)))')
+    ->defaults(['directory' => 'Prx218', 'controller' => 'Index', 'action' => 'index']);
 
-// Основной роут для интерфейса (Index)
-Route::set('prx218_module_manager_admin', 'prx218(/<controller>(/<action>(/<id>)))')
-    ->defaults(array(
-        'directory'  => 'Prx218',
-        'controller' => 'Index',
-        'action'     => 'index',
-    ));
+// Legacy home alias kept for existing module-home bookmarks.
+Route::set('prx218_module_manager_legacy_home', 'prx218')
+    ->defaults(['controller' => 'ModuleHome', 'action' => 'index', 'module_id' => '218'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx218', '/prx218_module_manager', ['exact_only' => TRUE]));
+
+// Legacy UI routes. API above is deliberately not attached to the redirect.
+Route::set('prx218_module_manager_scanner_legacy', 'prx218/scanner(/<action>(/<id>))')
+    ->defaults(['directory' => 'Prx218', 'controller' => 'Scanner', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx218/scanner', '/prx218_module_manager/scanner'));
+Route::set('prx218_module_manager_admin_legacy', 'prx218(/<controller>(/<action>(/<id>)))')
+    ->defaults(['directory' => 'Prx218', 'controller' => 'Index', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx218', '/prx218_module_manager', ['except' => ['/prx218/api']]));
 
 /**
  * 2. Регистрация событий (Events)

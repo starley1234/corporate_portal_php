@@ -76,6 +76,6 @@ class Task_Prx390_Demo extends Minion_Task
             Minion_CLI::write('Добавлен: '.basename($destination));
         }
 
-        Minion_CLI::write('Готово: откройте /inbox и нажмите «Сканировать папку».');
+        Minion_CLI::write('Готово: откройте /prx390_intake и нажмите «Сканировать папку».');
     }
 }

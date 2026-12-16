@@ -26,15 +26,15 @@ class PortalNavigationTest extends TestCase
     {
         // Каталог и управление Избранным (prx113); пункты модулей в меню не попадают.
         $items = Service_Prx110_Catalog::menu_items();
-        $this->assertSame(['/services', '/favorites'], array_column($items, 'href'));
+        $this->assertSame(['/prx110_catalog', '/prx113_favorites'], array_column($items, 'href'));
 
         $sidebar = View::factory('partials/sidebar', [
             'site_name' => 'PRX',
-            'module_nav' => [['title' => 'Входящие', 'href' => '/inbox']],
+            'module_nav' => [['title' => 'Входящие', 'href' => '/prx390_intake']],
             'nav_favorites' => ['status' => 'guest', 'items' => []],
         ])->render();
-        $this->assertStringContainsString('href="/services"', $sidebar);
-        $this->assertStringNotContainsString('href="/inbox"', $sidebar);
+        $this->assertStringContainsString('href="/prx110_catalog"', $sidebar);
+        $this->assertStringNotContainsString('href="/prx390_intake"', $sidebar);
         $this->assertStringNotContainsString('href="/prx101_architecture"', $sidebar);
         $this->assertStringNotContainsString('href="/prx599_account"', $sidebar);
     }

@@ -7,7 +7,7 @@ class Controller_Prx392_Analysis extends Controller_Prx39x_Base
         $this->_require('prx392.view');
         $this->set_title('ИИ-разбор входящих');
         $this->set_description('Предложения по карточкам: тип, реквизиты, риск и краткое содержание');
-        $this->_nav('/analysis');
+        $this->_nav('/prx392_analysis');
 
         $this->template->content = View::factory('prx392/index', [
             'flash' => $this->_flash(),

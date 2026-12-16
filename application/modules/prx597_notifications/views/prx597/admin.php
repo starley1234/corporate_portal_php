@@ -1,7 +1,7 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * Управление центром уведомлений (prx597): /prx597/admin.
+ * Управление центром уведомлений (prx597): /prx597_notifications/admin.
  *
  * Вкладки: сводка, очередь, сообщение, события, шаблоны, каналы, лимиты, журнал.
  * Опасные кнопки (чистка, DLQ, сброс счётчиков) — вторым нажатием:
@@ -44,11 +44,11 @@ $badge = function ($status) {
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
 	<?php echo View::factory('partials/page_header', [
-		'crumbs'  => [['Администрирование', '/admin'], ['Уведомления', '/prx597_notifications'], ['Управление']],
+		'crumbs'  => [['Администрирование', '/prx103_platform'], ['Уведомления', '/prx597_notifications'], ['Управление']],
 		'title'   => 'Управление',
 		'pill'    => ['prx597 · рассылка', 'fa-bell-concierge'],
 		'actions' => [
-			['html' => '<form autocomplete="off" method="post" action="/prx597/admin"><input type="hidden" name="csrf" value="'.$csrf_h.'"><input type="hidden" name="act" value="run"><input type="hidden" name="tab" value="'.HTML::chars($tab).'"><button type="submit" class="prx-btn-process prx-btn-sm"><i class="fas fa-play mr-1.5"></i>Доставить сейчас</button></form>'],
+			['html' => '<form autocomplete="off" method="post" action="/prx597_notifications/admin"><input type="hidden" name="csrf" value="'.$csrf_h.'"><input type="hidden" name="act" value="run"><input type="hidden" name="tab" value="'.HTML::chars($tab).'"><button type="submit" class="prx-btn-process prx-btn-sm"><i class="fas fa-play mr-1.5"></i>Доставить сейчас</button></form>'],
 			['label' => 'Мои уведомления', 'href' => '/prx597_notifications', 'icon' => 'fa-bell', 'role' => 'secondary'],
 		],
 	]); ?>
@@ -61,7 +61,7 @@ $badge = function ($status) {
 
 	<div class="mt-4 flex gap-1 overflow-x-auto border-b border-gray-200 dark:border-gray-700">
 		<?php foreach ($tabs as $key => $info): ?>
-		<a href="/prx597/admin?tab=<?php echo $key; ?>" class="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition <?php echo $tab === $key ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400'; ?>">
+		<a href="/prx597_notifications/admin?tab=<?php echo $key; ?>" class="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition <?php echo $tab === $key ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400'; ?>">
 			<i class="<?php echo $info[0]; ?>"></i><?php echo $info[1]; ?>
 			<?php if ($key === 'journal' AND ! empty($stats['failed'])): ?>
 			<span class="prx-badge prx-badge-err"><span class="prx-dot"></span><?php echo (int) $stats['failed']; ?></span>

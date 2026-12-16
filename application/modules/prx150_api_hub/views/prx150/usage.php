@@ -23,7 +23,7 @@ $status_badge = function (int $code): string {
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Администрирование', '/admin'], ['API-доступ', '/prx150_api_hub'], ['Использование']],
+        'crumbs' => [['Администрирование', '/prx103_platform'], ['API-доступ', '/prx150_api_hub'], ['Использование']],
         'title'  => 'Использование API',
         'pill'   => ['prx150 · журнал', 'fa-chart-line'],
         'lead'   => 'Кто, куда и с каким результатом звал внешний API. Ошибки и лимиты видны сразу; фильтры — GET, ссылкой можно поделиться.',

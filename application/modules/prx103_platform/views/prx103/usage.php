@@ -12,17 +12,17 @@ $when = static function ($value): string {
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
 <?php echo View::factory('partials/page_header', [
-    'crumbs' => [['Администрирование', '/admin'], ['Использование модулей']],
+    'crumbs' => [['Администрирование', '/prx103_platform'], ['Использование модулей']],
     'title'  => 'Использование модулей',
     'pill'   => ['prx100 · платформа', 'fa-chart-simple'],
     'lead'   => 'Кто что делал и чем закончилось: доменные события (prx208), фоновые задачи (prx120), внешние API-вызовы (prx150). Источники не копятся — лента ведётся их журналами.',
     'actions' => [
         ['label' => 'Журнал событий', 'href' => '/prx208_events', 'icon' => 'fa-bolt', 'role' => 'secondary'],
-        ['label' => 'Администрирование', 'href' => '/admin', 'icon' => 'fa-gear', 'role' => 'secondary'],
+        ['label' => 'Администрирование', 'href' => '/prx103_platform', 'icon' => 'fa-gear', 'role' => 'secondary'],
     ],
 ]); ?>
 
-    <form method="get" action="/prx100/usage" class="mt-5 flex flex-wrap items-end gap-3">
+    <form method="get" action="/prx103_platform/usage" class="mt-5 flex flex-wrap items-end gap-3">
         <div>
             <label class="prx-label" for="u-module">Модуль</label>
             <select id="u-module" name="module" class="prx-input mt-1 w-56">

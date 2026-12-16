@@ -270,7 +270,7 @@ PHP,
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Сервисы', '/services'], [__TITLE__]],
+        'crumbs' => [['Сервисы', '/prx110_catalog'], [__TITLE__]],
         'title'  => __TITLE__,
         'pill'   => [count($rows).' записей', 'fa-cube'],
         'actions' => [['label' => 'Создать', 'href' => '/__MODULE__/create', 'icon' => 'fa-plus', 'role' => 'cta']],

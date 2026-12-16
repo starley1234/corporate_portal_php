@@ -6,7 +6,7 @@
  * Разделение данных и представления — главное правило центра: модуль передаёт
  * только код события и набор значений (payload), а как это будет выглядеть в
  * письме, в Telegram и в MAX — решает шаблон, который правит администратор
- * в /prx597/admin/templates. Следовательно:
+ * в /prx597_notifications/admin/templates. Следовательно:
  *   * шаблон не знает про PHP и не может выполнить код: только {{подстановки}};
  *   * текст из payload всегда экранируется — в HTML по полной программе,
  *     в мессенджерах вырезаются теги (там разметка своя, и чужая ломает вёрстку);
@@ -167,12 +167,12 @@ class Service_Prx597_Render extends Service_Prx597_Base
 
 		if ( ! isset($data['inbox_url']))
 		{
-			$data['inbox_url'] = $base.'/prx597';
+			$data['inbox_url'] = $base.'/prx597_notifications';
 		}
 
 		if ( ! isset($data['settings_url']))
 		{
-			$data['settings_url'] = $base.'/prx597?tab=settings';
+			$data['settings_url'] = $base.'/prx597_notifications?tab=settings';
 		}
 
 		$data['site_name'] = (string) Arr::get($data, 'site_name', self::_site_name());

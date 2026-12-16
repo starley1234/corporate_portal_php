@@ -32,8 +32,8 @@ class Controller_Prx115_Page extends Controller_Prx102_Base {
         $this->set_description('Векторы платформы: коллекции, индексация через очередь, семантический поиск. Здесь видно, что проиндексировано, живой ли эмбеддинг-сервер и что делает последняя задача.');
 
         $this->set_module_nav([
-            ['title' => 'Монитор воркеров', 'href' => '/prx120/monitor', 'icon' => 'fas fa-gauge-high', 'acl' => 'prx120.monitor'],
-            ['title' => 'Воркеры · док', 'href' => '/prx120/workers', 'icon' => 'fas fa-book'],
+            ['title' => 'Монитор воркеров', 'href' => '/prx120_jobs/monitor', 'icon' => 'fas fa-gauge-high', 'acl' => 'prx120.monitor'],
+            ['title' => 'Воркеры · док', 'href' => '/prx120_jobs/workers', 'icon' => 'fas fa-book'],
         ]);
     }
 

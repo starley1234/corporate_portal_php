@@ -14,6 +14,7 @@ class HomeRequest {
  function query() {return $this->query;}
 }
 class HomeResponse {function headers($key,$value) {}}
+require dirname(__DIR__,2).'/application/classes/Prx/Route.php';
 require dirname(__DIR__,2).'/application/classes/Controller/ModuleHome.php';
 $n=0;
 function verifyHome($ok) {global $n; $n++; if (!$ok) throw new RuntimeException('Module alias regression');}
@@ -22,7 +23,7 @@ Manifest::$items=[['id'=>218,'href'=>'/prx218_module_manager']];
 $controller->action_index(); verifyHome(HTTP::$target===['/prx218_module_manager',302]);
 $controller->request->query=['filter'=>'a&b'];
 $controller->action_index(); verifyHome(HTTP::$target===['/prx218_module_manager?filter=a%26b',302]);
-foreach (['','https://outside.test','//outside.test',"/\\outside.test", "/bad\r\nLocation: evil"] as $href) {
+foreach (['','https://outside.test','//outside.test',"/\\outside.test", "/bad\r\nLocation: evil", "/bad\0href"] as $href) {
  Manifest::$items=[['id'=>218,'href'=>$href]];
  try {$controller->action_index(); throw new LogicException('Expected 404');}
  catch (HTTP_Exception $e) {verifyHome($e->getCode()===404);}

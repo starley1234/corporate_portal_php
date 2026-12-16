@@ -4,7 +4,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-base font-semibold text-gray-900 dark:text-white"><i class="fas fa-wand-magic-sparkles mr-2 text-blue-500" aria-hidden="true"></i>ИИ-разбор</h2>
         <?php if ($can_run_ai): ?>
-        <form method="post" action="/analysis/run/<?php echo (int) $doc['id']; ?>">
+        <form method="post" action="/prx392_analysis/run/<?php echo (int) $doc['id']; ?>">
             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
             <button class="prx-btn-process prx-btn-sm" type="submit" <?php if ($ai_busy): ?>disabled aria-disabled="true"<?php endif; ?>>
                 <i class="fas <?php echo $analysis ? 'fa-rotate-right' : 'fa-play'; ?>" aria-hidden="true"></i>

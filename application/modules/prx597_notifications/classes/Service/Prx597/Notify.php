@@ -3,7 +3,7 @@
 /**
  * Сервис уведомлений (prx597_notifications).
  *
- * Единый центр: события платформы → колокольчик в шапке + страница /prx597
+ * Единый центр: события платформы → колокольчик в шапке + страница /prx597_notifications
  * + письмо через symfony/mailer (новая почтовая библиотека composer).
  *
  *  * notify() — создать уведомление (+письмо по настройкам пользователя);
@@ -311,7 +311,7 @@ SQL
         $data     = self::_template_data($payload);
         $title    = (string) Arr::get($payload, 'title', Arr::get($options, 'title', $event['title']));
         $body     = (string) Arr::get($payload, 'body', Arr::get($options, 'body', ''));
-        $href     = self::_safe_href((string) Arr::get($payload, 'href', Arr::get($options, 'href', '/prx597')));
+        $href     = self::_safe_href((string) Arr::get($payload, 'href', Arr::get($options, 'href', '/prx597_notifications')));
         // Важность: названную модулем не трогаем, иначе берём из категории
         // события (безопасность — 1, лайки — 7). См. Registry::priority_for.
         $explicit = Arr::get($payload, 'priority', Arr::get($options, 'priority', NULL));
@@ -602,7 +602,7 @@ SQL
                 'event_alias' => 'system.admin_message',
                 'title' => $title,
                 'body' => $body,
-                'href' => '/prx597',
+                'href' => '/prx597_notifications',
                 'category' => 'system',
                 'icon' => 'fas fa-bullhorn',
                 'data' => ['sender' => 'system', 'admin_id' => $admin_id],
@@ -1146,8 +1146,8 @@ SQL
             }
 
             $extra = max(0, (int) $u['total'] - count($rows));
-            if ($extra > 0) $plain[] = 'И ещё уведомлений: '.$extra.'. Открыть все: '.self::_base_url().'/prx597';
-            $plain[] = ''; $plain[] = 'Настройки: '.self::_base_url().'/prx597';
+            if ($extra > 0) $plain[] = 'И ещё уведомлений: '.$extra.'. Открыть все: '.self::_base_url().'/prx597_notifications';
+            $plain[] = ''; $plain[] = 'Настройки: '.self::_base_url().'/prx597_notifications';
 
             $res = self::send_email($to, 'PRX.ru: сводка уведомлений ('.(int) $u['total'].')',
                 self::digest_html($rows, $extra), TRUE, implode("
@@ -1244,7 +1244,7 @@ SQL
                 .'" style="color:#2563eb;text-decoration:underline;">Отключить письма</a> · ';
         }
 
-        $footer .= '<a href="'.self::_base_url().'/prx597" style="color:#2563eb;text-decoration:underline;">'
+        $footer .= '<a href="'.self::_base_url().'/prx597_notifications" style="color:#2563eb;text-decoration:underline;">'
             .'Все уведомления и настройки</a> · '
             .'<a href="'.self::_base_url().'" style="color:#2563eb;text-decoration:underline;">на главную</a>';
 
@@ -1370,7 +1370,7 @@ SQL
         $map = [];
         foreach (Manifest::channels() as $channel => $spec)
         {
-            $map[$channel] = [(string) ($spec['label'] ?? $channel), '/tasks'];
+            $map[$channel] = [(string) ($spec['label'] ?? $channel), '/prx120_jobs/tasks'];
         }
         return $map;
     }
@@ -1396,7 +1396,7 @@ SQL
         $map   = self::channel_map();
         $ch    = (string) ($job['channel'] ?? '');
         $label = $map[$ch][0] ?? 'Задача';
-        $base  = $map[$ch][1] ?? '/tasks';
+        $base  = $map[$ch][1] ?? '/prx120_jobs/tasks';
 
         // код артефакта из payload — прямая ссылка на результат
         $code = NULL;
@@ -1415,8 +1415,8 @@ SQL
         }
 
         // Если payload не содержит route-id, ведём на раздел модуля, а не
-        // подставляем произвольный текст после /3d/ или /tasks/.
-        $href = '/tasks'; // Объектные ссылки и доступ к результатам определяет UI задач.
+        // подставляем произвольный текст после /3d/ или /prx120_jobs/tasks/.
+        $href = '/prx120_jobs/tasks'; // Объектные ссылки и доступ к результатам определяет UI задач.
 
         if ($status === 'done')
         {
@@ -1612,7 +1612,7 @@ SQL
             "Это тестовое письмо центра уведомлений PRX.ru (prx597).\n\n"
             ."Время: ".date('d.m.Y H:i:s')."\n"
             ."Транспорт: ".($dsn !== '' ? strtok($dsn, ':')." (хост: ".($host ?: '?').")" : 'EMAIL_DSN не задан')."\n\n"
-            ."Если письмо дошло — почта настроена правильно.\nНастройки уведомлений: ".self::_base_url()."/prx597");
+            ."Если письмо дошло — почта настроена правильно.\nНастройки уведомлений: ".self::_base_url()."/prx597_notifications");
 
         if (isset($res['ok']))
         {

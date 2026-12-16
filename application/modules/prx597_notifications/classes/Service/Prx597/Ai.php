@@ -331,8 +331,8 @@ class Service_Prx597_Ai extends Service_Prx597_Base
 			'site_url'     => self::base_url(),
 			'site_name'    => 'PRX.ru',
 			'href'         => 'ссылка на объект уведомления (например /trends/abc123)',
-			'inbox_url'    => self::base_url().'/prx597',
-			'settings_url' => self::base_url().'/prx597?tab=settings',
+			'inbox_url'    => self::base_url().'/prx597_notifications',
+			'settings_url' => self::base_url().'/prx597_notifications?tab=settings',
 		];
 	}
 

@@ -11,7 +11,7 @@
  * Механика (прод 25.11.2026: 750+ файлов одним запросом = 502 от nginx):
  *  - POST /prx100/selfcheck — быстрые проверки (среда, БД, миграции, очередь,
  *    каталоги), страница отдаёт общее число php-файлов;
- *  - POST /prx100/selfcheck/lint — AJAX-порции: offset/count, список файлов
+ *  - POST /prx103_platform/selfcheck/lint — AJAX-порции: offset/count, список файлов
  *    ПЕРЕСЧИТЫВАЕТСЯ в каждом запросе (php_files() — детерминированный
  *    sorted-список; скан каталогов ~миллисекунды; клиент путей не присылает
  *    никогда), lint_chunk() компилирует порцию одним дочерним процессом.
@@ -42,14 +42,14 @@ class Controller_Prx103_Selfcheck extends Controller_Prx102_Base {
 
 		$this->set_title('Проверка сервера');
 		$this->set_module_nav([
-			['title' => 'Дашборд', 'href' => '/dashboard', 'icon' => 'fas fa-gauge-high'],
-			['title' => 'Чистка данных', 'href' => '/prx100/cleanup', 'icon' => 'fas fa-broom'],
-			['title' => 'Хвост ошибок', 'href' => '/prx100/errors', 'icon' => 'fas fa-heart-crack'],
-			['title' => 'Логи', 'href' => '/prx100/logs', 'icon' => 'fas fa-terminal'],
-			['title' => 'Использование', 'href' => '/prx100/usage', 'icon' => 'fas fa-chart-simple'],
-			['title' => 'Проверка сервера', 'href' => '/prx100/selfcheck', 'icon' => 'fas fa-clipboard-check'],
+			['title' => 'Дашборд', 'href' => '/prx103_platform/dashboard', 'icon' => 'fas fa-gauge-high'],
+			['title' => 'Чистка данных', 'href' => '/prx103_platform/cleanup', 'icon' => 'fas fa-broom'],
+			['title' => 'Хвост ошибок', 'href' => '/prx103_platform/errors', 'icon' => 'fas fa-heart-crack'],
+			['title' => 'Логи', 'href' => '/prx103_platform/logs', 'icon' => 'fas fa-terminal'],
+			['title' => 'Использование', 'href' => '/prx103_platform/usage', 'icon' => 'fas fa-chart-simple'],
+			['title' => 'Проверка сервера', 'href' => '/prx103_platform/selfcheck', 'icon' => 'fas fa-clipboard-check'],
 			['title' => 'События', 'href' => '/prx208_events', 'icon' => 'fas fa-bolt'],
-			['title' => 'Все сервисы', 'href' => '/services', 'icon' => 'fas fa-grip'],
+			['title' => 'Все сервисы', 'href' => '/prx110_catalog', 'icon' => 'fas fa-grip'],
 		]);
 	}
 

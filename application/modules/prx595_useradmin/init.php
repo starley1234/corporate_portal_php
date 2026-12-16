@@ -12,17 +12,13 @@
  * без изменения схемы; блокировка = отсутствие роли 'login'.
  */
 
-Route::set('prx595_admin', 'prx595/admin(/<action>(/<id>))')
-    ->defaults([
-        'controller' => 'Prx595_Admin',
-        'action'     => 'index',
-    ]);
-
-// Канонический адрес главной модуля (префикс+слаг): /prx595_useradmin.
-// Короткий URL выше остаётся рабочим алиасом.
+// Canonical administration and module-home routes.
+Route::set('prx595_admin', 'prx595_useradmin/admin(/<action>(/<id>))')
+    ->defaults(['controller' => 'Prx595_Admin', 'action' => 'index']);
 Route::set('prx595_useradmin_home', 'prx595_useradmin')
+    ->defaults(['controller' => 'Prx595_Admin', 'action' => 'index']);
 
-    ->defaults([
-        'controller' => 'Prx595_Admin',
-        'action'     => 'index',
-    ]);
+// Legacy admin path retained for compatibility, redirecting safe reads only.
+Route::set('prx595_admin_legacy', 'prx595/admin(/<action>(/<id>))')
+    ->defaults(['controller' => 'Prx595_Admin', 'action' => 'index'])
+    ->filter(Prx_Route::legacy_ui_alias('/prx595/admin', '/prx595_useradmin/admin'));

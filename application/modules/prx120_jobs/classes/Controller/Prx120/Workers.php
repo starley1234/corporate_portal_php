@@ -24,7 +24,7 @@ class Controller_Prx120_Workers extends Controller_Prx102_Base {
 
         // «Монитор» рядом: страница-спутник монитора воркеров
         $this->set_module_nav([
-            ['title' => 'Монитор очереди', 'href' => '/prx120/monitor', 'icon' => 'fas fa-gauge-high'],
+            ['title' => 'Монитор очереди', 'href' => '/prx120_jobs/monitor', 'icon' => 'fas fa-gauge-high'],
         ]);
     }
 

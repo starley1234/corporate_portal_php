@@ -77,7 +77,7 @@ class Service_Prx100_Search
         //
         // Пробел перед :scope уже стоит в шаблоне — здесь его быть не должно.
         $scope = $user_id ? 'AND user_id = '.(int) $user_id : '';
-        $qenc  = '/prx560?q='.rawurlencode($like);
+        $qenc  = '/prx560_knowledge?q='.rawurlencode($like);
 
         // Контекст пользователя — для фильтра аудитории источников и сервиса.
         $ctx = class_exists('Service_Prx110_Catalog')

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,6 +12,7 @@ import httpx
 from ..base import PermanentJobError
 from ..ocr_client import OcrSettings
 from .errors import DocumentJobError
+from .probe import slice_pdf
 from .text import bounded
 
 MIB = 1024 ** 2
@@ -90,3 +92,83 @@ async def extract_remote(path: Path, pages: int, *, max_text_bytes: int, transpo
         raise PermanentJobError("ocr_incomplete")
     return {"text": bounded(text, max_text_bytes), "format": "markdown", "provider": "remote",
             "pages_total": pages, "pages_processed": processed, "warnings": []}
+
+
+async def extract_remote_resilient(
+    path: Path,
+    pages: int,
+    *,
+    max_text_bytes: int,
+    limits: dict,
+    progress=None,
+    transport=None,
+    module: str | None = None,
+    page_offset: int = 0,
+) -> dict:
+    """Извлечь документ целиком, при OCR timeout деля его пополам до страниц.
+
+    Сетевые/конфигурационные и ошибки контракта не маскируются дроблением.
+    Таймаут одного запроса обычно вызван слишком большим пакетом для OCR-шлюза;
+    повторная обработка меньших PDF сохраняет порядок страниц и ограничение
+    общего размера текста. Если не проходит даже одна страница — исходная
+    ошибка таймаута уходит в очередь для обычного retry.
+    """
+    try:
+        return await extract_remote(path, pages, max_text_bytes=max_text_bytes,
+                                    transport=transport, module=module)
+    except DocumentJobError as exc:
+        if str(exc) != "ocr_timeout" or pages <= 1:
+            raise
+
+    async def report(phase: str, note: str) -> None:
+        if progress is not None:
+            await progress(phase, note)
+
+    await report("ocr_remote_split", f"страницы {page_offset + 1}-{page_offset + pages} · деление после таймаута")
+
+    async def extract_range(
+        source: Path,
+        first: int,
+        last: int,
+        source_offset: int,
+        already_timed_out: bool = False,
+    ) -> dict:
+        expected = last - first + 1
+        with tempfile.TemporaryDirectory(prefix="prx_ocr_part_") as tmp:
+            part_path = Path(tmp) / "part.pdf"
+            count = await slice_pdf(source, part_path, first, last, limits=limits)
+            if count != expected:
+                raise PermanentJobError("ocr_incomplete")
+            absolute_first = source_offset + first
+            absolute_last = source_offset + last
+            await report("ocr_remote_part", f"страницы {absolute_first}-{absolute_last}")
+            try:
+                if already_timed_out:
+                    raise DocumentJobError("ocr_timeout")
+                result = await extract_remote(part_path, count, max_text_bytes=max_text_bytes,
+                                              transport=transport, module=module)
+            except DocumentJobError as exc:
+                if str(exc) != "ocr_timeout" or expected <= 1:
+                    raise
+                middle = first + expected // 2 - 1
+                await report("ocr_remote_split", f"страницы {absolute_first}-{absolute_last} · уменьшаю часть")
+                left_pages = middle - first + 1
+                child_offset = source_offset + first - 1
+                left = await extract_range(part_path, 1, left_pages, child_offset)
+                right = await extract_range(part_path, left_pages + 1, expected, child_offset)
+                text = bounded(left["text"] + "\n\n" + right["text"], max_text_bytes)
+                warnings = list(dict.fromkeys([*(left.get("warnings") or []), *(right.get("warnings") or [])]))
+                return {
+                    "text": text,
+                    "format": "markdown",
+                    "provider": "remote",
+                    "pages_total": expected,
+                    "pages_processed": int(left["pages_processed"]) + int(right["pages_processed"]),
+                    "warnings": warnings,
+                }
+
+            result["pages_processed"] = result.get("pages_processed") if type(result.get("pages_processed")) is int else count
+            result["pages_total"] = count
+            return result
+
+    return await extract_range(path, 1, pages, page_offset, already_timed_out=True)

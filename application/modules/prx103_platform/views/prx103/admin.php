@@ -9,7 +9,7 @@
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
 
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кабинет', '/dashboard'], ['Администрирование']],
+        'crumbs' => [['Кабинет', '/prx103_platform/dashboard'], ['Администрирование']],
         'title'  => 'Администрирование',
         'pill'   => ['prx103 · платформа', 'fa-gear'],
         'lead'   => 'Инструменты платформы и разделы управления сервисами. До 06.10.2026 эти ссылки заполняли группу «Платформа» в левой панели — теперь панель только навигация, управление живёт здесь.',
@@ -34,7 +34,7 @@
     <section class="mt-6" aria-labelledby="prx100-admin-health">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 id="prx100-admin-health" class="text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Состояние платформы</h2>
-            <form method="post" action="/admin" class="flex flex-wrap items-center gap-2">
+            <form method="post" action="/prx103_platform" class="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                 <button type="submit" name="act" value="queue_maintain" class="prx-btn-secondary prx-btn-sm"
                         title="Закрыть доставленные, но не закрытые задачи и разобрать зависшие (то же, что делает уборка очереди)">

@@ -148,7 +148,7 @@ check('очередь: шумное событие названо', strpos($html
 check('очередь: предупреждение о предохранителе есть', strpos($html, 'Предохранитель') !== FALSE, TRUE);
 check('очередь: в предупреждении счётчик и лимит', strpos($html, '121') !== FALSE && strpos($html, '120') !== FALSE, TRUE);
 check('очередь: канал назван по-человечески', strpos($html, 'Электронная почта') !== FALSE, TRUE);
-check('очередь: из предупреждения ведут к событиям', strpos($html, '/prx597/admin?tab=events') !== FALSE, TRUE);
+check('очередь: из предупреждения ведут к событиям', strpos($html, '/prx597_notifications/admin?tab=events') !== FALSE, TRUE);
 check('очередь: тихое событие без отметки «за час»', substr_count($html, 'за час:'), 1);
 check('очередь: имя события экранировано', strpos(prx597_admin_render('queue', NULL, [
     'feed_events' => [['event_alias' => '<img src=x>', 'c' => 1, 'c_hour' => 1, 'last_at' => '2026-10-16 10:00:00']],
@@ -167,8 +167,8 @@ check('отправка: журнал за сутки отдаёт код и т�
 check('лента: видно, кому и что ушло в колокольчик', strpos($html, 'В ленту за сутки (колокольчик)') !== FALSE && strpos($html, 'Объявление всем') !== FALSE, TRUE);
 check('лента: многострочный текст схлопнут в строку', strpos($html, 'Первая строка вторая строка') !== FALSE, TRUE);
 $html = prx597_admin_render('summary');
-check('сводка: «в очереди» ведёт на разбор очереди', strpos($html, '/prx597/admin?tab=queue#queue') !== FALSE, TRUE);
-check('сводка: отправленное ведёт к журналу каналов', strpos($html, '/prx597/admin?tab=queue#sent') !== FALSE, TRUE);
+check('сводка: «в очереди» ведёт на разбор очереди', strpos($html, '/prx597_notifications/admin?tab=queue#queue') !== FALSE, TRUE);
+check('сводка: отправленное ведёт к журналу каналов', strpos($html, '/prx597_notifications/admin?tab=queue#sent') !== FALSE, TRUE);
 check('сводка: лента за сутки показана отдельной цифрой', strpos($html, 'В ленту за сутки') !== FALSE, TRUE);
 // Автозаполнение: владелец просил убрать подсказки браузера во всех формах.
 $forms_total = 0; $forms_no_ac = 0; $fields_no_ac = []; $inputs_total = 0;
@@ -297,7 +297,7 @@ check('админ: настоящий автор в аудите, не из POST
 check('админ: нет внешней очереди', strpos(implode("\n", $db->queries), 'INSERT INTO "prx_597_outbox"') === FALSE, TRUE);
 check('админ: email_status none', strpos($sql, "'none'") !== FALSE, TRUE);
 check('админ: нет read_at — новое непрочитанное', strpos($sql, 'read_at') === FALSE, TRUE);
-check('админ: возврат на вкладку сообщения', strpos($c->location, '/prx597/admin?tab=message&flash=') === 0, TRUE);
+check('админ: возврат на вкладку сообщения', strpos($c->location, '/prx597_notifications/admin?tab=message&flash=') === 0, TRUE);
 check('админ: подтверждение получателя', strpos(urldecode($c->location), 'пользователя #7') !== FALSE, TRUE);
 $res = Service_Prx597_Notify::system_message('other@example.test', 'Тема', 'Текст', 5);
 check('точный email: второй адресат найден', $res['user_id'], 8);
@@ -323,7 +323,7 @@ $db->fail = FALSE; $db->insert_id = 0;
 check('нет RETURNING id: отказ', isset(Service_Prx597_Notify::system_message('7', 'Тема', 'Текст', 5)['error']), TRUE);
 $html = prx597_render('feed', Service_Prx597_Base::user_channels(), [], [[
     'id' => 81, 'event_alias' => 'system.admin_message', 'title' => '<img src=x>', 'body' => '<script>alert(1)</script>',
-    'href' => '/prx597', 'created_at' => '2026-10-15 12:00:00', 'read_at' => NULL,
+    'href' => '/prx597_notifications', 'created_at' => '2026-10-15 12:00:00', 'read_at' => NULL,
 ]]);
 check('получатель: подпись От системы', strpos($html, 'От системы') !== FALSE, TRUE);
 check('получатель: текст и заголовок экранированы', strpos($html, '&lt;script&gt;') !== FALSE && strpos($html, '&lt;img src=x&gt;') !== FALSE, TRUE);

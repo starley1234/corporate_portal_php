@@ -109,7 +109,7 @@ class Controller_Prx597_Unsub extends Controller
             .'<div class="mark '.$status.'" aria-hidden="true">'.$mark.'</div>'
             .'<h1>'.$title.'</h1><p>'.$text.'</p>'
             .'<div class="actions">'
-            .'<a class="button" href="'.$base.'/prx597?tab=settings">Настройки уведомлений</a>'
+            .'<a class="button" href="'.$base.'/prx597_notifications?tab=settings">Настройки уведомлений</a>'
             .'<a class="button" href="'.$base.'">На главную</a>'
             .'</div></main></body></html>';
 

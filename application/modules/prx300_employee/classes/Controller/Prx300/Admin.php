@@ -16,11 +16,11 @@ class Controller_Prx300_Admin extends Controller_Base
         }
         $this->set_title('Кадровые данные и структура холдинга');
         $this->set_module_nav([
-            ['title' => 'Структура', 'href' => '/prx300/admin', 'icon' => 'fas fa-sitemap'],
-            ['title' => 'Сотрудники', 'href' => '/prx300/admin/employees', 'icon' => 'fas fa-users'],
-            ['title' => 'Импорт', 'href' => '/prx300/admin/import', 'icon' => 'fas fa-file-import'],
-            ['title' => 'Мой профиль', 'href' => '/employee', 'icon' => 'fas fa-id-card'],
-            ['title' => 'Пользователи Auth', 'href' => '/prx595/admin', 'icon' => 'fas fa-user-gear', 'acl' => 'prx595.users.admin'],
+            ['title' => 'Структура', 'href' => '/prx300_employee/admin', 'icon' => 'fas fa-sitemap'],
+            ['title' => 'Сотрудники', 'href' => '/prx300_employee/admin/employees', 'icon' => 'fas fa-users'],
+            ['title' => 'Импорт', 'href' => '/prx300_employee/admin/import', 'icon' => 'fas fa-file-import'],
+            ['title' => 'Мой профиль', 'href' => '/prx300_employee', 'icon' => 'fas fa-id-card'],
+            ['title' => 'Пользователи Auth', 'href' => '/prx595_useradmin/admin', 'icon' => 'fas fa-user-gear', 'acl' => 'prx595.users.admin'],
         ]);
     }
 
@@ -59,7 +59,7 @@ class Controller_Prx300_Admin extends Controller_Base
             $id = (int) $this->request->post('id');
             Service_Prx300_Admin::save_organization($this->actor(), $this->request->post(), $id ?: NULL);
             return 'Организация сохранена';
-        }, '/prx300/admin');
+        }, '/prx300_employee/admin');
     }
 
     public function action_site()
@@ -68,7 +68,7 @@ class Controller_Prx300_Admin extends Controller_Base
             $id = (int) $this->request->post('id');
             Service_Prx300_Admin::save_site($this->actor(), $this->request->post(), $id ?: NULL);
             return 'Площадка сохранена';
-        }, '/prx300/admin');
+        }, '/prx300_employee/admin');
     }
 
     public function action_department()
@@ -77,7 +77,7 @@ class Controller_Prx300_Admin extends Controller_Base
             $id = (int) $this->request->post('id');
             Service_Prx300_Admin::save_department($this->actor(), $this->request->post(), $id ?: NULL);
             return 'Подразделение сохранено';
-        }, '/prx300/admin');
+        }, '/prx300_employee/admin');
     }
 
     public function action_employees()
@@ -156,8 +156,8 @@ class Controller_Prx300_Admin extends Controller_Base
         $this->_post(function () use ($id, &$saved_id) {
             $saved_id = Service_Prx300_Admin::save_employee($this->actor(), $this->request->post(), $id ?: NULL);
             return 'Профиль сотрудника сохранён';
-        }, '/prx300/admin/employees', function () use (&$saved_id, $id) {
-            return '/prx300/admin/employee/'.(int) ($saved_id ?: $id);
+        }, '/prx300_employee/admin/employees', function () use (&$saved_id, $id) {
+            return '/prx300_employee/admin/employee/'.(int) ($saved_id ?: $id);
         });
     }
 
@@ -170,7 +170,7 @@ class Controller_Prx300_Admin extends Controller_Base
                 $this->actor(), $employee_id, $this->request->post(), $identity_id ?: NULL
             );
             return 'Внешний идентификатор сохранён';
-        }, '/prx300/admin/employee/'.$employee_id);
+        }, '/prx300_employee/admin/employee/'.$employee_id);
     }
 
     public function action_identity_disable()
@@ -180,7 +180,7 @@ class Controller_Prx300_Admin extends Controller_Base
         $this->_post(function () use ($identity_id) {
             Service_Prx300_Identity::disable_identity($this->actor(), $identity_id);
             return 'Внешний идентификатор отключён';
-        }, '/prx300/admin/employee/'.$employee_id);
+        }, '/prx300_employee/admin/employee/'.$employee_id);
     }
 
     public function action_link_user()
@@ -195,7 +195,7 @@ class Controller_Prx300_Admin extends Controller_Base
                 (string) $this->request->post('note')
             );
             return 'Аккаунт сопоставлен с сотрудником';
-        }, '/prx300/admin/employee/'.$employee_id);
+        }, '/prx300_employee/admin/employee/'.$employee_id);
     }
 
     public function action_unlink_user()
@@ -206,12 +206,12 @@ class Controller_Prx300_Admin extends Controller_Base
                 $this->actor(), $employee_id, (string) $this->request->post('reason')
             );
             return 'Связь аккаунта и сотрудника отозвана';
-        }, '/prx300/admin/employee/'.$employee_id);
+        }, '/prx300_employee/admin/employee/'.$employee_id);
     }
 
     public function action_import()
     {
-        // Маршрут /prx300/admin/import/<id> — карточка пакета; без ID — загрузка.
+        // Маршрут /prx300_employee/admin/import/<id> — карточка пакета; без ID — загрузка.
         $id = (int) $this->request->param('id');
         if ($id > 0)
         {
@@ -248,8 +248,8 @@ class Controller_Prx300_Admin extends Controller_Base
                 (string) ($this->request->post('source_system') ?: 'hris')
             );
             return 'Пакет загружен и проверен. Применение — отдельным действием';
-        }, '/prx300/admin/import', function () use (&$batch_id) {
-            return '/prx300/admin/import/'.(int) $batch_id;
+        }, '/prx300_employee/admin/import', function () use (&$batch_id) {
+            return '/prx300_employee/admin/import/'.(int) $batch_id;
         });
     }
 
@@ -260,7 +260,7 @@ class Controller_Prx300_Admin extends Controller_Base
             $batch = Service_Prx300_Import::apply_batch($this->actor(), $id);
             return 'Пакет применён: создано '.$batch['created_count'].', обновлено '.$batch['updated_count']
                 .', пропущено '.$batch['skipped_count'];
-        }, '/prx300/admin/import/'.$id);
+        }, '/prx300_employee/admin/import/'.$id);
     }
 
     public function action_import_template()

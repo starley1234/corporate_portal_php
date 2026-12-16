@@ -798,9 +798,22 @@ body.sb-drawer-open { overflow: hidden; }
    работает и «Сохранить в PDF»); .prx-print-only — на экране область за кадром. */
 .prx-print-only { position: absolute; left: -10000px; top: 0; width: 100%; }
 @media print {
+    body:has(.prx-print-area) { background: #fff !important; color: #111827 !important; }
     body:has(.prx-print-area) * { visibility: hidden !important; }
-    .prx-print-area, .prx-print-area * { visibility: visible !important; }
-    .prx-print-area { position: absolute; left: 0; top: 0; width: 100%; }
+    .prx-print-area, .prx-print-area * { visibility: visible !important; color: #111827 !important; }
+    .prx-print-area {
+        position: absolute; left: 0; top: 0; width: 100%;
+        margin: 0 !important; padding: 0 !important; border: 0 !important;
+        background: #fff !important; color: #111827 !important; box-shadow: none !important;
+    }
+    /* OCR output uses screen-only white text on a dark code block. Browsers
+       usually omit background fills in print preview, so force a readable
+       foreground even when that background is suppressed. */
+    .prx-print-area pre {
+        max-height: none !important; overflow: visible !important;
+        background: transparent !important; color: #111827 !important;
+        white-space: pre-wrap !important; overflow-wrap: anywhere;
+    }
     .prx-print-area tr { break-inside: avoid; page-break-inside: avoid; }
 }
 .page-break { break-before: page; page-break-before: always; }

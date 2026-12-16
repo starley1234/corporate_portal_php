@@ -1,10 +1,10 @@
 <?php defined('SYSPATH') or die('No direct script access.'); ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-16 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Кадровые данные', '/prx300/admin'], ['Импорт']],
+        'crumbs' => [['Кадровые данные', '/prx300_employee/admin'], ['Импорт']],
         'title' => 'Импорт кадровых данных',
         'pill' => ['Delta · CSV', 'fa-file-import'],
-        'actions' => [['label' => 'Скачать шаблон CSV', 'href' => '/prx300/admin/import_template', 'icon' => 'fa-download', 'role' => 'secondary']],
+        'actions' => [['label' => 'Скачать шаблон CSV', 'href' => '/prx300_employee/admin/import_template', 'icon' => 'fa-download', 'role' => 'secondary']],
         'lead' => 'Сначала пакет только проверяется. Применение — отдельным действием и одной транзакцией: частично применённого импорта не будет.',
     ]); ?>
     <?php echo View::factory('partials/flash', ['flash' => $flash]); ?>
@@ -13,7 +13,7 @@
         <section class="prx-card">
             <h2 class="prx-h3 border-b border-gray-100 pb-3 dark:border-gray-700">Загрузить пакет</h2>
             <?php if ($can_import): ?>
-            <form method="post" action="/prx300/admin/import_upload" enctype="multipart/form-data" class="mt-4 space-y-4">
+            <form method="post" action="/prx300_employee/admin/import_upload" enctype="multipart/form-data" class="mt-4 space-y-4">
                 <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                 <div>
                     <label class="prx-label" for="import-source">Код системы-источника</label>
@@ -71,7 +71,7 @@
                     <td><?php if ($batch['status'] === 'applied'): ?><span class="prx-badge prx-badge-ok"><span class="prx-dot"></span>применён</span><?php elseif ($batch['status'] === 'validated'): ?><span class="prx-badge prx-badge-info"><span class="prx-dot"></span>проверен</span><?php elseif (in_array($batch['status'], ['rejected', 'failed'], TRUE)): ?><span class="prx-badge prx-badge-err"><span class="prx-dot"></span><?php echo HTML::chars($batch['status']); ?></span><?php else: ?><span class="prx-badge prx-badge-wait"><span class="prx-dot"></span><?php echo HTML::chars($batch['status']); ?></span><?php endif; ?></td>
                     <td><?php echo (int) $batch['valid_rows']; ?> валидных · <?php echo (int) $batch['error_rows']; ?> ошибок · <?php echo (int) $batch['skipped_count']; ?> пропущено</td>
                     <td><?php echo (int) $batch['created_count']; ?> создано · <?php echo (int) $batch['updated_count']; ?> обновлено</td>
-                    <td class="text-right"><a class="prx-btn-secondary prx-btn-sm" href="/prx300/admin/import/<?php echo (int) $batch['id']; ?>">Открыть</a></td>
+                    <td class="text-right"><a class="prx-btn-secondary prx-btn-sm" href="/prx300_employee/admin/import/<?php echo (int) $batch['id']; ?>">Открыть</a></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($batches)): ?><tr><td colspan="6" class="text-center text-gray-500 dark:text-gray-400">Пакетов пока нет.</td></tr><?php endif; ?>
