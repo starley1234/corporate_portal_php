@@ -59,6 +59,20 @@ class Service_Prx304_QuestionSet
         return $out;
     }
 
+    public function recent(Prx_Principal $principal, int $limit = 10): array
+    {
+        $owner = Policy_Prx304_QuestionSet::ownerId($principal);
+        $rows = Model_Prx304_QuestionSet::recent($owner, $limit);
+        foreach ($rows as &$row) {
+            $job = Service_Prx120_JobQueue::instance()->get((int) $row['job_id']);
+            $row['status'] = in_array($row['status'], ['succeeded','failed'], TRUE)
+                ? $row['status']
+                : (Prx120_JobOutcome::stopped_as($job) ?? ['pending' => 'queued', 'processing' => 'running', 'done' => 'succeeded'][$job['status'] ?? ''] ?? 'failed');
+        }
+        unset($row);
+        return $rows;
+    }
+
     public function read_input(int $id, int $attempt): array
     {
         $row = self::lease($id, $attempt); $bytes = Storage::read_owned((int) $row['source_file_id'], self::MODULE, (int) $this->config['max_upload_bytes'] + (int) $this->config['max_text_chars'] * 4);

@@ -904,8 +904,8 @@
     },
     {
       "name": "prx304_learning_home",
-      "uri": "prx304_learning",
-      "regex": "",
+      "uri": "prx304_learning(/<id>)",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
       "controller": "Prx304_Page",
       "action": "index",
       "module": "prx304_learning",
