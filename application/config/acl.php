@@ -25,6 +25,7 @@ return [
     'prx120.monitor' => ['admin'],
     'prx120.usage.admin' => ['admin'],
     'prx300.view' => ['login'],
+    'prx304.ui' => ['login'],
     'prx300.directory' => ['login'],
     'prx300.admin.view' => ['hr_viewer', 'hr_admin'],
     'prx300.manage' => ['hr_admin'],
