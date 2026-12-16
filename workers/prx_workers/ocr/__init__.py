@@ -14,7 +14,7 @@ from ..base import PermanentJobError
 from ..ocr_client import provider_name, tesseract_available
 from .page import tesseract_page
 from .probe import probe_pdf
-from .remote import extract_remote
+from .remote import extract_remote_resilient
 from .text import bounded
 
 # Минимум, без которого probe/нарезка падают KeyError, а не понятным кодом.
@@ -62,4 +62,14 @@ async def extract_pdf(path: Path, *, provider: str | None = None, limits: dict, 
             "page_texts": list(values),
         }
     await progress("ocr_remote")
-    return await extract_remote(path, probe["pages"], max_text_bytes=limits["max_text_bytes"], module=module)
+    # Как в prx395/prx396: если многостраничный пакет превышает таймаут OCR-
+    # шлюза, повторить распознавание меньшими диапазонами, а не терять весь
+    # документ. Таймаут одной страницы по-прежнему передаётся очереди как есть.
+    return await extract_remote_resilient(
+        path,
+        probe["pages"],
+        max_text_bytes=limits["max_text_bytes"],
+        limits=limits,
+        progress=progress,
+        module=module,
+    )
