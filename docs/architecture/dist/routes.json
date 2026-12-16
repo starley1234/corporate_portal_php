@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 197,
+  "count": 204,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -1477,6 +1477,69 @@
       "action": "index",
       "module": "prx400_specflow",
       "file": "application/modules/prx400_specflow/classes/Controller/Prx400/Ui.php"
+    },
+    {
+      "name": "prx412_example_api",
+      "uri": "prx412_example/api",
+      "regex": "",
+      "controller": "Prx412_Api",
+      "action": "index",
+      "module": "prx412_example",
+      "file": "application/modules/prx412_example/classes/Controller/Prx412/Api.php"
+    },
+    {
+      "name": "prx412_example_delete",
+      "uri": "prx412_example/delete/<id>",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx412_Page",
+      "action": "delete",
+      "module": "prx412_example",
+      "file": "application/modules/prx412_example/classes/Controller/Prx412/Page.php"
+    },
+    {
+      "name": "prx412_example",
+      "uri": "prx412_example",
+      "regex": "",
+      "controller": "Prx412_Page",
+      "action": "index",
+      "module": "prx412_example",
+      "file": "application/modules/prx412_example/classes/Controller/Prx412/Page.php"
+    },
+    {
+      "name": "prx413_selfcheck_run_view",
+      "uri": "prx413_selfcheck/run/<id>",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx413_Page",
+      "action": "view",
+      "module": "prx413_selfcheck",
+      "file": "application/modules/prx413_selfcheck/classes/Controller/Prx413/Page.php"
+    },
+    {
+      "name": "prx413_selfcheck_run",
+      "uri": "prx413_selfcheck/run",
+      "regex": "",
+      "controller": "Prx413_Page",
+      "action": "run",
+      "module": "prx413_selfcheck",
+      "file": "application/modules/prx413_selfcheck/classes/Controller/Prx413/Page.php"
+    },
+    {
+      "name": "prx413_selfcheck_settings",
+      "uri": "prx413_selfcheck/settings",
+      "regex": "",
+      "controller": "Prx413_Page",
+      "action": "settings",
+      "module": "prx413_selfcheck",
+      "file": "application/modules/prx413_selfcheck/classes/Controller/Prx413/Page.php"
+    },
+    {
+      "name": "prx413_selfcheck",
+      "uri": "prx413_selfcheck",
+      "regex": "",
+      "controller": "Prx413_Page",
+      "action": "index",
+      "module": "prx413_selfcheck",
+      "file": "application/modules/prx413_selfcheck/classes/Controller/Prx413/Page.php"
     },
     {
       "name": "prx447_specbench_worker_health",

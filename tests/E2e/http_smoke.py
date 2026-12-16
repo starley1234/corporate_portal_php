@@ -143,7 +143,8 @@ for path in ['/', '/prx110_catalog', '/prx103_platform/dashboard', '/prx103_plat
              '/prx208_events/list_events', '/prx300_employee', '/prx300_employee/directory',
              '/prx300_employee/admin', '/prx300_employee/admin/employees',
              '/prx300_employee/admin/employee/0', '/prx300_employee/admin/import',
-             '/prx300_employee/admin/import_template']:
+             '/prx300_employee/admin/import_template',
+             '/prx412_example', '/prx413_selfcheck']:
     pages[path] = request(path, 200)
 assert 'href="/prx112_portal_plan"' in pages['/prx110_catalog']
 # Старые короткие адреса отвечают постоянным редиректом, а не рендером.
@@ -172,6 +173,12 @@ finally:
     deleted = json.loads(request('/prx212_api/delete/' + str(upload['data']), 200,
                                  headers={'X-CSRF-Token': csrf_upload}, method='DELETE'))
     assert deleted['success']
+assert 'Пример модуля' in pages['/prx412_example']
+assert 'Правила программирования на платформе' in pages['/prx412_example']
+assert 'Проверить выбранные модули' in pages['/prx413_selfcheck']
+assert 'Какие модули проверять' in pages['/prx413_selfcheck']
+request('/prx413_selfcheck/run', 405)
+request('/prx413_selfcheck/run/999999999', 404)
 assert 'href="/prx218_module_manager/scanner"' in pages['/prx218_module_manager']
 assert 'id="runScannerBtn"' in request('/prx218_module_manager/scanner', 200)
 request('/prx218_module_manager/scanner/run', 405)
