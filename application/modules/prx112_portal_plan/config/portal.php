@@ -12,7 +12,7 @@ return ['domains' => [
         ['module' => 'prx301_onboarding', 'title' => 'Онбординг-трек', 'status' => 'planned'],
         ['module' => 'prx302_career', 'title' => 'Карьерный трек', 'status' => 'planned'],
         ['module' => 'prx303_performance', 'title' => 'Управление эффективностью', 'status' => 'planned'],
-        ['module' => 'prx304_learning', 'title' => 'Модуль обучения (LMS)', 'status' => 'planned'],
+        ['module' => 'prx304_learning', 'title' => 'Обучение и тестирование сотрудников', 'status' => 'active'],
         ['module' => 'prx305_benefits', 'title' => 'Каталог льгот', 'status' => 'planned'],
         ['module' => 'prx306_recognition', 'title' => 'Система признания', 'status' => 'planned'],
         ['module' => 'prx307_leave', 'title' => 'Отпуска и командировки', 'status' => 'planned'],

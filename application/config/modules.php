@@ -27,6 +27,8 @@ $modules = [
     'prx212_file_storage' => APPPATH.'modules/prx212_file_storage',
     'prx218_module_manager' => APPPATH.'modules/prx218_module_manager',
     'prx300_employee' => APPPATH.'modules/prx300_employee',
+    // HR learning API: question/test draft generation from text, PDF/OCR, and DOCX.
+    'prx304_learning' => APPPATH.'modules/prx304_learning',
     'prx395_document_extract' => APPPATH.'modules/prx395_document_extract',
     'prx396_pdf_chunks' => APPPATH.'modules/prx396_pdf_chunks',
     'prx397_invoice' => APPPATH.'modules/prx397_invoice',

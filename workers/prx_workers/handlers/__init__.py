@@ -41,6 +41,7 @@ REGISTRY = (
     ("prx400_specflow", "handler"),
     ("prx447_specbench", "handler"),
     ("prx452_helpdesk_classify", "handler"),
+    ("prx304_learning", "handler"),
 )
 
 # Условные каналы пробы пера: импортируются только при явном включении в PHP.

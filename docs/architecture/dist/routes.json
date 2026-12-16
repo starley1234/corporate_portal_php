@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 204,
+  "count": 208,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -874,6 +874,42 @@
       "action": "index",
       "module": "prx300_employee",
       "file": "application/modules/prx300_employee/classes/Controller/Prx300/Admin.php"
+    },
+    {
+      "name": "prx304_question_sets",
+      "uri": "api/v1/learning-question-sets(/<id>)",
+      "regex": "['id' => '[1-9][0-9]{0,17}']",
+      "controller": "Prx304_Api",
+      "action": "index",
+      "module": "prx304_learning",
+      "file": "application/modules/prx304_learning/classes/Controller/Prx304/Api.php"
+    },
+    {
+      "name": "prx304_worker_health",
+      "uri": "prx304_learning/worker/health",
+      "regex": "",
+      "controller": "Prx304_Worker",
+      "action": "health",
+      "module": "prx304_learning",
+      "file": "application/modules/prx304_learning/classes/Controller/Prx304/Worker.php"
+    },
+    {
+      "name": "prx304_worker",
+      "uri": "prx304_learning/worker/<id>/<action>",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}', 'action' => 'input|result',\n]",
+      "controller": "Prx304_Worker",
+      "action": "index",
+      "module": "prx304_learning",
+      "file": "application/modules/prx304_learning/classes/Controller/Prx304/Worker.php"
+    },
+    {
+      "name": "prx304_learning_home",
+      "uri": "prx304_learning",
+      "regex": "",
+      "controller": "Prx304_Page",
+      "action": "index",
+      "module": "prx304_learning",
+      "file": "application/modules/prx304_learning/classes/Controller/Prx304/Page.php"
     },
     {
       "name": "prx390_intake_api_file",

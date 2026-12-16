@@ -24,6 +24,7 @@ GATE_ENDPOINTS = {
     'application/modules/prx400_specflow/classes/Controller/Prx400/Worker.php',
     'application/modules/prx447_specbench/classes/Controller/Prx447/Worker.php',
     'application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Worker.php',
+    'application/modules/prx304_learning/classes/Controller/Prx304/Worker.php',
     'application/modules/prx597_notifications/classes/Controller/Prx597/Api.php',
 }
 ACL_BASE = 'application/modules/prx102_core/classes/Controller/Prx102/Base.php'
