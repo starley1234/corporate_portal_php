@@ -7,7 +7,7 @@
  */
 class Model_Prx412_Example
 {
-    /** Последние записи журнала. */
+    /** Последние записи журнала (для администратора). */
     public static function list_recent(int $limit = 50): array
     {
         return Prx_Db::select(
@@ -16,6 +16,18 @@ class Model_Prx412_Example
              ORDER BY id DESC
              LIMIT :limit',
             [':limit' => max(1, $limit)]);
+    }
+
+    /** Последние записи конкретного автора (фильтр в SQL по индексу). */
+    public static function list_by_author(int $created_by, int $limit = 50): array
+    {
+        return Prx_Db::select(
+            'SELECT id, note, created_by, created_at
+             FROM prx_412_examples
+             WHERE created_by = :created_by
+             ORDER BY id DESC
+             LIMIT :limit',
+            [':created_by' => $created_by, ':limit' => max(1, $limit)]);
     }
 
     /** Создание записи; возвращает id (0 — не создана). */

@@ -1,21 +1,34 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * Внутренний API модуля: тот же сотрудник, та же политика, JSON вместо HTML.
- * Это не внешний машинный контракт — для него был бы нужен ключ prx150
- * (/api/v1/…), а не сессия.
+ * Внутренний API модуля: тот же сотрудник, те же правила сервиса, JSON вместо HTML.
+ * Гостю отвечает 401 JSON (не HTML-страницей). Это не внешний машинный
+ * контракт — для него нужен ключ prx150 (`/api/v1/…`), а не сессия.
  */
 class Controller_Prx412_Api extends Controller_Base
 {
     public $auto_render = FALSE;
+    protected $auth_required = FALSE;
 
     public function action_index()
     {
-        $this->actor()->require('prx412.view');
+        if ( ! $this->_current_user)
+        {
+            $this->_json_response(['error' => 'unauthorized'], 401);
+            return;
+        }
 
         if ($this->request->method() !== Request::GET)
         {
-            throw (HTTP_Exception::factory(405))->allowed('GET');
+            $this->response->headers('Allow', 'GET');
+            $this->_json_response(['error' => 'method_not_allowed'], 405);
+            return;
+        }
+
+        if ( ! $this->actor()->can('prx412.view'))
+        {
+            $this->_json_response(['error' => 'forbidden'], 403);
+            return;
         }
 
         try

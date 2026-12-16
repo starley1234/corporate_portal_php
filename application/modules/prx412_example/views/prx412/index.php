@@ -12,35 +12,35 @@
  * Разметка — page-kit и компоненты `.prx-*` (docs/DESIGN-SYSTEM.md).
  */
 $ex_files = [
+    ['AGENTS.md', 'памятка модуля: назначение, контракты, проверки', 'Читается перед правкой, обновляется вместе с контрактом'],
     ['config/prx_module.php', 'манифест: id, slug, права, href, api', 'Модуль объявляет себя сам; схему проверяет manifest_check'],
-    ['init.php', 'маршруты `/prx412_example…`', 'URL = префикс + слаг; внешний API жил бы на `/api/v1/…`'],
+    ['init.php', 'два общих маршрута `/prx412_example…`', 'Без отдельного маршрута на каждое действие; внешний API — на `/api/v1/…`'],
     ['classes/Controller/Prx412/Page.php', 'тонкий контроллер: require → Service → View', 'Ни SQL, ни правил доступа в контроллере'],
-    ['classes/Controller/Prx412/Api.php', 'внутренний JSON, тот же actor', 'Страница и API не расходятся в правах'],
-    ['classes/Service/Prx412/Example.php', 'валидация, права, транзакция, событие', 'Логика — один сценарий на файл'],
-    ['classes/Policy/Prx412/Example.php', 'объектные правила: админ или автор записи', '«Можно ли эту запись» — отдельный вопрос от RBAC'],
-    ['classes/Model/Prx412/Example.php', 'по одному запросу на метод, только `:param`', 'SQL не смешивается с логикой (Д8)'],
-    ['classes/Prx412/Error.php', 'ошибка модуля: HTTP-код и понятный текст', 'Ошибки не глушим и не превращаем в 500'],
+    ['classes/Controller/Prx412/Api.php', 'внутренний JSON, тот же actor, 401 гостю', 'Страница и API не расходятся в правах'],
+    ['classes/Service/Prx412/Example.php', 'валидация, права, владение, транзакция, событие', 'Один сценарий на файл; простая проверка «автор или админ» — прямо здесь'],
+    ['classes/Model/Prx412/Example.php', 'по одному запросу на метод, только `:param`', 'SQL не смешивается с логикой (Д8); фильтр автора — в SQL'],
+    ['classes/Prx412/Error.php', 'ошибка модуля на базе `Prx_DomainError`', 'Стабильный код + HTTP-статус + детали (Д4)'],
     ['migrations_pg/pgMigration_Prx_412_001_Example.php', 'таблица `prx_412_examples`', 'Своя схема, идемпотентно, после релиза не меняется'],
     ['views/prx412/index.php', 'страница из page-kit', 'Один дизайн-язык: `.prx-*`, dark mode, мобильные'],
-    ['tests/Contracts/prx412_example.php', 'контракт без БД', 'Проверка модуля в `make test-contracts`'],
-    ['tests/Unit/Prx412ExampleTest.php', 'политика: гость, чужой, автор', 'Каждое правило доступа имеет тест'],
+    ['tests/Contracts/prx412_example.php', 'контракт сервиса без БД', 'Проверка в `make test-contracts`'],
+    ['tests/Unit/Prx412ExampleTest.php', 'подключение, маршруты, сервис', 'Каждое правило доступа имеет тест'],
 ];
 
 $ex_flow = [
     ['Браузер', 'Форма с полем `csrf` отправляет `POST /prx412_example`.'],
     ['Prx_PostGuard', 'База контроллера проверяет токен до действия. Без него — отказ, а не тихая запись.'],
     ['Контроллер', '`$this->actor()->require(\'prx412.view\')` — RBAC страницы.'],
-    ['Сервис', '`Service_Prx412_Example::add()` проверяет вход и право `prx412.manage`.'],
-    ['Модель', '`Model_Prx412_Example::insert_one()` — один INSERT через `Prx_Db` с `:param`.'],
-    ['Событие', '`Event::publish(\'prx412.example.created\', [\'example_id\' => $id], $actor->id())`.'],
+    ['Сервис', '`Service_Prx412_Example::add()` проверяет `prx412.manage`, UTF-8, пустоту и длину.'],
+    ['Модель', '`Model_Prx412_Example::insert_one()` — один INSERT через `Prx_Db` с `:param` в транзакции.'],
+    ['Событие', 'После коммита: `Event::publish(\'prx412.example.created\', [\'example_id\' => $id], $actor->id())`.'],
     ['Ответ', '`303` на `GET` и `View::factory(\'prx412/index\')` — PRG, без дубля при обновлении.'],
 ];
 
 $ex_rules = [
     ['fa-fingerprint', 'Один префикс', 'Папка `prx412_example`, классы `Service_Prx412_*`, таблицы `prx_412_*`, права `prx412.*`, переменные `PRX412_*`, URL `/prx412_example`. ID модуля не переиспользуется.'],
     ['fa-database', 'Своя схема', 'Миграции только в `migrations_pg/` и только для своих таблиц. Чужие таблицы не читаются — только публичный сервис владельца, событие или очередь.'],
-    ['fa-lock', 'Один путь доступа', 'RBAC — `$this->actor()->require(\'prx412.view\')`; запись — политика модуля (`Prx_Policy`). Массив прав из контроллера в сервис не передаётся, скрытая кнопка защитой не считается.'],
-    ['fa-layer-group', 'Слои не смешиваются', 'SQL — в Model (один метод = один запрос, `:param`). Валидация, права, транзакции — в Service. HTTP-коды — в контроллере и политике.'],
+    ['fa-lock', 'Один путь доступа', 'RBAC — `$this->actor()->require(\'prx412.view\')` / `prx412.manage`. В маленьком модуле простая проверка «автор или админ» живёт прямо в сервисе; когда правил много (организация, подразделение, ключи `prx150`) — выносите их в `classes/Policy/` на базе `Prx_Policy`.'],
+    ['fa-layer-group', 'Слои не смешиваются', 'SQL — в Model (один метод = один запрос, `:param`). Валидация, права, транзакции — в Service. Ошибка модуля наследует `Prx_DomainError` (Д4), текст для человека мапит контроллер.'],
     ['fa-shield-halved', 'Изменение — только POST + CSRF', '`Prx_PostGuard` проверяет токен глобально: дублировать проверку в контроллере не нужно. Вежливые GET-ссылки ничего не меняют.'],
     ['fa-bolt', 'Интеграции — через фасады', 'Файлы — `Storage::`, события — `Event::publish()`, уведомления — `prx597`. Прямой вызов чужого сервиса и чужая ORM-модель запрещены.'],
     ['fa-hourglass-half', 'Долго — в очередь', 'LLM, OCR и всё, что дольше запроса, уходит в `prx120_jobs`; канал объявляется в манифесте, обработчик — в `workers/prx_workers/handlers/`.'],
@@ -98,7 +98,7 @@ $ex_more = [
             <div class="prx-card">
                 <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400"><i class="fas fa-lock text-blue-600 dark:text-blue-400" aria-hidden="true"></i>Доступ</p>
                 <h3 class="prx-h3 mt-2">Запрещено по умолчанию</h3>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Кто действует — <code>$this->actor()</code>. Можно ли эту запись — политика модуля. POST без токена не проходит глобально.</p>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Кто действует — <code>$this->actor()</code>. Доступ к записи — в сервисе (или в <code>Prx_Policy</code>, когда правил много). POST без токена не проходит глобально.</p>
             </div>
             <div class="prx-card">
                 <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400"><i class="fas fa-arrows-split-up-and-left text-blue-600 dark:text-blue-400" aria-hidden="true"></i>Связи</p>
@@ -153,13 +153,13 @@ $ex_more = [
                 <div class="prx-card mt-3">
                     <p class="text-sm text-gray-700 dark:text-gray-200">Заметка пишется в таблицу <code>prx_412_examples</code> от вашего имени. Вы видите свои записи, администратор — все. Удаление доступно автору и администратору, чужая запись отвечает 404.</p>
                     <?php if ($can_manage): ?>
-                    <form method="post" action="/prx412_example" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <form method="post" action="/prx412_example" class="mt-4">
                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
-                        <div class="min-w-0 flex-1">
-                            <label class="prx-label" for="ex-note">Заметка</label>
-                            <input class="prx-input mt-1 w-full" id="ex-note" name="note" type="text" maxlength="<?php echo (int) $max_note; ?>" value="<?php echo HTML::chars($note); ?>" placeholder="Например: проверил модуль после обновления">
+                        <label class="prx-label" for="ex-note">Заметка</label>
+                        <div class="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <input class="prx-input min-w-0 flex-1" id="ex-note" name="note" type="text" maxlength="<?php echo (int) $max_note; ?>" value="<?php echo HTML::chars($note); ?>" placeholder="Например: проверил модуль после обновления">
+                            <button class="prx-btn-cta" type="submit"><i class="fas fa-plus mr-1" aria-hidden="true"></i>Добавить</button>
                         </div>
-                        <button class="prx-btn-cta" type="submit"><i class="fas fa-plus mr-1" aria-hidden="true"></i>Добавить</button>
                     </form>
                     <p class="prx-hint mt-2">До <?php echo (int) $max_note; ?> символов. Пустая заметка — ошибка 400, а не «тихо ничего не произошло».</p>
                     <?php else: ?>
@@ -185,7 +185,8 @@ $ex_more = [
                                 <td class="tabular-nums text-gray-500 dark:text-gray-400"><?php echo (int) $row['id']; ?></td>
                                 <td class="text-gray-800 dark:text-gray-100"><?php echo HTML::chars((string) $row['note']); ?></td>
                                 <td class="tabular-nums text-gray-500 dark:text-gray-400">#<?php echo (int) $row['created_by']; ?></td>
-                                <td class="whitespace-nowrap text-gray-500 dark:text-gray-400"><?php echo HTML::chars(date('d.m.Y H:i', strtotime((string) $row['created_at']))); ?></td>
+                                <?php $ex_ts = strtotime((string) $row['created_at']); ?>
+                                <td class="whitespace-nowrap text-gray-500 dark:text-gray-400"><?php echo $ex_ts !== FALSE ? HTML::chars(date('d.m.Y H:i', $ex_ts)) : '—'; ?></td>
                                 <td class="text-right">
                                     <?php if ($can_manage): ?>
                                     <form method="post" action="/prx412_example/delete/<?php echo (int) $row['id']; ?>">
@@ -246,7 +247,7 @@ $ex_more = [
                 <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-gray-700 dark:text-gray-200">
                     <li>Свободный ID и слаг: <code>make new-module id=… slug=… name="…"</code>.</li>
                     <li>Своя таблица в <code>migrations_pg/</code>, затем <code>make migrate</code>.</li>
-                    <li>Model — запросы, Service — сценарий, Policy — доступ к записи.</li>
+                    <li>Model — запросы, Service — сценарий и доступ к записи (при сложных правилах — Policy).</li>
                     <li>Подключить в <code>application/config/modules.php</code>, права — в <code>config/acl.php</code>.</li>
                     <li><code>make check</code> и <code>make test-contracts</code>; затем добавить модуль в самопроверку.</li>
                 </ol>
