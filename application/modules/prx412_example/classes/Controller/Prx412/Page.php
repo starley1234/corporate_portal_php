@@ -3,9 +3,9 @@
 /**
  * Страница модуля: документация и живой пример.
  *
- * Контроллер тонкий: `actor()->require()` → сервис → View. SQL, права на
- * запись и событие живут в Service/Policy/Model, CSRF уже проверил
- * Prx_PostGuard в Controller_Prx102_Base::before().
+ * Контроллер тонкий: `actor()->require()` → сервис → View. SQL, проверка
+ * владения и событие живут в Service/Model, CSRF уже проверил Prx_PostGuard
+ * в Controller_Prx102_Base::before().
  */
 class Controller_Prx412_Page extends Controller_Base
 {
@@ -44,7 +44,12 @@ class Controller_Prx412_Page extends Controller_Base
             catch (Prx412_Error $e)
             {
                 $this->response->status($e->getCode());
-                $error = $e->getMessage();
+                $error = $this->error_text($e);
+            }
+            catch (HTTP_Exception $e)
+            {
+                // 403 при отсутствии prx412.manage отдаём как есть, а не как 503.
+                throw $e;
             }
             catch (Throwable $e)
             {
@@ -75,19 +80,18 @@ class Controller_Prx412_Page extends Controller_Base
         }
 
         $this->template->content = View::factory('prx412/index', [
-            'rows'        => $rows,
+            'rows'          => $rows,
             'storage_error' => $storage_error,
-            'error'       => $error,
-            'notice'      => $notice,
-            'note'        => $method === Request::POST ? (string) $this->request->post('note') : '',
-            'csrf'        => Security::token(),
-            'max_note'    => Service_Prx412_Example::MAX_NOTE_CHARS,
-            'can_manage'  => $this->actor()->can('prx412.manage'),
-            'can_check'   => $this->actor()->can('prx413.view'),
+            'error'         => $error,
+            'notice'        => $notice,
+            'note'          => $method === Request::POST ? (string) $this->request->post('note') : '',
+            'csrf'          => Security::token(),
+            'max_note'      => Service_Prx412_Example::MAX_NOTE_CHARS,
+            'can_manage'    => $this->actor()->can('prx412.manage'),
         ]);
     }
 
-    /** Удаление записи — только POST; взвод кнопки делает data-prx-arm в app.js. */
+    /** Удаление записи — только POST; права проверяет Service_Prx412_Example::remove(). */
     public function action_delete()
     {
         if ($this->request->method() !== Request::POST)
@@ -101,7 +105,7 @@ class Controller_Prx412_Page extends Controller_Base
         }
         catch (HTTP_Exception $e)
         {
-            // 403/404 политики — как есть; остальное означает недоступную БД.
+            // 403/404 отдаём как есть; остальное означает недоступную БД.
             throw $e;
         }
         catch (Throwable $e)
@@ -111,5 +115,15 @@ class Controller_Prx412_Page extends Controller_Base
         }
 
         HTTP::redirect('/prx412_example?deleted=1', 303);
+    }
+
+    private function error_text(Prx412_Error $e): string
+    {
+        return match ($e->getMessage()) {
+            'invalid_utf8'  => 'Заметка содержит некорректные символы UTF-8.',
+            'empty_note'    => 'Заметка не может быть пустой.',
+            'note_too_long' => 'Заметка длиннее '.Service_Prx412_Example::MAX_NOTE_CHARS.' символов.',
+            default         => 'Проверьте корректность заметки.',
+        };
     }
 }
