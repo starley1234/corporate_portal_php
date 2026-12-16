@@ -16,7 +16,28 @@ return [
     'audience' => 'admin',
     'acl' => 'prx391.view',
     'keywords' => 'реестр документов карточка входящего корреспондент реквизиты номер дата',
-    'api' => ['/prx391_documents/api/health'],
+    'api' => [
+        '/prx391_documents/api/health',
+        '/api/v1/incoming-documents',
+        '/api/v1/incoming-documents/{id}',
+    ],
+    'api_scopes' => [
+        'prx391.read' => [
+            'title' => 'Чтение реестра входящих',
+            'description' => 'Просмотр списка и карточки в организации ключа; только грифы public/internal и базовые поля',
+            'rate_limit' => 60,
+        ],
+        'prx391.read_all' => [
+            'title' => 'Глобальный доступ к реестру входящих',
+            'description' => 'Разрешает ключу без organization_id читать документы всех организаций и legacy-записи без организации; всегда выдаётся отдельно администратором',
+            'rate_limit' => 30,
+        ],
+        'prx391.read_sensitive' => [
+            'title' => 'Чтение чувствительных полей реестра',
+            'description' => 'Дополнительно разрешает грифы personal/commercial и поля отправителя/сводки; выдаётся только по отдельному решению администратора',
+            'rate_limit' => 30,
+        ],
+    ],
 
     'notify' => [
         'events' => [

@@ -1,0 +1,178 @@
+openapi: 3.1.0
+info:
+  title: PRX incoming documents read API
+  version: 1.0.0
+  description: >-
+    Read-only allowlist view of incoming-document registry cards. Requires
+    prx150 scopes prx391.read plus organization-bound access; prx391.read_all
+    and prx391.read_sensitive are separate, independently granted capabilities.
+    Archived documents are never returned. Source email text, files, history and
+    attachment IDs are not exposed.
+servers:
+  - url: https://portal.example
+security:
+  - ApiKey: []
+paths:
+  /api/v1/incoming-documents:
+    get:
+      operationId: listIncomingDocuments
+      summary: List incoming documents visible to this key
+      x-required-scope: prx391.read
+      parameters:
+        - name: q
+          in: query
+          description: Literal substring search over base fields; sender name is searched only with prx391.read_sensitive.
+          schema: {type: string, maxLength: 100}
+        - name: status
+          in: query
+          description: Archived status is not available through this API.
+          schema:
+            type: string
+            enum: [new, in_review, in_work, on_hold, closed]
+        - name: type
+          in: query
+          schema: {type: string, pattern: '^[a-z0-9_-]{1,40}$'}
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100000, default: 1}
+        - name: per_page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 40}
+      responses:
+        '200':
+          description: Allowlist projection of visible, non-archived documents.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentList'}
+        '400':
+          description: invalid_filter.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          description: >-
+            forbidden / organization_required, or key revoked/expired. A key
+            without organization_id must separately have prx391.read_all.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '429':
+          description: rate_limited.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '503':
+          description: service_unavailable.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  /api/v1/incoming-documents/{id}:
+    get:
+      operationId: getIncomingDocument
+      summary: Get one visible incoming document
+      x-required-scope: prx391.read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Same allowlist projection as the list endpoint.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Document'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          description: forbidden / organization_required, or key revoked/expired.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '404':
+          description: not_found — unknown, archived, foreign-organization or hidden sensitivity.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '429':
+          description: rate_limited.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+        '503':
+          description: service_unavailable.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+components:
+  securitySchemes:
+    ApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: prx_<64 hex characters>
+      description: >-
+        prx150 key. Required scope prx391.read. Organization is taken from the
+        key record, never from query parameters.
+  responses:
+    Unauthorized:
+      description: Missing or unknown API key.
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    MethodNotAllowed:
+      description: method_not_allowed; only GET is accepted.
+      headers:
+        Allow:
+          schema: {type: string, const: GET}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    DocumentList:
+      type: object
+      additionalProperties: false
+      required: [items, page, per_page, total, pages]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Document'}
+        page: {type: integer, minimum: 1}
+        per_page: {type: integer, minimum: 1, maximum: 100}
+        total: {type: integer, minimum: 0}
+        pages: {type: integer, minimum: 1}
+    Document:
+      type: object
+      additionalProperties: false
+      required: [id, reg_no, subject, type_code, type_title, correspondent_name, received_at, deadline_at, deadline_source, status, priority, sensitivity, risk_level, updated_at]
+      properties:
+        id: {type: integer, minimum: 1}
+        reg_no: {type: string}
+        subject: {type: string}
+        type_code: {type: [string, 'null']}
+        type_title: {type: [string, 'null']}
+        correspondent_name: {type: [string, 'null']}
+        received_at: {type: string}
+        deadline_at: {type: [string, 'null']}
+        deadline_source: {type: [string, 'null']}
+        status:
+          type: string
+          enum: [new, in_review, in_work, on_hold, closed]
+        priority: {type: string}
+        sensitivity:
+          type: string
+          enum: [public, internal, personal, commercial]
+        risk_level: {type: [string, 'null']}
+        updated_at: {type: string}
+        # Present only when the key also has prx391.read_sensitive.
+        correspondent_inn: {type: [string, 'null']}
+        correspondent_email: {type: [string, 'null']}
+        sender_name: {type: [string, 'null']}
+        sender_email: {type: [string, 'null']}
+        sender_inn: {type: [string, 'null']}
+        outbound_no: {type: [string, 'null']}
+        outbound_date: {type: [string, 'null'], format: date}
+        contract_no: {type: [string, 'null']}
+        amount: {type: [string, 'null'], pattern: '^-?[0-9]+(\.[0-9]{1,2})?$'}
+        currency: {type: [string, 'null']}
+        deadline_hint_days: {type: [integer, 'null']}
+        deadline_hint_unit: {type: [string, 'null']}
+        summary: {type: [string, 'null']}
+        assignee_id: {type: [integer, 'null']}
+        assignee_role: {type: [string, 'null']}
+        department: {type: [string, 'null']}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code]
+          properties:
+            code: {type: string}
+            details:
+              type: object
+              additionalProperties: true

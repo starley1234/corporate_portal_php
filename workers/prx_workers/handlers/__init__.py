@@ -41,6 +41,7 @@ REGISTRY = (
     ("prx400_specflow", "handler"),
     ("prx447_specbench", "handler"),
     ("prx452_helpdesk_classify", "handler"),
+    ("prx406_spare_parts", "handler"),
     ("prx304_learning", "handler"),
 )
 

@@ -7,7 +7,13 @@
  * после остановки записи (см. docs/ENVIRONMENT.md).
  */
 
+$organization_raw = trim((string) getenv('PRX390_ORGANIZATION_ID'));
+$organization_id = preg_match('/\A[1-9][0-9]{0,8}\z/', $organization_raw) ? (int) $organization_raw : NULL;
+
 return [
+    // Folder scans use this explicit tenant mapping. Manual UI uploads prefer
+    // the authenticated actor's organization and fall back to this value.
+    'organization_id' => $organization_id,
     'inbox_dir'       => Storage_Path::relocate_legacy(getenv('PRX390_INBOX_DIR') ?: 'storage/docflow/inbox'),
     'processed_dir'   => Storage_Path::relocate_legacy(getenv('PRX390_PROCESSED_DIR') ?: 'storage/docflow/processed'),
     'duplicates_dir'  => Storage_Path::relocate_legacy(getenv('PRX390_DUPLICATES_DIR') ?: 'storage/docflow/duplicates'),

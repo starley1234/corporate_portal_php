@@ -69,6 +69,7 @@ $pages = [
     '/prx212_file_storage/upload', '/prx212_file_storage/settings',
     '/prx218_module_manager/scanner', '/prx113_favorites',
     '/prx390_intake', '/prx391_documents', '/prx392_analysis', '/prx393_workflow',
+    '/prx406_spare_parts', '/prx406_spare_parts/settings',
 ];
 foreach ($pages as $uri)
 {
@@ -175,6 +176,10 @@ foreach ($post_keeps as $uri => $expect)
 $api_keeps = [
     '/prx115/api/search', '/prx218/api/modules', '/prx597/api/unread',
     '/employee/api/me', '/prx110/api/favorites', '/prx390/api/health',
+    '/api/v1/incoming-documents', '/api/v1/incoming-documents/17',
+    '/api/v1/spare-parts-requests', '/api/v1/spare-parts-requests/17',
+    '/prx406_spare_parts/worker/17/input', '/prx406_spare_parts/worker/17/result',
+    '/prx406_spare_parts/worker/health', '/prx406_spare_parts/status/17',
 ];
 foreach ($api_keeps as $uri)
 {

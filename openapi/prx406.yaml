@@ -1,0 +1,310 @@
+openapi: 3.1.0
+info:
+  title: PRX spare-parts request extraction
+  version: 1.0.0
+  description: >-
+    Asynchronous extraction of explicit facts from a spare-parts request email.
+    Requires a prx150 API key with prx406.parse. Jobs and results are private to
+    the creating key. The parser does not create a purchase order or select a supplier.
+servers:
+  - url: https://portal.example
+security:
+  - ApiKey: []
+paths:
+  /api/v1/spare-parts-requests:
+    post:
+      operationId: submitSparePartsRequest
+      summary: Queue an email for structured extraction
+      description: >-
+        Input is stored in private prx212 storage. The task pins the currently
+        active immutable prompt/schema version. Text and result expire according
+        to PRX406_TTL_HOURS (default 24 hours).
+      x-required-scope: prx406.parse
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: >-
+            1–128 characters [A-Za-z0-9._:-]. Same normalized text and same
+            pinned profile version returns the original job_id; a different
+            request under the same key returns 409.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9._:-]+$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+            example:
+              text: >-
+                Добрый день. Просим поставить 2 подшипника 6205 для насоса
+                НЦ-50. Срок — до 15 января.
+      responses:
+        '202':
+          description: Task queued, or an idempotent replay of the same task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+              example:
+                job_id: 347
+                status: queued
+                status_url: /api/v1/spare-parts-requests/347
+        '400':
+          description: >-
+            invalid_json, invalid_request, invalid_idempotency_key, text_required,
+            invalid_encoding.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '409':
+          description: idempotency_conflict or idempotency_key_expired.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '413':
+          description: content_too_large or request_too_large; text is never silently truncated.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '415':
+          description: json_required.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '429':
+          description: rate_limited or budget_exceeded.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503':
+          description: worker_not_configured, storage_unavailable or service_unavailable.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/spare-parts-requests/{job_id}:
+    get:
+      operationId: getSparePartsRequest
+      summary: Get task status and result
+      description: >-
+        Only the creating API key can read the task. A foreign, unknown or
+        expired job_id returns the same 404 not_found response.
+      x-required-scope: prx406.parse
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Poll until status is succeeded, failed or canceled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatus'
+              examples:
+                running:
+                  value:
+                    job_id: 347
+                    status: running
+                    attempt: 1
+                    profile_version: 1
+                    result: null
+                    expires_at: '2026-12-17T12:00:00+00:00'
+                succeeded:
+                  value:
+                    job_id: 347
+                    status: succeeded
+                    attempt: 1
+                    profile_version: 1
+                    result:
+                      requester: {organization: null, contact_person: null, email: null, phone: null}
+                      subject: null
+                      items:
+                        - {part_name: Подшипник, part_number: '6205', manufacturer: null, equipment: 'насос НЦ-50', quantity: 2, unit: null, details: null, source_quote: '2 подшипника 6205 для насоса НЦ-50'}
+                      requested_delivery_date: 'до 15 января'
+                      clarifications: []
+                    expires_at: '2026-12-17T12:00:00+00:00'
+                failed:
+                  value:
+                    job_id: 347
+                    status: failed
+                    attempt: 2
+                    profile_version: 1
+                    result: null
+                    error: {code: invalid_result}
+                    expires_at: '2026-12-17T12:00:00+00:00'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: not_found — unknown, expired or owned by another key.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '503':
+          description: service_unavailable or result_unavailable.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  securitySchemes:
+    ApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: prx_<64 hex characters>
+      description: prx150 API key; requires scope prx406.parse.
+  responses:
+    Unauthorized:
+      description: Missing or unknown API key.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Forbidden:
+      description: Missing scope, revoked key or expired key.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    MethodNotAllowed:
+      description: method_not_allowed; check the Allow response header.
+      headers:
+        Allow:
+          schema: {type: string}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    SubmitRequest:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200000
+          description: >-
+            UTF-8 email/request text. Deployment limit defaults to 100000 Unicode
+            characters and can be lower than the transport-body limit.
+    Accepted:
+      type: object
+      additionalProperties: false
+      required: [job_id, status, status_url]
+      properties:
+        job_id: {type: integer, minimum: 1}
+        status: {const: queued}
+        status_url: {type: string}
+    JobStatus:
+      type: object
+      additionalProperties: false
+      required: [job_id, status, attempt, profile_version, result, expires_at]
+      properties:
+        job_id: {type: integer, minimum: 1}
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed, canceled]
+        attempt: {type: integer, minimum: 0}
+        profile_version: {type: integer, minimum: 1}
+        result:
+          oneOf:
+            - {$ref: '#/components/schemas/SparePartsLetter'}
+            - {type: 'null'}
+        error:
+          $ref: '#/components/schemas/JobError'
+        expires_at:
+          type: string
+          format: date-time
+    SparePartsLetter:
+      type: object
+      additionalProperties: false
+      required: [requester, subject, items, requested_delivery_date, clarifications]
+      properties:
+        requester:
+          type: object
+          additionalProperties: false
+          required: [organization, contact_person, email, phone]
+          properties:
+            organization: {type: [string, 'null']}
+            contact_person: {type: [string, 'null']}
+            email: {type: [string, 'null']}
+            phone: {type: [string, 'null']}
+        subject: {type: [string, 'null']}
+        items:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [part_name, part_number, manufacturer, equipment, quantity, unit, details, source_quote]
+            properties:
+              part_name: {type: string}
+              part_number: {type: [string, 'null']}
+              manufacturer: {type: [string, 'null']}
+              equipment: {type: [string, 'null']}
+              quantity:
+                type: [number, 'null']
+                minimum: 0
+              unit: {type: [string, 'null']}
+              details: {type: [string, 'null']}
+              source_quote: {type: [string, 'null']}
+        requested_delivery_date: {type: [string, 'null']}
+        clarifications:
+          type: array
+          maxItems: 30
+          items: {type: string}
+    JobError:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code:
+          type: string
+          enum:
+            - invalid_result
+            - result_too_large
+            - llm_config
+            - llm_unavailable
+            - file_unavailable
+            - profile_unavailable
+            - input_too_large
+            - worker_auth
+            - worker_config
+            - worker_endpoint_unavailable
+            - lease_lost
+            - invalid_attempt
+            - method_not_allowed
+            - job_canceled
+            - worker_lost
+            - worker_crash_loop
+            - job_timeout
+            - job_failed
+            - job_unavailable
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code]
+          properties:
+            code: {type: string}
+            details:
+              type: object
+              additionalProperties: true

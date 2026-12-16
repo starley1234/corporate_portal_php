@@ -203,8 +203,18 @@ def check_module(path: Path, hrefs: dict[str, str], keys: set[str]) -> None:
             fail(f'{name}: scope {scope_text!r}: `rate_limit` — целое ≥ 1')
 
 
+def register_unique_id(module: str, module_id: int, ids: dict[int, str]) -> None:
+    """Reject an ID reused by any module/platform manifest."""
+    previous = ids.get(module_id)
+    if previous is not None:
+        fail(f'{module}: `id` = {module_id} уже занят модулем {previous}')
+    else:
+        ids[module_id] = module
+
+
 def main() -> int:
     hrefs: dict[str, str] = {}
+    ids: dict[int, str] = {}
     keys = acl_keys()
     manifests = sorted(MODULES.glob('*/config/prx_module.php'))
     if not manifests:
@@ -221,6 +231,9 @@ def main() -> int:
 
     for path in manifests:
         check_module(path, hrefs, keys)
+        manifest = read_config(path)
+        if text(manifest.get('kind') or 'module') != 'library' and isinstance(manifest.get('id'), int):
+            register_unique_id(path.parent.parent.name, int(manifest['id']), ids)
 
     if '--json' in sys.argv:
         print(json.dumps({'ok': not ERRORS, 'errors': ERRORS, 'warnings': WARNINGS}, ensure_ascii=False, indent=2))

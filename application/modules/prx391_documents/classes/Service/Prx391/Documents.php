@@ -88,13 +88,18 @@ class Service_Prx391_Documents
             $subject = $message['source_ref'] ?: ('Входящий #'.$message_id);
         }
 
+        // organization_id comes only from the trusted intake envelope mapping;
+        // never infer a tenant from the external sender's name, email or INN.
+        $organization_id = self::organization_id_from_message($message);
+
         $seq = self::_row("SELECT nextval('prx_391_reg_no_seq') AS n");
         $reg_no = 'ВХ-'.date('Y').'-'.str_pad((string) (int) $seq['n'], 5, '0', STR_PAD_LEFT);
 
         try
         {
             $params = [':reg_no' => $reg_no, ':subject' => $subject,
-                ':received_at' => $message['received_at'] ?: date('Y-m-d H:i:s')];
+                ':received_at' => $message['received_at'] ?: date('Y-m-d H:i:s'),
+                ':organization_id' => $organization_id];
             foreach (['sender_name', 'sender_email', 'sender_inn'] as $k)
             {
                 $v = $message[$k] ?? NULL;
@@ -103,12 +108,12 @@ class Service_Prx391_Documents
             $row = self::_row("
                 INSERT INTO prx_391_documents
                     (reg_no, source_message_id, subject, sender_name, sender_email, sender_inn,
-                     received_at, status, priority, sensitivity, created_by)
+                     received_at, status, priority, sensitivity, organization_id, created_by)
                 VALUES (
                     :reg_no, ".$message_id.", :subject,
                     :sender_name, :sender_email, :sender_inn,
                     :received_at,
-                    'new', 'normal', 'internal', ".self::_int_or_null($message['created_by'] ?? NULL)."
+                    'new', 'normal', 'internal', :organization_id, ".self::_int_or_null($message['created_by'] ?? NULL)."
                 )
                 RETURNING id
             ", $params);
@@ -142,6 +147,19 @@ class Service_Prx391_Documents
         ], $message['created_by'] ? (int) $message['created_by'] : NULL);
 
         return $document_id;
+    }
+
+    /** Только доверенная связь из intake-envelope; sender fields не источник tenant. */
+    public static function organization_id_from_message(array $message): ?int
+    {
+        $organization_id = (int) ($message['organization_id'] ?? 0);
+        if ($organization_id <= 0) return NULL;
+        if ( ! class_exists('Service_Prx300_Directory')
+            || ! Service_Prx300_Directory::organization_exists($organization_id))
+        {
+            throw new RuntimeException('Организация конверта не найдена или неактивна');
+        }
+        return $organization_id;
     }
 
     // ------------------------------------------------------------------
