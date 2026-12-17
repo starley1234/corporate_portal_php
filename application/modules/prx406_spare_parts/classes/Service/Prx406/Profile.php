@@ -86,15 +86,35 @@ final class Service_Prx406_Profile
 
         if ($saved['changed'])
         {
-            // Только метаданные, никаких prompt/schema в общие логи.
-            Event::publish('prx406.profile.updated', [
-                'version' => (int) $saved['version'],
-                'config_sha256' => (string) $saved['config_sha256'],
-                'actor_id' => $actor->id(),
-            ], $actor->id());
-            Log_Plain::event(Log::INFO, 'prx406 profile version=:version config_sha256=:hash actor_id=:actor', [
-                ':version' => (int) $saved['version'], ':hash' => (string) $saved['config_sha256'], ':actor' => $actor->id(),
-            ]);
+            // Транзакция уже зафиксирована: сбой шины событий или журнала не должен
+            // отменять подтверждение сохранения и не должен писать prompt/schema в логи.
+            try
+            {
+                Event::publish('prx406.profile.updated', [
+                    'version' => (int) $saved['version'],
+                    'config_sha256' => (string) $saved['config_sha256'],
+                    'actor_id' => $actor->id(),
+                ], $actor->id());
+            }
+            catch (Throwable $e)
+            {
+                try
+                {
+                    Log_Plain::event(Log::ERROR, 'prx406 profile event_failed version=:version error_type=:type at=:at', [
+                        ':version' => (int) $saved['version'],
+                        ':type' => get_class($e),
+                        ':at' => basename($e->getFile()).':'.$e->getLine(),
+                    ]);
+                }
+                catch (Throwable $ignored) { }
+            }
+            try
+            {
+                Log_Plain::event(Log::INFO, 'prx406 profile version=:version config_sha256=:hash actor_id=:actor', [
+                    ':version' => (int) $saved['version'], ':hash' => (string) $saved['config_sha256'], ':actor' => $actor->id(),
+                ]);
+            }
+            catch (Throwable $ignored) { }
         }
         return $saved;
     }

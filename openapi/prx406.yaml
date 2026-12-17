@@ -1,11 +1,14 @@
 openapi: 3.1.0
 info:
-  title: PRX spare-parts request extraction
+  title: PRX incoming email entity extraction
   version: 1.0.0
   description: >-
-    Asynchronous extraction of explicit facts from a spare-parts request email.
-    Requires a prx150 API key with prx406.parse. Jobs and results are private to
-    the creating key. The parser does not create a purchase order or select a supplier.
+    Asynchronous extraction of composite entities and explicit facts from an
+    incoming organization email. Requires a prx150 API key with prx406.parse.
+    Jobs and results are private to the creating key. The parser does not mutate
+    external systems automatically. Endpoint paths, the worker channel name, and
+    the default v1 seed schema (SparePartsLetter) are kept for compatibility;
+    administrators configure the active prompt and schema in /prx406_spare_parts/settings.
 servers:
   - url: https://portal.example
 security:
