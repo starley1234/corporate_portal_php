@@ -71,7 +71,7 @@ return ['domains' => [
     // Инженерный контур: от НСИ и состава изделия до рекламаций. Этапы — enterprise_plan.php.
     'engineering' => ['title' => 'Инженерия и производство', 'services' => [
         ['module' => 'prx400_specflow', 'title' => 'Оцифровка спецификаций', 'status' => 'active'],
-        ['module' => 'prx406_spare_parts', 'title' => 'Разбор запросов на запчасти', 'status' => 'active'],
+        ['module' => 'prx406_spare_parts', 'title' => 'Разбор входящих в организацию писем на составные сущности', 'status' => 'active'],
         ['module' => 'prx440_nsi', 'title' => 'НСИ: номенклатура и справочники', 'status' => 'planned'],
         ['module' => 'prx441_plm', 'title' => 'Состав изделия и ревизии', 'status' => 'planned'],
         ['module' => 'prx442_eco', 'title' => 'Извещения об изменении (ECO)', 'status' => 'planned'],

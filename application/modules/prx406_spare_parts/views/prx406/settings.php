@@ -5,12 +5,15 @@ $messages = [
     'invalid_prompt' => 'Промпт содержит некорректный текст.',
     'invalid_schema' => 'JSON Schema не прошла проверку безопасного поднабора.',
     'schema_too_large' => 'Схема превышает максимальный размер.',
+    'invalid_filter' => 'Некорректный номер версии профиля.',
     'profile_unavailable' => 'Версия профиля недоступна.',
+    'migrations_required' => 'Таблица профилей модуля (prx_406_profiles) ещё не создана. Примените миграцию: bin/console db:migrate (pgMigration_Prx_406_001_SpareParts).',
+    'service_unavailable' => 'Хранилище профилей временно недоступно или не удалось выполнить операцию в базе данных. Подробности без текста профиля записаны в журнал ошибок (prx406 admin settings).',
 ];
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-20 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Главная', '/'], ['Разбор писем на запчасти', '/prx406_spare_parts'], ['Промпт и схема', '/prx406_spare_parts/settings']],
+        'crumbs' => [['Главная', '/'], ['Разбор входящих в организацию писем на составные сущности', '/prx406_spare_parts'], ['Промпт и схема', '/prx406_spare_parts/settings']],
         'title' => 'Промпт и JSON-схема',
         'pill' => ['Администрирование · prx406', 'fa-sliders'],
         'lead' => 'Сохранение создаёт неизменяемую версию. Уже поставленные задания продолжают использовать снимок, с которым были отправлены.',
@@ -18,13 +21,17 @@ $messages = [
     ]); ?>
 
     <?php if ($saved): ?>
-    <div class="prx-card mt-5 border-emerald-200 dark:border-emerald-900" role="status">
+    <div class="prx-card mt-5 border-emerald-300 dark:border-emerald-700" role="status">
         Настройки сохранены новой версией. Действующие задания не изменены.
+    </div>
+    <?php elseif ( ! empty($unchanged)): ?>
+    <div class="prx-card mt-5 border-blue-200 dark:border-blue-900" role="status">
+        Изменений нет — текущая версия профиля уже актуальна.
     </div>
     <?php endif; ?>
     <?php if ($error): ?>
     <section class="prx-card mt-5 border-rose-200 dark:border-rose-900" role="alert">
-        <h2 class="prx-h3 text-rose-700 dark:text-rose-300">Не удалось сохранить профиль</h2>
+        <h2 class="prx-h3 text-rose-700 dark:text-rose-300"><?php echo ! empty($is_post) ? 'Не удалось сохранить профиль' : 'Не удалось загрузить профиль'; ?></h2>
         <p class="mt-2 text-sm text-gray-700 dark:text-gray-200"><?php echo HTML::chars($messages[$error] ?? 'Проверьте поля и повторите.'); ?></p>
         <p class="prx-hint mt-2">Код: <code><?php echo HTML::chars($error); ?></code><?php if ( ! empty($error_details['field'])): ?> · поле <code><?php echo HTML::chars((string) $error_details['field']); ?></code><?php endif; ?><?php if ( ! empty($error_details['reason'])): ?> · <code><?php echo HTML::chars((string) $error_details['reason']); ?></code><?php endif; ?></p>
     </section>

@@ -75,10 +75,18 @@ foreach ([
     '{"type":"object","properties":{"x":{"type":"array"}}}',
     '{"type":"object","properties":{"x":{"type":"object","const":{"a":1},"properties":{"a":{"type":"integer"}}}}}',
     '{"type":"object","properties":{"x":{"type":"string","enum":[{"a":1}]}}}',
+    '{"type":"object","properties":{"x":{"type":"number","const":1e309}}}',
+    '{"type":"object","properties":{"x":{"type":"number","enum":[1,1e309]}}}',
+    '{"type":"object","properties":{"x":{"type":"string","description":"bad\\u0000byte"}}}',
+    '{"type":"object","properties":{"bad\\u0000key":{"type":"string"}}}',
 ] as $unsafe)
 {
     prx406_error('invalid_schema', 400, fn () => Service_Prx406_Schema::parse($unsafe));
 }
+prx406_check(
+    Service_Prx406_Schema::parse('{"type":"object","properties":{"x":{"type":"string","description":"literal \\\\u0000"}}}')['properties']['x']['description'] === 'literal \\u0000',
+    'escaped literal \\u0000 text remains allowed'
+);
 prx406_error('invalid_schema', 400, fn () => Service_Prx406_Schema::parse('{"type":["object","string"],"properties":{"x":{"type":"string"}}}'));
 prx406_error('schema_too_large', 400, fn () => Service_Prx406_Schema::parse(str_repeat(' ', 65537)));
 
@@ -129,6 +137,7 @@ prx406_check(str_contains($migration, 'config_sha256 CHAR(64) NOT NULL CHECK'), 
 
 $manifest = require $root.'/application/modules/prx406_spare_parts/config/prx_module.php';
 prx406_check($manifest['id'] === 406 && $manifest['slug'] === 'prx406_spare_parts', 'unique module identity');
+prx406_check($manifest['title'] === 'Разбор входящих в организацию писем на составные сущности', 'module title reflects incoming email entity extraction');
 prx406_check(isset($manifest['api_scopes']['prx406.parse']), 'external parse scope is declared');
 prx406_check(isset($manifest['worker']['channels']['spare-parts.parse']), 'async channel is declared');
 

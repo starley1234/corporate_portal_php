@@ -42,8 +42,31 @@ final class Service_Prx406_Schema
         {
             throw new Prx406_Error('invalid_schema', 400, ['field' => 'schema', 'reason' => 'object_required']);
         }
+        self::assert_no_null_bytes($schema, '$');
         self::assert_definition($schema);
         return self::canonicalize($schema);
+    }
+
+    /** PostgreSQL JSONB отвергает символ U+0000 внутри строк и ключей. */
+    private static function assert_no_null_bytes($value, string $path): void
+    {
+        if (is_string($value))
+        {
+            if (strpos($value, "\0") !== FALSE)
+            {
+                throw new Prx406_Error('invalid_schema', 400, ['field' => $path, 'reason' => 'null_byte_not_allowed']);
+            }
+            return;
+        }
+        if ( ! is_array($value)) return;
+        foreach ($value as $key => $child)
+        {
+            if (is_string($key) && strpos($key, "\0") !== FALSE)
+            {
+                throw new Prx406_Error('invalid_schema', 400, ['field' => $path, 'reason' => 'null_byte_not_allowed']);
+            }
+            self::assert_no_null_bytes($child, is_int($key) ? $path.'['.$key.']' : $path.'.'.$key);
+        }
     }
 
     /** Canonical key order keeps version hashes stable through PostgreSQL JSONB. */
@@ -109,7 +132,7 @@ final class Service_Prx406_Schema
 
         if (array_key_exists('$schema', $schema) && $schema['$schema'] !== 'https://json-schema.org/draft/2020-12/schema')
         {
-            throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.$schema', 'reason' => 'unsupported_dialect']);
+            throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.'.'$schema', 'reason' => 'unsupported_dialect']);
         }
         self::assert_text_keyword($schema, 'title', $path, 256);
         self::assert_text_keyword($schema, 'description', $path, 2048);
@@ -186,9 +209,16 @@ final class Service_Prx406_Schema
             throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.items', 'reason' => 'items_required']);
         }
         self::assert_enum($schema, $path);
-        if (array_key_exists('const', $schema) && $schema['const'] !== NULL && ! is_scalar($schema['const']))
+        if (array_key_exists('const', $schema))
         {
-            throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.const', 'reason' => 'scalar_only']);
+            if ($schema['const'] !== NULL && ! is_scalar($schema['const']))
+            {
+                throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.const', 'reason' => 'scalar_only']);
+            }
+            if (is_float($schema['const']) && ! is_finite($schema['const']))
+            {
+                throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.const', 'reason' => 'finite_number_required']);
+            }
         }
         self::assert_integer_keywords($schema, $path, $is_string, $is_array);
         self::assert_numeric_keywords($schema, $path, $is_number);
@@ -296,6 +326,8 @@ final class Service_Prx406_Schema
             {
                 if ($value !== NULL && ! is_scalar($value))
                     throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.enum', 'reason' => 'scalar_values_only']);
+                if (is_float($value) && ! is_finite($value))
+                    throw new Prx406_Error('invalid_schema', 400, ['field' => $path.'.enum', 'reason' => 'finite_number_required']);
             }
             if (count(array_unique(array_map([self::class, 'json_key'], $schema['enum']))) !== count($schema['enum']))
             {

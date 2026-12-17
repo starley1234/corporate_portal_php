@@ -23,6 +23,8 @@ $messages = [
     'not_found' => 'Задание недоступно или срок хранения истёк.',
     'storage_unavailable' => 'Хранилище недоступно. Повторите позже.',
     'profile_unavailable' => 'Активная версия промпта/схемы недоступна. Обратитесь к администратору.',
+    'migrations_required' => 'Таблицы модуля (prx_406_*) ещё не созданы. Примените миграцию: bin/console db:migrate (pgMigration_Prx_406_001_SpareParts).',
+    'service_unavailable' => 'Сервис временно недоступен. Повторите позже или проверьте журнал ошибок (prx406 ui).',
     'job_canceled' => 'Задание отменено.',
 ];
 $code = $error ?? ($job['error']['code'] ?? NULL);
@@ -31,10 +33,10 @@ $result = $state === 'succeeded' ? ($job['result'] ?? NULL) : NULL;
 ?>
 <div class="prx-ds w-full px-3.5 pt-4 pb-20 sm:px-6 lg:px-8">
     <?php echo View::factory('partials/page_header', [
-        'crumbs' => [['Главная', '/'], ['Разбор писем на запчасти', '/prx406_spare_parts']],
-        'title' => 'Разбор запросов на запчасти',
-        'pill' => ['Асинхронный сервис · prx406', 'fa-screwdriver-wrench'],
-        'lead' => 'Вставьте входящее письмо и получите проверяемый структурированный JSON. Модель не создаёт заказ и не заполняет отсутствующие факты догадками.',
+        'crumbs' => [['Главная', '/'], ['Разбор входящих в организацию писем на составные сущности', '/prx406_spare_parts']],
+        'title' => 'Разбор входящих в организацию писем на составные сущности',
+        'pill' => ['Асинхронный сервис · prx406', 'fa-envelope-open-text'],
+        'lead' => 'Вставьте входящее в организацию письмо и получите проверяемый структурированный JSON со списком составных сущностей. Модель не выполняет действий во внешних системах и не заполняет отсутствующие факты догадками.',
         'actions' => $can_admin
             ? [['label' => 'Промпт и схема', 'href' => '/prx406_spare_parts/settings', 'icon' => 'fa-sliders', 'role' => 'secondary']]
             : [['label' => 'API-доступ', 'href' => '/prx150_api_hub', 'icon' => 'fa-key', 'role' => 'secondary', 'acl' => 'prx150.admin']],
@@ -58,7 +60,7 @@ $result = $state === 'succeeded' ? ($job['result'] ?? NULL) : NULL;
                     <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                     <div>
                         <label class="prx-label" for="prx406-text">Текст письма</label>
-                        <textarea class="prx-textarea mt-1 w-full" id="prx406-text" name="text" rows="12" required maxlength="<?php echo (int) $limits['max_content_chars']; ?>" placeholder="Вставьте тему и текст запроса на поставку запасных частей…"><?php echo HTML::chars($text); ?></textarea>
+                        <textarea class="prx-textarea mt-1 w-full" id="prx406-text" name="text" rows="12" required maxlength="<?php echo (int) $limits['max_content_chars']; ?>" placeholder="Вставьте тему и текст входящего письма…"><?php echo HTML::chars($text); ?></textarea>
                     </div>
                     <button class="prx-btn-process" type="submit">
                         <span data-prx406-idle><i class="fas fa-play mr-1" aria-hidden="true"></i>Разобрать письмо</span>
@@ -92,7 +94,7 @@ $result = $state === 'succeeded' ? ($job['result'] ?? NULL) : NULL;
                     <button class="prx-btn-secondary prx-btn-sm" type="button" data-prx-copy="#prx406-json"><i class="fas fa-copy" aria-hidden="true"></i>Копировать JSON</button>
                 </div>
                 <p class="prx-hint mt-2">Результат проверен сервером по версии схемы <?php echo (int) $job['profile_version']; ?>.</p>
-                <pre id="prx406-json" class="mt-4 max-h-[36rem] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-gray-900 p-4 text-xs leading-5 text-gray-100" dir="auto"><?php echo HTML::chars(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE)); ?></pre>
+                <pre id="prx406-json" class="mt-4 max-h-[28rem] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-gray-900 p-4 text-xs leading-5 text-gray-100" dir="auto"><?php echo HTML::chars(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE)); ?></pre>
             </section>
             <?php endif; ?>
             <?php else: ?>
@@ -119,7 +121,7 @@ $result = $state === 'succeeded' ? ($job['result'] ?? NULL) : NULL;
                     <li>Неуказанные поля остаются <code>null</code>; пустые/неясные позиции не дополняются догадками.</li>
                     <li>JSON Schema проверяется при сохранении администратором и повторно перед выдачей результата.</li>
                     <li>Промпт и схема версионируются; каждое задание привязано к одному неизменяемому снимку.</li>
-                    <li>Разбор — подсказка человеку, он не создаёт заказ и не меняет реестр закупок.</li>
+                    <li>Разбор — подсказка человеку; он не создаёт документов и не меняет внешние реестры автоматически.</li>
                 </ul>
             </section>
             <section class="prx-card">
