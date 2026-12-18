@@ -71,6 +71,9 @@ class Controller_Prx391_Documents extends Controller_Prx39x_Base
             'flash' => $this->_flash(),
             'csrf' => $this->_csrf(),
             'doc' => $document,
+            'mail_source' => ($document['message']['source'] ?? '') === 'imap'
+                && (int) $document['organization_id'] === (int) getenv('PRX_1C_ORG') && $this->can('prx394.manage')
+                ? Service_Prx390_Mail::source((int) $document['organization_id'], (int) $document['source_message_id']) : NULL,
             'exchange' => class_exists('Service_Prx394_Exchange') ? Service_Prx394_Exchange::panel($document) : NULL,
             'types' => Service_Prx391_Documents::types(),
             'correspondents' => Service_Prx391_Documents::correspondents(),

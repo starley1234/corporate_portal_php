@@ -66,7 +66,12 @@ def prepare(db, target, data, approval=None, automatic=False):
         return
     if prev and (prev[1] != "delivered" or target != prev[3]):
         raise ValueError("Previous revision pending or target changed")
-    if prev and dict(json.loads(prev[2]), revision=None) == dict(data, revision=None):
+    old = json.loads(prev[2]) if prev else None
+    if old and target == "pull":
+        # Older snapshots included the PDF. Compare immutable hashes, not transport encoding.
+        for attachment in old["attachments"]:
+            attachment.pop("content_base64", None)
+    if old and dict(old, revision=None) == dict(data, revision=None):
         raise ValueError("Already delivered")
     rev = prev[0] + 1 if prev else 1
     data = dict(data, revision=rev)
@@ -196,7 +201,7 @@ def main():
             return int(failed)
         if args.action == "status":
             for sql in [
-                "SELECT box,uid,links FROM prx_394_inbox WHERE review ORDER BY created_at DESC LIMIT 100",
+                "SELECT box,uid,links FROM prx_390_inbox WHERE review ORDER BY created_at DESC LIMIT 100",
                 "SELECT id,rev,state,attempts,due,guid,registration,approval FROM prx_394_outbox ORDER BY created_at DESC LIMIT 100",
             ]:
                 for row in db.execute(sql):
@@ -220,7 +225,10 @@ def main():
                         continue
                     try:
                         data = portal(
-                            "prx394:snapshot", f"--id={after}", f"--org={org}"
+                            "prx394:snapshot",
+                            f"--inline={int(target != 'pull')}",
+                            f"--id={after}",
+                            f"--org={org}",
                         )
                     except (subprocess.SubprocessError, StopIteration):
                         print("review", after)
@@ -251,7 +259,12 @@ def main():
             prepare(
                 db,
                 target,
-                portal("prx394:snapshot", f"--id={args.id}", f"--org={org}"),
+                portal(
+                    "prx394:snapshot",
+                    f"--inline={int(target != 'pull')}",
+                    f"--id={args.id}",
+                    f"--org={org}",
+                ),
                 args.approve,
             )
 

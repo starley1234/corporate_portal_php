@@ -151,7 +151,7 @@ def poll(db, box, portal):
         key = hashlib.sha256(f"{identity}:{validity}".encode()).hexdigest()
         last = (
             db.execute(
-                "SELECT max(uid) FROM prx_394_inbox WHERE box=%s", (key,)
+                "SELECT max(uid) FROM prx_390_inbox WHERE box=%s", (key,)
             ).fetchone()[0]
             or 0
         )
@@ -163,28 +163,31 @@ def poll(db, box, portal):
             raise RuntimeError("search")
         for uid in sorted(int(x) for x in rows[0].split() if int(x) > last)[:30]:
             raw = fetch(client, str(uid))
-            links = []
-            review = True
+            meta, files, review = {}, [], True
             if raw:
                 try:
                     meta, files, review = parse(raw)
-                except (ValueError, LookupError, UnicodeError, RecursionError):
-                    files = []
-                for name, data in files:
-                    with tempfile.TemporaryDirectory() as tmp:
-                        path = Path(tmp) / "input.pdf"
-                        path.write_bytes(data)
-                        links.append(
-                            portal(
-                                "prx390:mail",
-                                payload=dict(
-                                    meta, path=str(path), org=org, filename=name
-                                ),
-                            )
-                        )
-            with db.transaction():
-                db.execute(
-                    "INSERT INTO prx_394_inbox(box,uid,organization_id,eml,links,review) VALUES (%s,%s,%s,%s,%s,%s)",
-                    (key, uid, org, raw, json.dumps(links), bool(review)),
+                except (ValueError, LookupError, RecursionError):
+                    pass  # Сохраняем оригинал для ручного разбора.
+            with tempfile.TemporaryDirectory() as tmp:
+                original = Path(tmp) / "original.eml"
+                if raw:
+                    original.write_bytes(raw)
+                parts = []
+                for index, (name, data) in enumerate(files):
+                    path = Path(tmp) / f"{index}.pdf"
+                    path.write_bytes(data)
+                    parts.append(dict(path=str(path), filename=name))
+                portal(
+                    "prx390:mail",
+                    payload=dict(
+                        box=key,
+                        uid=uid,
+                        org=org,
+                        review=review,
+                        path=str(original) if raw else None,
+                        files=parts,
+                        meta=meta,
+                    ),
                 )
-            print(key[:10], uid, "review" if review else "ok", links)
+            print(key[:10], uid, "review" if review else "ok", len(files))

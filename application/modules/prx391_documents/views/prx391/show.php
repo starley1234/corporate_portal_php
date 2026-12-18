@@ -53,6 +53,13 @@ echo View::factory('partials/docflow_flash', ['flash' => $flash]);
     </section>
 
     <?php if ( ! empty($doc['message']['mail_context'])): ?>
+        <?php if ( ! empty($mail_source)): ?>
+            <?php [$box, $uid] = explode('-', $mail_source['email_id'], 2); ?>
+            <div class="mt-4 flex items-center gap-3">
+                <a class="prx-btn-secondary" href="/prx394_exchange/original?box=<?php echo rawurlencode($box); ?>&amp;uid=<?php echo (int) $uid; ?>">Скачать оригинал EML</a>
+                <?php if ($mail_source['review']): ?><strong>До отправки проверьте состав вложений в исходном письме.</strong><?php endif; ?>
+            </div>
+        <?php endif; ?>
         <details class="mt-4 rounded-lg border p-4">
             <summary class="cursor-pointer font-medium">Исходное письмо · IMAP (до 8 000 символов)</summary>
             <div class="mt-3 whitespace-pre-wrap break-words"><?php echo HTML::chars($doc['message']['mail_context']); ?></div>

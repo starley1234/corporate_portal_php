@@ -23,12 +23,18 @@ class Exchange(unittest.TestCase):
         mod = (
             Path(__file__).resolve().parents[2] / "application/modules/prx394_exchange"
         )
-        cls.sql = (
-            next((mod / "migrations_pg").glob("*.php"))
-            .read_text()
-            .split("<<<'SQL'\n")[1]
-            .split("\nSQL);")[0]
+
+        def migration(module, name):
+            path = next((module / "migrations_pg").glob(f"*{name}.php"))
+            return path.read_text().split("<<<'SQL'\n")[1].split("\nSQL);")[0]
+
+        cls.legacy = migration(mod, "001_Exchange")
+        cls.upgrade = (
+            migration(mod.parent / "prx390_intake", "004_Inbox")
+            + "\n"
+            + migration(mod, "002_TransferInbox")
         )
+        cls.sql = cls.legacy + "\n" + cls.upgrade
         source = (mod / "classes/Service/Prx394/Exchange.php").read_text()
         cls.claim, cls.ack = [
             re.sub(r"(?<!:):(\w+)", r"%(\1)s", query)
@@ -92,7 +98,17 @@ class Exchange(unittest.TestCase):
             ("OK", [(None, raw)]),
             ("OK", [b"5"]),
         ]
-        portal = Mock(return_value={"message": 3})
+
+        def store(task, payload):
+            self.assertEqual(task, "prx390:mail")
+            self.assertEqual(Path(payload["path"]).read_bytes(), raw)
+            self.assertEqual(len(payload["files"]), 1)
+            self.db.execute(
+                "INSERT INTO prx_390_inbox(box,uid,organization_id,links,review) VALUES (%s,%s,7,'[]',false)",
+                (payload["box"], payload["uid"]),
+            )
+
+        portal = Mock(side_effect=store)
         for _ in range(2):
             mail.poll(
                 self.db,
@@ -210,7 +226,7 @@ class Exchange(unittest.TestCase):
             ("retry", 1),
         )
         self.assertEqual(
-            self.db.execute("select uid from prx_394_inbox").fetchone(), (12,)
+            self.db.execute("select uid from prx_390_inbox").fetchone(), (12,)
         )
         with self.assertRaises(ValueError):
             migrate(old, self.db, 7)
@@ -275,3 +291,96 @@ class Exchange(unittest.TestCase):
             [("manual_retry",)],
         )
         self.assertEqual(self.reserve(7, "new")[1], 1)
+
+    def test_upgrade_existing_mail_and_queue(self):
+        self.db.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+        self.db.execute(self.legacy)
+        self.db.execute(
+            "INSERT INTO prx_394_inbox(box,uid,organization_id,eml,links,review) VALUES('box',5,7,'original','[{},{}]',false)"
+        )
+        self.target = "pull"
+        self.queue()
+        self.db.execute(self.upgrade)
+        self.assertEqual(
+            self.db.execute("SELECT eml,review FROM prx_390_inbox").fetchone(),
+            (b"original", True),
+        )
+        self.assertEqual(self.reserve(7, "key")[0], "prx-7-4")
+
+    def test_monitor_retry_scoped_to_org_and_revision(self):
+        source = (
+            Path(__file__).resolve().parents[2]
+            / "application/modules/prx394_exchange/classes/Model/Prx394/Monitor.php"
+        ).read_text()
+        sql = re.sub(
+            r"(?<!:):(\w+)", r"%(\1)s", source.split("<<<'SQL'\n")[1].split("\nSQL,")[0]
+        )
+        self.queue()
+        self.db.execute("UPDATE prx_394_outbox SET state='failed',attempts=6")
+        args = dict(id="prx-7-4", rev=1, org=7, event="retry:10")
+        for overrides in [dict(org=8), dict(rev=2)]:
+            self.assertIsNone(self.db.execute(sql, dict(args, **overrides)).fetchone())
+        self.assertEqual(self.db.execute(sql, args).fetchone(), ("prx-7-4",))
+        self.assertIsNone(self.db.execute(sql, args).fetchone())
+        self.assertEqual(
+            self.db.execute("SELECT result FROM prx_394_attempts").fetchall(),
+            [("retry:10",)],
+        )
+
+    def test_legacy_inline_pdf_does_not_trigger_new_revision(self):
+        self.target = "pull"
+        self.data["attachments"] = [
+            dict(filename="test.pdf", sha256="abc", content_base64="YWJj")
+        ]
+        self.queue()
+        self.db.execute("UPDATE prx_394_outbox SET state='delivered'")
+        del self.data["attachments"][0]["content_base64"]
+        with self.assertRaisesRegex(ValueError, "Already delivered"):
+            app.prepare(self.db, self.target, self.data)
+
+    def test_envelope_and_pdf_atomic_insert(self):
+        root = Path(__file__).resolve().parents[2]
+        src = (
+            root / "application/modules/prx390_intake/classes/Service/Prx390/Intake.php"
+        ).read_text()
+        sql = (
+            "WITH envelope AS "
+            + src.split("WITH envelope AS ")[1].split('\n        ", [')[0]
+        )
+        sql = re.sub(r'"\.self::_int_or_null.*?\."', "NULL", sql)
+        sql = re.sub(r"(?<!:):(\w+)", r"%(\1)s", sql)
+        self.db.execute(
+            """CREATE TABLE prx_390_channels(id int,code text);
+            INSERT INTO prx_390_channels VALUES(1,'imap');
+            CREATE TABLE prx_390_messages(id serial, channel_id int,organization_id int,source text,source_ref text,
+                sha256 text,subject text,message_id text,sender_name text,sender_email text,mail_context text,status text,
+                created_by int, UNIQUE(organization_id,sha256));
+            CREATE TABLE prx_390_files(message_id int,file_id int,filename text,mime text,size_bytes int CHECK(size_bytes>0),sha256 text);"""
+        )
+        params = dict(
+            org=7,
+            stored=8,
+            channel="imap",
+            name="test.pdf",
+            sha="abcd",
+            source="imap",
+            mime="application/pdf",
+            subject="test",
+            mid="id",
+            sender="",
+            email="",
+            context="text",
+            status="received",
+            bytes=0,
+        )
+        with self.assertRaises(psycopg.errors.CheckViolation):
+            self.db.execute(sql, params)
+        self.assertEqual(
+            self.db.execute("SELECT count(*) FROM prx_390_messages").fetchone()[0], 0
+        )
+        params["bytes"] = 50
+        self.assertIsNotNone(self.db.execute(sql, params).fetchone())
+        self.assertIsNone(self.db.execute(sql, params).fetchone())
+        self.assertEqual(
+            self.db.execute("SELECT count(*) FROM prx_390_files").fetchone()[0], 1
+        )

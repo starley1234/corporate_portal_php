@@ -14,18 +14,25 @@ def migrate(old, db, org):
         raise ValueError("organization required")
     with db.transaction():
         db.execute(
-            "LOCK TABLE prx_394_inbox,prx_394_outbox,prx_394_attempts IN EXCLUSIVE MODE"
+            "LOCK TABLE prx_390_inbox,prx_394_outbox,prx_394_attempts IN EXCLUSIVE MODE"
         )
         if db.execute(
-            "SELECT 1 FROM prx_394_inbox UNION ALL SELECT 1 FROM prx_394_outbox LIMIT 1"
+            "SELECT 1 FROM prx_390_inbox UNION ALL SELECT 1 FROM prx_394_outbox LIMIT 1"
         ).fetchone():
             raise ValueError("Destination must be empty")
         for box, uid, raw, links, review in old.execute(
             "SELECT box,uid,eml,links,review FROM inbox ORDER BY rowid"
         ):
             db.execute(
-                "INSERT INTO prx_394_inbox(box,uid,organization_id,eml,links,review) VALUES(%s,%s,%s,%s,%s,%s)",
-                (box, uid, org, raw, links, bool(review)),
+                "INSERT INTO prx_390_inbox(box,uid,organization_id,eml,links,review) VALUES(%s,%s,%s,%s,%s,%s)",
+                (
+                    box,
+                    uid,
+                    org,
+                    raw,
+                    links,
+                    bool(review) or len(json.loads(links)) != 1,
+                ),
             )
         for key, rev, target, payload, state, count, due, guid in old.execute(
             "SELECT id,rev,target,payload,state,attempts,due,guid FROM outbox"

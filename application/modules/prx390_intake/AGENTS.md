@@ -23,7 +23,7 @@ prx212, канал `doc.normalize`, текст и событие `prx390.text.re
 ## Границы
 
 Модуль владеет `prx_390_channels`, `prx_390_messages`, `prx_390_files`,
-`prx_390_texts`. Конверт хранит nullable `organization_id`; её задаёт явная
+`prx_390_texts`, `prx_390_inbox` (UID и ссылки на приватные EML). Конверт хранит nullable `organization_id`; её задаёт явная
 привязка tenant, не извлечение из внешнего отправителя. Карточку не создаёт:
 это делает prx391 по событию. Файлы хранит prx212; модуль только ссылается на `file_id`.
 

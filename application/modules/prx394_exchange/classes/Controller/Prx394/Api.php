@@ -12,6 +12,17 @@ class Controller_Prx394_Api extends Controller_Prx150_Machine
         return $org;
     }
 
+    /** Проверка настройки 1С без выдачи персональных данных и без резервирования. */
+    public function action_check(): void
+    {
+        $this->respond(function () {
+            $org = $this->organization();
+            $counts = Model_Prx394_Monitor::counts($org);
+            $this->_json_response(['schema_version'=>'1.0', 'organization_id'=>$org,
+                'pending'=>(int) ($counts['pending'] ?? 0), 'failed'=>(int) ($counts['failed'] ?? 0)]);
+        });
+    }
+
     public function action_next(): void
     {
         $this->respond(function () {

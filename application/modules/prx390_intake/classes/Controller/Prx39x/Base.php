@@ -32,6 +32,7 @@ abstract class Controller_Prx39x_Base extends Controller_Base
             ['title' => 'Реестр', 'href' => '/prx391_documents', 'icon' => 'fas fa-folder-open', 'acl' => 'prx391.view'],
             ['title' => 'ИИ-разбор', 'href' => '/prx392_analysis', 'icon' => 'fas fa-wand-magic-sparkles', 'acl' => 'prx392.view'],
             ['title' => 'Сроки', 'href' => '/prx393_workflow', 'icon' => 'fas fa-clock', 'acl' => 'prx393.view'],
+            ['title' => 'Обмен с 1С', 'href' => '/prx394_exchange', 'icon' => 'fas fa-exchange-alt', 'acl' => 'prx394.manage'],
         ];
 
         foreach ($items as &$item)
@@ -44,7 +45,7 @@ abstract class Controller_Prx39x_Base extends Controller_Base
         $this->set_module_nav($items);
     }
 
-    protected function _post(callable $operation, $redirect, callable $success = NULL)
+    protected function _post(callable $operation, $redirect, ?callable $success = NULL)
     {
         if ($this->request->method() !== Request::POST)
         {

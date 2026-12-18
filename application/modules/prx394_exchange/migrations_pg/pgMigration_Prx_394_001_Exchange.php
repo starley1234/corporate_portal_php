@@ -4,7 +4,7 @@ class pgMigration_Prx_394_001_Exchange extends pgMigration
 {
     public function up()
     {
-        $this->run_query(<<<'SQL'
+        $this->run_script(<<<'SQL'
 CREATE TABLE prx_394_inbox (
     box text NOT NULL, uid bigint NOT NULL, organization_id bigint NOT NULL CHECK (organization_id>0),
     eml bytea, links jsonb NOT NULL, review boolean NOT NULL, created_at timestamptz DEFAULT now(),

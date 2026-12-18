@@ -259,7 +259,7 @@ class Service_Prx390_Intake
         $file_id = self::_store_file($path, $name, ($actor ? $actor->id() : 0));
 
         $row = self::_row("
-            INSERT INTO prx_390_messages
+            WITH envelope AS (INSERT INTO prx_390_messages
                 (channel_id, organization_id, source, source_ref, sha256, subject, message_id, sender_name, sender_email, mail_context, status, created_by)
             VALUES (
                 (SELECT id FROM prx_390_channels WHERE code = :channel),
@@ -268,8 +268,12 @@ class Service_Prx390_Intake
                 :status, ".self::_int_or_null($actor ? $actor->id() : NULL)."
             )
             ON CONFLICT DO NOTHING
-            RETURNING id, received_at
+            RETURNING id, sha256, source_ref)
+            INSERT INTO prx_390_files (message_id,file_id,filename,mime,size_bytes,sha256)
+            SELECT id,:stored,source_ref,:mime,:bytes,sha256 FROM envelope
+            RETURNING message_id AS id
         ", [
+            ':stored' => (int) $file_id, ':bytes' => (int) $size, ':mime' => $mime,
             ':org'     => $organization_id,
             ':source'  => $source,
             ':name'    => $name,
@@ -300,13 +304,6 @@ class Service_Prx390_Intake
         }
 
         $message_id = (int) $row['id'];
-        self::_exec(
-            "INSERT INTO prx_390_files (message_id, file_id, filename, mime, size_bytes, sha256) "
-            ."VALUES (".(int) $message_id.", ".(int) $file_id.", :filename, "
-            .":mime, ".(int) $size.", :sha)",
-            [':filename' => $name, ':mime' => $mime, ':sha' => $sha]
-        );
-
         try
         {
             self::enqueue_normalize($message_id, ($actor ? $actor->id() : 0));
