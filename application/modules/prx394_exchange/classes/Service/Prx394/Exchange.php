@@ -75,11 +75,19 @@ final class Service_Prx394_Exchange
         return Prx_Db::transaction(function () use ($org) {
             $lease = bin2hex(random_bytes(24));
             $row = Prx_Db::one(<<<'SQL'
-WITH candidate AS (
+WITH expired AS (
+    UPDATE prx_394_outbox SET state='failed', lease=NULL, updated_at=now()
+    WHERE organization_id=:org AND target='pull' AND state='leased'
+      AND attempts >= 6 AND due <= extract(epoch FROM now())
+    RETURNING id,rev
+), recorded AS (
+    INSERT INTO prx_394_attempts(id,rev,ts,result)
+    SELECT id,rev,extract(epoch FROM now()),'lease_exhausted' FROM expired
+), candidate AS (
     SELECT id,rev FROM prx_394_outbox
     WHERE organization_id=:org AND target='pull' AND state IN ('pending','leased')
-      AND due <= extract(epoch FROM now())
-    ORDER BY due, created_at LIMIT 1 FOR UPDATE SKIP LOCKED
+      AND attempts < 6 AND due <= extract(epoch FROM now())
+    ORDER BY CASE WHEN state='leased' THEN due ELSE extract(epoch FROM created_at) END, id LIMIT 1 FOR UPDATE SKIP LOCKED
 )
 UPDATE prx_394_outbox o SET state='leased', lease=:lease, attempts=attempts+1,
     due=extract(epoch FROM now())::bigint+600, updated_at=now()
@@ -100,15 +108,16 @@ SQL, [':org' => $org, ':lease' => $lease]);
             || ! preg_match('/^prx-'.$org.'-[1-9][0-9]*$/D', $ack['external_id'])
             || ! preg_match('/^[a-f0-9]{48}$/D', $ack['lease'])
             || ! preg_match('/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iD', $ack['guid'])
-            || trim($ack['guid'], '0-') === '' || ! is_string($number) || mb_strlen($number)>120)
+            || trim($ack['guid'], '0-') === '' || ! is_string($number) || mb_strlen($number)>120
+            || preg_match('/[\x00-\x1f\x7f]/', $number))
             throw new Prx_DomainError('invalid_ack', 400);
 
         Prx_Db::transaction(function () use ($org, $ack, $number) {
             $row = Prx_Db::one(<<<'SQL'
-SELECT id,rev,state,guid FROM prx_394_outbox WHERE organization_id=:org AND target='pull'
-    AND id=:id AND rev=:rev AND lease=:lease AND state IN ('leased','delivered') FOR UPDATE
+SELECT id,rev,state,guid,registration FROM prx_394_outbox WHERE organization_id=:org AND target='pull'
+    AND id=:id AND rev=:rev AND lease=:lease AND (state='delivered' OR (state='leased' AND due > extract(epoch FROM now()))) FOR UPDATE
 SQL, [':org'=>$org, ':id'=>$ack['external_id'], ':rev'=>$ack['revision'], ':lease'=>$ack['lease']]);
-            if ( ! $row || ($row['state']==='delivered' && $row['guid'] !== strtolower($ack['guid'])))
+            if ( ! $row || ($row['state']==='delivered' && ($row['guid'] !== strtolower($ack['guid']) || $row['registration'] !== $number)))
                 throw new Prx_DomainError('lease_conflict', 409);
             if ($row['state'] === 'delivered') return;
             Prx_Db::execute("UPDATE prx_394_outbox SET state='delivered',guid=:guid,registration=:num,updated_at=now()

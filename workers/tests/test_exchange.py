@@ -1,4 +1,5 @@
 import json
+import re
 import os
 import unittest
 import tempfile
@@ -28,14 +29,14 @@ class Exchange(unittest.TestCase):
             .split("<<<'SQL'\n")[1]
             .split("\nSQL);")[0]
         )
-        cls.claim = (
-            (mod / "classes/Service/Prx394/Exchange.php")
-            .read_text()
-            .split("<<<'SQL'\n")[1]
-            .split("\nSQL,")[0]
-            .replace(":org", "%s")
-            .replace(":lease", "%s")
-        )
+        source = (mod / "classes/Service/Prx394/Exchange.php").read_text()
+        cls.claim, cls.ack = [
+            re.sub(r"(?<!:):(\w+)", r"%(\1)s", query)
+            for query in re.findall(r"<<<'SQL'\n(.*?)\nSQL,", source, re.S)
+        ]
+
+    def reserve(self, org, lease):
+        return self.db.execute(self.claim, dict(org=org, lease=lease)).fetchone()
 
     def setUp(self):
         self.db = psycopg.connect(self.server.get_uri(), autocommit=True)
@@ -61,7 +62,7 @@ class Exchange(unittest.TestCase):
         self.assertEqual(meta["sender"], "Иван")
         self.assertIn("пятницы", meta["context"])
         self.assertEqual([n for n, _ in files], ["акт.pdf"] * 2)
-        self.assertFalse(review)
+        self.assertTrue(review)
 
     def test_html(self):
         self.msg.set_content("<script>secret</script><p>Срок</p>", subtype="html")
@@ -154,11 +155,11 @@ class Exchange(unittest.TestCase):
     def test_claim(self):
         self.target = "pull"
         self.queue()
-        self.assertIsNone(self.db.execute(self.claim, (8, "a")).fetchone())
-        self.assertEqual(self.db.execute(self.claim, (7, "b")).fetchone()[0], "prx-7-4")
-        self.assertIsNone(self.db.execute(self.claim, (7, "c")).fetchone())
+        self.assertIsNone(self.reserve(8, "a"))
+        self.assertEqual(self.reserve(7, "b")[0], "prx-7-4")
+        self.assertIsNone(self.reserve(7, "c"))
         self.db.execute("UPDATE prx_394_outbox SET due=0")
-        self.assertEqual(self.db.execute(self.claim, (7, "d")).fetchone()[1], 1)
+        self.assertEqual(self.reserve(7, "d")[1], 1)
 
     @patch.dict(
         os.environ, {"PRX_1C_AUTO_INN": "1234567890", "PRX_1C_AUTO_LIMIT": "500"}
@@ -213,3 +214,64 @@ class Exchange(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             migrate(old, self.db, 7)
+
+    def test_expired_ack_and_retry_limit(self):
+        self.target = "pull"
+        self.queue()
+        for i in range(6):
+            self.assertIsNotNone(self.reserve(7, str(i)))
+            params = dict(org=7, lease=str(i), id="prx-7-4", rev=1)
+            self.assertIsNotNone(self.db.execute(self.ack, params).fetchone())
+            self.db.execute("UPDATE prx_394_outbox SET due=0")
+            self.assertIsNone(self.db.execute(self.ack, params).fetchone())
+        self.assertIsNone(self.reserve(7, "next"))
+        self.assertEqual(
+            self.db.execute("SELECT state,lease FROM prx_394_outbox").fetchone(),
+            ("failed", None),
+        )
+        self.assertEqual(
+            self.db.execute("SELECT result FROM prx_394_attempts").fetchall(),
+            [("lease_exhausted",)],
+        )
+
+    def test_claim_skips_locked_row(self):
+        self.target = "pull"
+        self.queue()
+        with psycopg.connect(self.server.get_uri()) as other:
+            other.execute("SELECT id FROM prx_394_outbox FOR UPDATE")
+            self.db.execute("SET statement_timeout='1s'")
+            self.assertIsNone(self.reserve(7, "busy"))
+        self.assertIsNotNone(self.reserve(7, "free"))
+
+    def test_unnamed_binary_requires_review(self):
+        self.pdf()
+        self.msg.add_attachment(
+            b"abc", maintype="application", subtype="octet-stream", disposition="inline"
+        )
+        self.assertTrue(mail.parse(self.msg.as_bytes())[2])
+
+    def test_single_pdf(self):
+        self.pdf()
+        self.assertFalse(mail.parse(self.msg.as_bytes())[2])
+
+    @patch("sys.argv", ["exchange", "retry", "--id", "4"])
+    def test_manual_retry(self):
+        self.target = "pull"
+        self.queue()
+        self.db.execute("UPDATE prx_394_outbox SET state='failed', attempts=6")
+        with patch.dict(
+            os.environ,
+            {
+                "PRX_EXCHANGE_DSN": self.server.get_uri(),
+                "PRX_1C_ORG": "7",
+                "PRX_1C_URL": "",
+            },
+        ):
+            app.main()
+            with self.assertRaises(SystemExit):
+                app.main()
+        self.assertEqual(
+            self.db.execute("SELECT result FROM prx_394_attempts").fetchall(),
+            [("manual_retry",)],
+        )
+        self.assertEqual(self.reserve(7, "new")[1], 1)

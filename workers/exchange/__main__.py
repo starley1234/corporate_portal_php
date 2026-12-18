@@ -235,11 +235,18 @@ def main():
         elif not args.id or args.id < 1:
             parser.error("--id required")
         elif args.action == "retry":
-            with db.transaction():
-                db.execute(
-                    "UPDATE prx_394_outbox SET attempts=0,due=0,state='pending' WHERE id=%s AND target=%s AND state='failed'",
-                    (f"prx-{org}-{args.id}", target),
+            retried = db.execute(
+                """WITH reset AS (
+                    UPDATE prx_394_outbox SET attempts=0, due=0, state='pending', lease=NULL, updated_at=now()
+                    WHERE organization_id=%s AND id=%s AND target=%s AND state='failed'
+                    RETURNING id,rev
                 )
+                INSERT INTO prx_394_attempts(id,rev,ts,result)
+                SELECT id,rev,extract(epoch FROM now()),'manual_retry' FROM reset""",
+                (org, f"prx-{org}-{args.id}", target),
+            )
+            if not retried.rowcount:
+                raise SystemExit("No failed delivery for this document and target")
         else:
             prepare(
                 db,

@@ -81,7 +81,7 @@ def parse(raw):
         context=context[:8000],
     )
     files = []
-    review = False
+    review = bool(msg.defects)
     for part in msg.walk():
         if part.get_content_maintype() == "message":
             return meta, [], True
@@ -92,18 +92,26 @@ def parse(raw):
             ".pdf"
         ):
             data = part.get_payload(decode=True) or b""
-            if not data.startswith(b"%PDF-") or len(data) > MAX_PDF or len(files) >= 20:
+            if (
+                part.defects
+                or not data.startswith(b"%PDF-")
+                or len(data) > MAX_PDF
+                or len(files) >= 20
+            ):
                 review = True
                 continue
             stem = re.sub(r"[^\w .-]", "_", Path(name).stem).strip(". ")[:50]
             files.append(((stem or "document") + ".pdf", data))
-        elif part.is_attachment() or (name and part.get_content_maintype() != "image"):
+        elif part.is_attachment() or (
+            part.get_content_maintype() != "image"
+            and (name or part.get_content_type() not in ("text/plain", "text/html"))
+        ):
             review = True
     if not files and not review and text.strip() and len(text) <= 60000:
         files.append(
             ("email.pdf", render(context + "\nMessage-ID: " + header("Message-ID")))
         )
-    return meta, files, review or not files
+    return meta, files, review or len(files) != 1
 
 
 def fetch(client, uid):
