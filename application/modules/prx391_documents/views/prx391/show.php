@@ -52,6 +52,13 @@ echo View::factory('partials/docflow_flash', ['flash' => $flash]);
         <?php endif; ?>
     </section>
 
+    <?php if ( ! empty($doc['message']['mail_context'])): ?>
+        <details class="mt-4 rounded-lg border p-4">
+            <summary class="cursor-pointer font-medium">Исходное письмо · IMAP (до 8 000 символов)</summary>
+            <div class="mt-3 whitespace-pre-wrap break-words"><?php echo HTML::chars($doc['message']['mail_context']); ?></div>
+        </details>
+    <?php endif; ?>
+
     <aside aria-label="Управление документом" class="mt-5 grid items-start gap-4 md:grid-cols-2">
         <div class="min-w-0">
 <?php include __DIR__.'/partials/ai_sidebar.php'; ?>
