@@ -95,7 +95,7 @@ class Service_Prx392_Analysis
             throw new InvalidArgumentException('Документ не найден');
         }
 
-        $text = Service_Prx390_Intake::text_for_message($message_id);
+        $text = Service_Prx390_Intake::analysis_input($message_id);
         if ( ! $text OR (int) $text['chars'] < 40)
         {
             throw new RuntimeException('У документа нет распознанного текста — сначала дождитесь doc.normalize');
@@ -245,7 +245,7 @@ class Service_Prx392_Analysis
             throw new RuntimeException('Документ не найден');
         }
 
-        $text_row = Service_Prx390_Intake::text_for_message((int) $run['message_id']);
+        $text_row = Service_Prx390_Intake::analysis_input((int) $run['message_id']);
         if ( ! $text_row)
         {
             throw new RuntimeException('Текст документа не найден');

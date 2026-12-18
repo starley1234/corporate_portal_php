@@ -52,6 +52,38 @@ echo View::factory('partials/docflow_flash', ['flash' => $flash]);
         <?php endif; ?>
     </section>
 
+    <?php if ( ! empty($doc['message']['mail_context'])): ?>
+        <?php if ( ! empty($mail_source)): ?>
+            <?php [$box, $uid] = explode('-', $mail_source['email_id'], 2); ?>
+            <div class="mt-4 flex items-center gap-3">
+                <a class="prx-btn-secondary" href="/prx394_exchange/original?box=<?php echo rawurlencode($box); ?>&amp;uid=<?php echo (int) $uid; ?>">Скачать оригинал EML</a>
+                <?php if ($mail_source['review']): ?><strong>До отправки проверьте состав вложений в исходном письме.</strong><?php endif; ?>
+            </div>
+        <?php endif; ?>
+        <details class="mt-4 rounded-lg border p-4">
+            <summary class="cursor-pointer font-medium">Исходное письмо · IMAP (до 8 000 символов)</summary>
+            <div class="mt-3 whitespace-pre-wrap break-words"><?php echo HTML::chars($doc['message']['mail_context']); ?></div>
+        </details>
+    <?php endif; ?>
+
+    <?php if ( ! empty($exchange)): ?>
+        <section class="mt-4 rounded-lg border p-4" aria-label="Передача в 1С">
+            <strong>1С:Документооборот</strong> · <?php echo HTML::chars([
+                'review'=>'На проверке', 'pending'=>'В очереди', 'leased'=>'Получает 1С',
+                'delivered'=>'Зарегистрирован', 'failed'=>'Ошибка', 'retry'=>'Повторная отправка',
+            ][$exchange['state']]); ?>
+            <?php echo HTML::chars(($exchange['registration'] ?? '') ?: ($exchange['guid'] ?? '')); ?>
+            <?php if ($can_edit && $exchange['state'] === 'review'): ?>
+                <form method="post" action="/prx391_documents/export/<?php echo (int) $doc['id']; ?>" class="mt-3">
+                    <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
+                    <input type="hidden" name="version" value="<?php echo HTML::chars($exchange['version']); ?>">
+                    <p class="mb-2">Сначала сохраните правки. В 1С уйдут сохранённые реквизиты, контекст письма и PDF.</p>
+                    <button class="prx-btn-secondary" type="submit">Подтвердить и передать в 1С</button>
+                </form>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
     <aside aria-label="Управление документом" class="mt-5 grid items-start gap-4 md:grid-cols-2">
         <div class="min-w-0">
 <?php include __DIR__.'/partials/ai_sidebar.php'; ?>

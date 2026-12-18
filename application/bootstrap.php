@@ -183,11 +183,12 @@ ini_set('session.use_strict_mode', '1');
  * Enable modules. Modules are referenced by a relative or absolute path.
  */
 Kohana::modules((require APPPATH.'config/modules.php') + [
-    // Старый документооборот: для отключения закомментируйте все четыре строки.
+    // Старый документооборот: для отключения закомментируйте весь блок.
     'prx390_intake' => APPPATH.'modules/prx390_intake',
     'prx391_documents' => APPPATH.'modules/prx391_documents',
     'prx392_analysis' => APPPATH.'modules/prx392_analysis',
     'prx393_workflow' => APPPATH.'modules/prx393_workflow',
+    'prx394_exchange' => APPPATH.'modules/prx394_exchange',
 ]);
 
 

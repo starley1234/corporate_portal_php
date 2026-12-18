@@ -80,6 +80,7 @@ return [
     'prx391.*' => ['admin'],
     'prx392.*' => ['admin'],
     'prx393.*' => ['admin'],
+    'prx394.manage' => ['admin'],
     'prx394.*' => ['admin'],
     'prx406.*' => ['admin'],
 ];
