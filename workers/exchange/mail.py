@@ -131,13 +131,20 @@ def poll(db, box, portal):
         ssl_context=ssl.create_default_context(),
         timeout=30,
     ) as client:
-        client.login(box["user"], os.environ[box["password_env"]])
+        if box.get("token_env"):
+            token = os.environ[box["token_env"]]
+            auth = f"user={box['user']}\x01auth=Bearer {token}\x01\x01".encode()
+            client.authenticate("XOAUTH2", lambda challenge: b"" if challenge else auth)
+        else:
+            client.login(box["user"], os.environ[box["password_env"]])
         if client.select(folder, readonly=True)[0] != "OK":
             raise RuntimeError("select")
         validity = int(client.response("UIDVALIDITY")[1][0])
         key = hashlib.sha256(f"{identity}:{validity}".encode()).hexdigest()
         last = (
-            db.execute("SELECT max(uid) FROM inbox WHERE box=?", (key,)).fetchone()[0]
+            db.execute(
+                "SELECT max(uid) FROM prx_394_inbox WHERE box=%s", (key,)
+            ).fetchone()[0]
             or 0
         )
         since = box["since"]
@@ -167,9 +174,9 @@ def poll(db, box, portal):
                                 ),
                             )
                         )
-            with db:
+            with db.transaction():
                 db.execute(
-                    "INSERT INTO inbox VALUES (?,?,?,?,?)",
-                    (key, uid, raw, json.dumps(links), int(review)),
+                    "INSERT INTO prx_394_inbox(box,uid,organization_id,eml,links,review) VALUES (%s,%s,%s,%s,%s,%s)",
+                    (key, uid, org, raw, json.dumps(links), bool(review)),
                 )
             print(key[:10], uid, "review" if review else "ok", links)

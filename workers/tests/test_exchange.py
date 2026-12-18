@@ -1,6 +1,10 @@
 import json
 import os
 import unittest
+import tempfile
+from pathlib import Path
+import psycopg
+import pgserver
 from email.message import EmailMessage
 from unittest.mock import Mock, patch
 
@@ -9,15 +13,41 @@ from exchange import __main__ as app
 
 
 class Exchange(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.server = pgserver.get_server(cls.tmp.name)
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.addClassCleanup(cls.server.cleanup)
+        mod = (
+            Path(__file__).resolve().parents[2] / "application/modules/prx394_exchange"
+        )
+        cls.sql = (
+            next((mod / "migrations_pg").glob("*.php"))
+            .read_text()
+            .split("<<<'SQL'\n")[1]
+            .split("\nSQL);")[0]
+        )
+        cls.claim = (
+            (mod / "classes/Service/Prx394/Exchange.php")
+            .read_text()
+            .split("<<<'SQL'\n")[1]
+            .split("\nSQL,")[0]
+            .replace(":org", "%s")
+            .replace(":lease", "%s")
+        )
+
     def setUp(self):
-        self.db = app.database(":memory:")
+        self.db = psycopg.connect(self.server.get_uri(), autocommit=True)
+        self.db.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+        self.db.execute(self.sql)
         self.addCleanup(self.db.close)
         self.msg = EmailMessage()
         self.msg["Subject"] = "Претензия"
         self.msg["From"] = "Иван <a@example.org>"
         self.msg.set_content("Ответ до пятницы")
         self.target = "https://example.org/hs/prx"
-        self.data = {"external_id": "prx-7-4", "attachments": []}
+        self.data = {"external_id": "prx-7-4", "organization_id": 7, "attachments": []}
 
     def pdf(self):
         self.msg.add_attachment(
@@ -104,7 +134,8 @@ class Exchange(unittest.TestCase):
             app.deliver(self.db, org, self.target, "test")
         https.assert_called_once()
         self.assertEqual(
-            self.db.execute("select state from outbox").fetchone()[0], "delivered"
+            self.db.execute("select state from prx_394_outbox").fetchone()[0],
+            "delivered",
         )
         self.assertEqual(
             https.return_value.request.call_args.args[3]["Idempotency-Key"], "prx-7-4:1"
@@ -117,5 +148,68 @@ class Exchange(unittest.TestCase):
         app.deliver(self.db, 7, self.target, "test")
         send.assert_called_once()
         self.assertEqual(
-            self.db.execute("select state from outbox").fetchone()[0], "retry"
+            self.db.execute("select state from prx_394_outbox").fetchone()[0], "retry"
         )
+
+    def test_claim(self):
+        self.target = "pull"
+        self.queue()
+        self.assertIsNone(self.db.execute(self.claim, (8, "a")).fetchone())
+        self.assertEqual(self.db.execute(self.claim, (7, "b")).fetchone()[0], "prx-7-4")
+        self.assertIsNone(self.db.execute(self.claim, (7, "c")).fetchone())
+        self.db.execute("UPDATE prx_394_outbox SET due=0")
+        self.assertEqual(self.db.execute(self.claim, (7, "d")).fetchone()[1], 1)
+
+    @patch.dict(
+        os.environ, {"PRX_1C_AUTO_INN": "1234567890", "PRX_1C_AUTO_LIMIT": "500"}
+    )
+    def test_hybrid(self):
+        doc = dict(
+            type_code="invoice",
+            risk_level="low",
+            status="in_work",
+            priority="normal",
+            sender_inn="1234567890",
+            currency="RUB",
+            amount="500",
+            outbound_no="1",
+            outbound_date="2026-01-01",
+            sensitivity="internal",
+        )
+        self.assertTrue(app.eligible(dict(document=doc)))
+        for override in [
+            dict(type_code="claim"),
+            dict(sensitivity="personal"),
+            dict(amount="501"),
+            dict(amount="NaN"),
+            dict(sender_inn="unknown"),
+        ]:
+            self.assertFalse(app.eligible(dict(document=dict(doc, **override))))
+
+    def test_pilot_import(self):
+        import sqlite3
+        from exchange.import_pilot import migrate
+
+        old = sqlite3.connect(":memory:")
+        self.addCleanup(old.close)
+        old.executescript("""CREATE TABLE inbox(box,uid,eml,links,review);
+            CREATE TABLE outbox(id,rev,target,payload,state,attempts,due,guid);
+            CREATE TABLE attempts(id,rev,ts,result);
+            INSERT INTO inbox VALUES('box',12,NULL,'[]',1);
+            INSERT INTO attempts VALUES('prx-7-4',1,100,'network');""")
+        old.execute(
+            "INSERT INTO outbox VALUES('prx-7-4',1,'https://example.org',?,'retry',1,200,NULL)",
+            (json.dumps(dict(self.data, revision=1)).encode(),),
+        )
+        with self.assertRaises(ValueError):
+            migrate(old, self.db, 8)
+        migrate(old, self.db, 7)
+        self.assertEqual(
+            self.db.execute("select state,attempts from prx_394_outbox").fetchone(),
+            ("retry", 1),
+        )
+        self.assertEqual(
+            self.db.execute("select uid from prx_394_inbox").fetchone(), (12,)
+        )
+        with self.assertRaises(ValueError):
+            migrate(old, self.db, 7)

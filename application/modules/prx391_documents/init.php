@@ -15,6 +15,8 @@ Route::set('prx391_documents_machine_api', 'api/v1/incoming-documents(/<id>)', [
 
 Route::set('prx391_documents_file', 'prx391_documents/file/<id>', ['id' => '\\d+'])
     ->defaults(['controller' => 'Prx391_Documents', 'action' => 'download']);
+Route::set('prx391_documents_export', 'prx391_documents/export/<id>', ['id' => '\\d+'])
+    ->defaults(['controller' => 'Prx391_Documents', 'action' => 'export']);
 Route::set('prx391_documents_save', 'prx391_documents/save/<id>', ['id' => '\\d+'])
     ->defaults(['controller' => 'Prx391_Documents', 'action' => 'save']);
 Route::set('prx391_documents_close', 'prx391_documents/close/<id>', ['id' => '\\d+'])

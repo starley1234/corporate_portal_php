@@ -255,6 +255,15 @@ class Service_Prx391_Documents
         return Policy_Prx391_Document::canEdit($actor);
     }
 
+    /** Доверенная выборка для гибридного режима. Полная политика проверяется по снимку. */
+    public static function exchange_candidates(int $org, int $after): array
+    {
+        return Prx_Db::select("SELECT d.id FROM prx_391_documents d JOIN prx_391_types t ON t.id=d.type_id
+            WHERE d.organization_id=:org AND d.id>:after AND d.status='in_work' AND t.code IN ('invoice','act','upd')
+              AND d.risk_level='low' AND d.summary IS NOT NULL AND d.source_message_id IS NOT NULL
+            ORDER BY d.id LIMIT 200", [':org'=>$org, ':after'=>$after]);
+    }
+
     /** Минимальные заголовки по ID для серверного конвейера, без пользовательского ACL. */
     public static function headers_for_processing(array $ids): array
     {

@@ -71,6 +71,7 @@ class Controller_Prx391_Documents extends Controller_Prx39x_Base
             'flash' => $this->_flash(),
             'csrf' => $this->_csrf(),
             'doc' => $document,
+            'exchange' => class_exists('Service_Prx394_Exchange') ? Service_Prx394_Exchange::panel($document) : NULL,
             'types' => Service_Prx391_Documents::types(),
             'correspondents' => Service_Prx391_Documents::correspondents(),
             'statuses' => Service_Prx391_Documents::statuses(),
@@ -97,6 +98,16 @@ class Controller_Prx391_Documents extends Controller_Prx39x_Base
         $this->response->headers('Content-Type', 'application/json; charset=utf-8');
         $this->response->headers('Cache-Control', 'no-store');
         $this->response->body(json_encode(['ok' => TRUE] + $progress, JSON_UNESCAPED_UNICODE));
+    }
+
+    public function action_export()
+    {
+        $this->_require('prx391.edit');
+        $id = (int) $this->request->param('id');
+        $this->_post(function () use ($id) {
+            Service_Prx394_Exchange::approve($id, $this->actor(), (string) $this->request->post('version'));
+            return 'Документ поставлен в очередь 1С';
+        }, '/prx391_documents/'.$id);
     }
 
     public function action_save()
