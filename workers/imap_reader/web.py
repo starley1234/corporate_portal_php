@@ -6,15 +6,16 @@ on an untrusted network.
 """
 from __future__ import annotations
 
-import base64
+import hmac
 import json
 import os
+import re
 import threading
-from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .archive import archive
 from .reader import ImapConfig, ImapReader
 
 
@@ -56,7 +57,6 @@ class ImapWebServer:
             def authorized(self):
                 supplied = self.headers.get("Authorization", "")
                 expected = b"Bearer " + owner.token
-                import hmac
                 return hmac.compare_digest(supplied.encode(), expected)
             def do_GET(self):
                 path = urlparse(self.path).path
@@ -80,7 +80,7 @@ class ImapWebServer:
                 prefix="/api/v1/messages/"
                 if path.startswith(prefix):
                     key=path[len(prefix):]
-                    if not re_full_key(key): self.send_json(404,{"error":"not_found"}); return
+                    if not re.fullmatch(r"[a-f0-9]{64}", key): self.send_json(404,{"error":"not_found"}); return
                     try: d=json.loads((owner.output/key/"message.json").read_text(encoding="utf-8"))
                     except (OSError,ValueError): self.send_json(404,{"error":"not_found"}); return
                     # Never expose the raw EML via this endpoint by default.
@@ -104,30 +104,11 @@ class ImapWebServer:
                 except Exception as e:
                     # Keep exception details out of public responses; service logs only class.
                     print("imap-reader poll error",type(e).__name__); self.send_json(503,{"error":"poll_failed"})
-        import re
+
         self.server = ThreadingHTTPServer((host, port), Handler)
 
     def serve_forever(self):
         self.server.serve_forever()
-
-
-def re_full_key(value: str) -> bool:
-    import re
-    return bool(re.fullmatch(r"[a-f0-9]{64}", value))
-
-
-def archive(output: Path, message) -> None:
-    """Persist a normalized message before the reader commits its checkpoint."""
-    import tempfile
-    target=output/message.idempotency_key
-    target.mkdir(exist_ok=True)
-    attachments=[]
-    for i,a in enumerate(message.attachments):
-        filename=f"attachment-{i:02d}"
-        temp=target/(filename+".tmp"); temp.write_bytes(a.content); temp.replace(target/filename)
-        attachments.append({"filename":a.filename,"content_type":a.content_type,"size":a.size,"sha256":a.sha256,"stored_as":filename})
-    item={"mailbox":message.mailbox,"uidvalidity":message.uidvalidity,"uid":message.uid,"message_id":message.message_id,"date":message.date,"sender_name":message.sender_name,"sender_email":message.sender_email,"to":message.to,"subject":message.subject,"text":message.text,"attachments":attachments,"raw_eml_base64":base64.b64encode(message.raw).decode("ascii")}
-    temp=target/"message.json.tmp"; temp.write_text(json.dumps(item,ensure_ascii=False,indent=2),encoding="utf-8"); temp.replace(target/"message.json")
 
 
 def main():
