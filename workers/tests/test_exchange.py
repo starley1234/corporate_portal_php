@@ -84,6 +84,25 @@ class Exchange(unittest.TestCase):
         )
         self.assertEqual(mail.parse(self.msg.as_bytes())[1:], ([], True))
 
+    def test_fetch_accepts_inexact_size(self):
+        for reported in (3, 9):  # фактически 6 байт
+            client = Mock()
+            client.uid.side_effect = [
+                ("OK", [f"RFC822.SIZE {reported}".encode()]),
+                ("OK", [(None, b"abcdef")]),
+            ]
+            self.assertEqual(mail.fetch(client, "5"), b"abcdef")
+
+    @patch.object(mail, "MAX_EMAIL", 4)
+    def test_fetch_never_truncates(self):
+        client = Mock()
+        client.uid.side_effect = [
+            ("OK", [b"RFC822.SIZE 4"]),
+            ("OK", [(None, b"abcde")]),
+        ]
+        self.assertIsNone(mail.fetch(client, "5"))
+        self.assertIn("<0.5>", client.uid.call_args.args[-1])
+
     @patch.dict(os.environ, {"MAIL_TEST": "example"})
     @patch("exchange.mail.imaplib.IMAP4_SSL")
     def test_checkpoint(self, imap):
