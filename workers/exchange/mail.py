@@ -121,10 +121,12 @@ def fetch(client, uid):
     size = int(re.search(rb"RFC822.SIZE (\d+)", data[0]).group(1))
     if size > MAX_EMAIL:
         return None
-    status, data = client.uid("fetch", uid, f"(BODY.PEEK[]<0.{MAX_EMAIL}>)")
-    if status != "OK" or not isinstance(data[0], tuple) or len(data[0][1]) != size:
+    # RFC822.SIZE бывает приблизительным, поэтому с длиной тела его не сравниваем.
+    # Лишний байт сверх лимита показывает, что письмо велико и его нельзя обрезать.
+    status, data = client.uid("fetch", uid, f"(BODY.PEEK[]<0.{MAX_EMAIL + 1}>)")
+    if status != "OK" or not isinstance(data[0], tuple) or not data[0][1]:
         raise RuntimeError("incomplete")
-    return data[0][1]
+    return data[0][1] if len(data[0][1]) <= MAX_EMAIL else None
 
 
 def poll(db, box, portal):

@@ -1,6 +1,7 @@
 import imaplib
 import json
 import os
+import re
 import socket
 import tempfile
 import threading
@@ -62,12 +63,13 @@ class ArchiveTest(unittest.TestCase):
             self.assertEqual(len(list(target.iterdir())), 2)
 
 
-def _mock_imap_server(messages):
+def _mock_imap_server(messages, size_delta=0):
     """In-process mock IMAP (plain, no TLS) serving fixed messages.
 
     Regression harness: exercises ImapReader.poll against a real IMAP4
     dialog, including the UID FETCH SIZE response shape that broke in
     production (plain bytes rows, not (header, literal) tuples).
+    ``size_delta`` makes RFC822.SIZE inexact, as some real servers do.
     """
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
@@ -106,12 +108,14 @@ def _mock_imap_server(messages):
                 send(tag + b" OK done\r\n")
             elif rest.startswith(b"UID FETCH") and b"RFC822.SIZE" in rest:
                 uid = int(rest.split(b" ")[2])
-                send(b"* %d FETCH (UID %d RFC822.SIZE %d)\r\n" % (uid, uid, len(messages[uid - 1])))
+                send(b"* %d FETCH (UID %d RFC822.SIZE %d)\r\n" % (uid, uid, len(messages[uid - 1]) + size_delta))
                 send(tag + b" OK done\r\n")
             elif rest.startswith(b"UID FETCH") and b"BODY.PEEK" in rest:
                 uid = int(rest.split(b" ")[2])
-                raw_msg = messages[uid - 1]
-                send(b"* %d FETCH (BODY[] {%d}\r\n" % (uid, len(raw_msg)))
+                # Honour the <0.N> partial range like a real server does.
+                cap = int(re.search(rb"<0\.(\d+)>", rest).group(1))
+                raw_msg = messages[uid - 1][:cap]
+                send(b"* %d FETCH (BODY[]<0> {%d}\r\n" % (uid, len(raw_msg)))
                 send(raw_msg)
                 send(b")\r\n")
                 send(tag + b" OK done\r\n")
@@ -189,6 +193,55 @@ class PollRegressionTest(unittest.TestCase):
             got = []
             self.assertEqual(reader.poll(got.append, limit=10), 1)
             self.assertEqual(got[0].subject, "Regression")
+
+class MessageSizeTest(unittest.TestCase):
+    """RFC822.SIZE may be inexact: accept it, but never truncate a message."""
+
+    def setUp(self):
+        mail = Builder()
+        mail["Subject"] = "Size"
+        mail.set_content("line one\nline two\nline three\n")
+        self.raw = mail.as_bytes()
+        for patcher in (
+                patch.dict(os.environ, {"IMAP_TEST_PASSWORD": "secret"}),
+                patch.object(imaplib, "IMAP4_SSL",
+                             lambda host, port, ssl_context=None, timeout=None:
+                             imaplib.IMAP4(host, port, timeout=timeout))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def _reader(self, raw, size_delta=0, **limits):
+        listener, port = _mock_imap_server([raw], size_delta)
+        self.addCleanup(listener.close)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        config = ImapConfig(host="127.0.0.1", username="robot@example.org",
+                            password_env="IMAP_TEST_PASSWORD", port=port, timeout=10, **limits)
+        return ImapReader(config, Path(tmp.name) / "checkpoint.sqlite3")
+
+    def test_inexact_reported_size_is_accepted(self):
+        for delta in (3, -3):
+            with self.subTest(delta=delta):
+                got = []
+                self.assertEqual(self._reader(self.raw, delta).poll(got.append), 1)
+                self.assertEqual(got[0].raw, self.raw)
+
+    def test_message_exactly_at_limit_is_accepted(self):
+        got = []
+        reader = self._reader(self.raw, max_message_bytes=len(self.raw))
+        self.assertEqual(reader.poll(got.append), 1)
+        self.assertEqual(got[0].raw, self.raw)
+
+    def test_underreported_oversized_message_is_not_truncated(self):
+        reader = self._reader(self.raw, -5, max_message_bytes=len(self.raw) - 1)
+        with self.assertLogs("imap_reader", level="ERROR"), \
+                self.assertRaisesRegex(ValueError, "exceeds max_message_bytes"):
+            reader.poll(lambda m: self.fail("must not deliver a truncated message"))
+
+    def test_empty_body_is_rejected(self):
+        with self.assertLogs("imap_reader", level="ERROR"), \
+                self.assertRaisesRegex(RuntimeError, "Incomplete message"):
+            self._reader(b"").poll(lambda m: self.fail("must not deliver an empty message"))
 
 
 if __name__ == "__main__":

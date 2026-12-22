@@ -200,18 +200,24 @@ class ImapReader:
                 if isinstance(line, tuple):
                     line = line[0]
                 if status != "OK" or not isinstance(line, (bytes, bytearray)):
-                    raise RuntimeError(f"Could not read size for UID {uid}")
-                size_match = re.search(rb"RFC822.SIZE (\d+)", line)
+                    raise RuntimeError(f"Could not read size for UID {uid}: {rows!r}")
+                size_match = re.search(rb"RFC822\.SIZE\s+(\d+)", line)
                 if not size_match:
-                    raise RuntimeError(f"Server omitted size for UID {uid}")
+                    raise RuntimeError(f"Server omitted size for UID {uid}: {line!r}")
                 size = int(size_match.group(1))
-                if size > self.config.max_message_bytes:
+                max_bytes = self.config.max_message_bytes
+                if size > max_bytes:
                     # Do not silently skip: stop so an operator can decide how to handle it.
                     raise ValueError(f"UID {uid} exceeds max_message_bytes ({size})")
-                status, rows = client.uid("fetch", str(uid), f"(BODY.PEEK[]<0.{self.config.max_message_bytes}>)")
+                # Some servers report an approximate RFC822.SIZE, so never compare it with the
+                # download. Request one byte over the limit: receiving it means the message is
+                # too large despite the reported size, and must not be silently truncated.
+                status, rows = client.uid("fetch", str(uid), f"(BODY.PEEK[]<0.{max_bytes + 1}>)")
                 raw = next((item[1] for item in rows if isinstance(item, tuple)), None) if rows else None
-                if status != "OK" or raw is None or len(raw) != size:
+                if status != "OK" or not raw:
                     raise RuntimeError(f"Incomplete message received for UID {uid}")
+                if len(raw) > max_bytes:
+                    raise ValueError(f"UID {uid} exceeds max_message_bytes (server reported {size})")
                 item = parse_email(raw, mailbox=self.mailbox_key, uidvalidity=validity, uid=uid,
                                    max_attachment_bytes=self.config.max_attachment_bytes,
                                    max_attachments=self.config.max_attachments)
