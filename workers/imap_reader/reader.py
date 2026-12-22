@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import email
 import imaplib
+import logging
 import os
 import re
 import ssl
@@ -21,6 +22,8 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable
+
+log = logging.getLogger("imap_reader")
 
 
 @dataclass(frozen=True)
@@ -157,11 +160,20 @@ class ImapReader:
         Checkpoint advances after each successful handler call. A crash after the
         handler but before checkpoint can deliver a duplicate; use idempotency_key.
         """
+        try:
+            return self._poll(handler, limit)
+        except Exception as exc:
+            # Visible failure: log message + traceback, then re-raise to the caller.
+            log.error("%s: poll failed: %s", self.mailbox_key, exc, exc_info=True)
+            raise
+
+    def _poll(self, handler: Callable[[EmailMessage], None], limit: int) -> int:
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
         password = os.environ.get(self.config.password_env)
         if not password:
             raise RuntimeError(f"Missing credential environment variable: {self.config.password_env}")
+        log.info("%s: polling (limit=%d)", self.mailbox_key, limit)
         context = ssl.create_default_context()
         done = 0
         with imaplib.IMAP4_SSL(self.config.host, self.config.port, ssl_context=context,
@@ -179,11 +191,17 @@ class ImapReader:
             if status != "OK":
                 raise RuntimeError("IMAP UID search failed")
             uids = sorted(int(value) for value in (results[0] or b"").split() if int(value) > last_uid)[:limit]
+            log.info("%s: uidvalidity=%s checkpoint_uid=%d, %d new message(s)",
+                     self.mailbox_key, validity, last_uid, len(uids))
             for uid in uids:
                 status, rows = client.uid("fetch", str(uid), "(UID RFC822.SIZE)")
-                if status != "OK" or not rows or not isinstance(rows[0], tuple):
+                # Non-literal responses arrive as plain bytes; only literal (BODY) fetches yield tuples.
+                line = rows[0] if rows else None
+                if isinstance(line, tuple):
+                    line = line[0]
+                if status != "OK" or not isinstance(line, (bytes, bytearray)):
                     raise RuntimeError(f"Could not read size for UID {uid}")
-                size_match = re.search(rb"RFC822.SIZE (\d+)", rows[0][0])
+                size_match = re.search(rb"RFC822.SIZE (\d+)", line)
                 if not size_match:
                     raise RuntimeError(f"Server omitted size for UID {uid}")
                 size = int(size_match.group(1))
@@ -203,4 +221,5 @@ class ImapReader:
                                "ON CONFLICT(mailbox) DO UPDATE SET uidvalidity=excluded.uidvalidity, uid=excluded.uid",
                                (self.mailbox_key, validity, uid))
                 done += 1
+                log.info("%s: processed uid=%d key=%s", self.mailbox_key, uid, item.idempotency_key)
         return done

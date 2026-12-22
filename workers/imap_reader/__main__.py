@@ -1,5 +1,6 @@
 """Example adapter: save normalized messages as JSON + files, without portal coupling."""
 import argparse
+import logging
 import os
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from .reader import ImapConfig, ImapReader
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Read new IMAP mail into a local JSON archive")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--output", default="imap-output")

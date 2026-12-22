@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import logging
 import os
 import re
 import threading
@@ -102,8 +103,8 @@ class ImapWebServer:
                     self.send_json(200,{"processed":processed})
                 except (ValueError, json.JSONDecodeError) as e: self.send_json(400,{"error":str(e)})
                 except Exception as e:
-                    # Keep exception details out of public responses; service logs only class.
-                    print("imap-reader poll error",type(e).__name__); self.send_json(503,{"error":"poll_failed"})
+                    # Keep exception details out of public responses; reader.poll logs them with traceback.
+                    print("imap-reader poll error", type(e).__name__, str(e)); self.send_json(503,{"error":"poll_failed"})
 
         self.server = ThreadingHTTPServer((host, port), Handler)
 
@@ -112,6 +113,7 @@ class ImapWebServer:
 
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     config=ImapConfig(host=os.environ["IMAP_HOST"],username=os.environ["IMAP_USER"],password_env=os.environ.get("IMAP_PASSWORD_ENV","IMAP_PASSWORD"),folder=os.environ.get("IMAP_FOLDER","INBOX"),port=int(os.environ.get("IMAP_PORT","993")))
     server=ImapWebServer(os.environ.get("IMAP_WEB_HOST","127.0.0.1"),int(os.environ.get("IMAP_WEB_PORT","8765")),os.environ["IMAP_API_TOKEN"],os.environ.get("IMAP_OUTPUT","imap-output"),config)
     print(f"IMAP reader UI/API listening on {server.server.server_address[0]}:{server.server.server_address[1]}")
