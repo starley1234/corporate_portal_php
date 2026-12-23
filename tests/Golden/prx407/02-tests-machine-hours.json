@@ -1,0 +1,213 @@
+{
+ "about": "Программа испытаний: сутки и часы в машино-часы, коэффициент участия, пересчёт в нормо-часы, число без единицы",
+ "documents": [
+  {
+   "name": "Программа.pdf",
+   "paragraphs": [
+    "Программа испытаний изделия по КТ-160G для гражданских воздушных судов",
+    "Влажность: длительность 10 суток.",
+    "Вибрация: длительность 24 ч.",
+    "Песок и пыль: длительность 12.",
+    "Коэффициент участия специалистов в испытаниях, конструкторы: 15 %."
+   ]
+  }
+ ],
+ "facts": {
+  "d1": [
+   {
+    "type": "platform",
+    "subject": "проект",
+    "value": "гражданская",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 1,
+    "quote": "для гражданских воздушных судов"
+   },
+   {
+    "type": "duration",
+    "subject": "Влажность",
+    "value": "10",
+    "unit": "суток",
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 2,
+    "quote": "длительность 10 суток"
+   },
+   {
+    "type": "duration",
+    "subject": "Вибрация",
+    "value": "24",
+    "unit": "ч",
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 3,
+    "quote": "длительность 24 ч"
+   },
+   {
+    "type": "duration",
+    "subject": "Песок и пыль",
+    "value": "12",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 4,
+    "quote": "длительность 12"
+   },
+   {
+    "type": "factor",
+    "subject": "участие конструкторов в испытаниях",
+    "value": "15",
+    "unit": "%",
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 5,
+    "quote": "конструкторы: 15 %"
+   }
+  ]
+ },
+ "answers": {
+  "tests.5.1.3.7": {
+   "applicable": "yes",
+   "basis": {
+    "ref": "",
+    "quote": ""
+   },
+   "executor": null,
+   "values": [
+    {
+     "column": "system",
+     "value": "10",
+     "unit": "суток",
+     "ref": "d1:2",
+     "quote": "длительность 10 суток",
+     "confidence": 0.95
+    }
+   ]
+  },
+  "tests.5.1.3.9": {
+   "applicable": "yes",
+   "basis": {
+    "ref": "",
+    "quote": ""
+   },
+   "executor": null,
+   "values": [
+    {
+     "column": "system",
+     "value": "24",
+     "unit": "ч",
+     "ref": "d1:3",
+     "quote": "длительность 24 ч",
+     "confidence": 0.95
+    }
+   ]
+  },
+  "tests.5.1.3.13": {
+   "applicable": "yes",
+   "basis": {
+    "ref": "",
+    "quote": ""
+   },
+   "executor": null,
+   "values": [
+    {
+     "column": "system",
+     "value": "12",
+     "unit": null,
+     "ref": "d1:4",
+     "quote": "длительность 12",
+     "confidence": 0.95
+    }
+   ]
+  },
+  "tests.factor.designer": {
+   "applicable": "yes",
+   "basis": {
+    "ref": "",
+    "quote": ""
+   },
+   "executor": null,
+   "values": [
+    {
+     "column": "system",
+     "value": "15",
+     "unit": "%",
+     "ref": "d1:5",
+     "quote": "конструкторы: 15 %",
+     "confidence": 0.95
+    }
+   ]
+  }
+ },
+ "expected": {
+  "dossier": {
+   "name": null,
+   "customer": null,
+   "platforms": [
+    "civil"
+   ],
+   "stages": []
+  },
+  "columns": [
+   "Система"
+  ],
+  "cells": {
+   "tests.5.1.3.7": {
+    "system": [
+     240,
+     "from_document",
+     null
+    ]
+   },
+   "tests.5.1.3.9": {
+    "system": [
+     24,
+     "from_document",
+     null
+    ]
+   },
+   "tests.5.1.3.13": {
+    "system": [
+     null,
+     "needs_review",
+     "unit_unknown"
+    ]
+   },
+   "tests.factor.designer": {
+    "system": [
+     0.15,
+     "from_document",
+     null
+    ]
+   },
+   "tests.5.1.3": {
+    "system": [
+     264,
+     "calculated",
+     null
+    ]
+   },
+   "tests.labour.5.1.3": {
+    "system": [
+     39.6,
+     "calculated",
+     null
+    ]
+   },
+   "summary.machine": {
+    "system": [
+     264,
+     "calculated",
+     null
+    ]
+   }
+  },
+  "executors": {}
+ }
+}

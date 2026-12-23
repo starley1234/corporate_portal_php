@@ -24,6 +24,7 @@ const ALLOWED = [
     'Controller_Prx399_Api'          => 'X-Worker-Token (PRX399_SITE_TOKEN)',
     'Controller_Prx400_Worker'       => 'X-Worker-Token (Prx_Gate)',
     'Controller_Prx406_Worker'       => 'X-Worker-Token (Prx_Gate)',
+    'Controller_Prx407_Worker'       => 'X-Worker-Token (Prx_Gate)',
     'Controller_Prx447_Worker'       => 'X-Worker-Token (Prx_Gate)',
     'Controller_Prx452_Worker'       => 'X-Worker-Token (Prx_Gate)',
     'Controller_Prx304_Worker'       => 'X-Worker-Token (Prx_Gate)',

@@ -1,0 +1,211 @@
+openapi: 3.1.0
+info:
+  title: PRX project plan
+  version: 1.0.0
+  description: >-
+    Asynchronous project plan from raw documents (PDF, scan, DOCX, XLSX, TXT).
+    Requires a prx150 API key with prx407.plan. A plan is visible only to the key
+    that created it. Every value taken from a document carries a verified quote;
+    missing data is null, never zero.
+servers:
+  - url: https://portal.example
+security:
+  - ApiKey: []
+paths:
+  /api/v1/project-plans:
+    post:
+      operationId: createProjectPlan
+      summary: Upload documents and queue a plan
+      x-required-scope: prx407.plan
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Same files and title return the original plan; a different request under the same key returns 409.
+          schema: {type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$'}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: ['files[]']
+              properties:
+                'files[]':
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  description: PDF, DOCX, XLSX or TXT, up to 25 MB each by default. The same file sent twice counts once.
+                  items: {type: string, format: binary}
+                title: {type: string, maxLength: 300, description: Optional; taken from the documents when empty.}
+      responses:
+        '202':
+          description: Queued, or an idempotent replay of the same plan. Poll status_url.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Accepted'}
+              example: {plan_id: 42, status: ingest, status_url: /api/v1/project-plans/42, plan_url: /api/v1/project-plans/42/plan, xlsx_url: /api/v1/project-plans/42/xlsx}
+        '400': {description: 'files_required, invalid_file or invalid_idempotency_key.', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '409': {description: idempotency_conflict or idempotency_key_expired., content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '413': {description: 'too_many_files, file_too_large or request_too_large.', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '415': {description: multipart_required or unsupported_file., content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '429': {description: rate_limited or budget_exceeded., content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '503': {description: 'worker_not_configured, storage_unavailable, template_unavailable or service_unavailable.', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /api/v1/project-plans/{plan_id}:
+    get:
+      operationId: getProjectPlanStatus
+      summary: Processing status
+      x-required-scope: prx407.plan
+      parameters: [{$ref: '#/components/parameters/PlanId'}]
+      responses:
+        '200':
+          description: Poll until status is review, approved or failed.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Status'}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+  /api/v1/project-plans/{plan_id}/plan:
+    get:
+      operationId: getProjectPlan
+      summary: The plan as plan/v1 JSON
+      description: Without version returns the current plan, with version — the immutable approved snapshot.
+      x-required-scope: prx407.plan
+      parameters: [{$ref: '#/components/parameters/PlanId'}, {$ref: '#/components/parameters/Version'}]
+      responses:
+        '200':
+          description: Document described by /api/v1/project-plans/schema/plan-v1.json.
+          content: {application/json: {schema: {$ref: '#/components/schemas/Plan'}}}
+        '400': {description: invalid_version., content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '409': {$ref: '#/components/responses/NotReady'}
+  /api/v1/project-plans/{plan_id}/xlsx:
+    get:
+      operationId: getProjectPlanXlsx
+      summary: The filled Excel template
+      x-required-scope: prx407.plan
+      parameters: [{$ref: '#/components/parameters/PlanId'}, {$ref: '#/components/parameters/Version'}]
+      responses:
+        '200':
+          description: Workbook with formulas preserved and a sheet of sources.
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+        '400': {description: invalid_version., content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '405': {$ref: '#/components/responses/MethodNotAllowed'}
+        '409': {$ref: '#/components/responses/NotReady'}
+  /api/v1/project-plans/schema/plan-v1.json:
+    get:
+      operationId: getProjectPlanSchema
+      summary: JSON Schema of plan/v1
+      x-required-scope: prx407.plan
+      responses:
+        '200':
+          description: JSON Schema 2020-12.
+          content: {application/schema+json: {schema: {type: object}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+components:
+  securitySchemes:
+    ApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: prx_<64 hex characters>
+      description: prx150 API key; requires scope prx407.plan.
+  parameters:
+    PlanId: {name: plan_id, in: path, required: true, schema: {type: integer, minimum: 1}}
+    Version: {name: version, in: query, required: false, schema: {type: integer, minimum: 1}}
+  responses:
+    Unauthorized: {description: Missing or unknown API key., content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Forbidden: {description: 'Missing scope, revoked key or expired key.', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    NotFound: {description: 'not_found — unknown, expired or owned by another key; version_not_found.', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    NotReady: {description: plan_not_ready while processing; plan_failed after a failure., content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    MethodNotAllowed:
+      description: method_not_allowed; check the Allow response header.
+      headers: {Allow: {schema: {type: string}}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    PlanStatus:
+      type: string
+      enum: [ingest, facts, fill, review, approved, failed]
+      description: ingest, facts, fill — processing; review — the plan is ready; approved — a version is saved.
+    Accepted:
+      type: object
+      required: [plan_id, status, status_url, plan_url, xlsx_url]
+      properties:
+        plan_id: {type: integer}
+        status: {$ref: '#/components/schemas/PlanStatus'}
+        status_url: {type: string}
+        plan_url: {type: string}
+        xlsx_url: {type: string}
+    Step:
+      type: object
+      required: [total, done, failed]
+      properties: {total: {type: integer}, done: {type: integer}, failed: {type: integer}}
+    Status:
+      type: object
+      required: [plan_id, status, title, version, steps, files, warnings, created_at, updated_at, expires_at]
+      properties:
+        plan_id: {type: integer}
+        status: {$ref: '#/components/schemas/PlanStatus'}
+        title: {type: string}
+        version: {type: integer, description: 0 — never approved.}
+        steps:
+          type: object
+          required: [ingest, facts, fill]
+          properties:
+            ingest: {$ref: '#/components/schemas/Step'}
+            facts: {$ref: '#/components/schemas/Step'}
+            fill: {$ref: '#/components/schemas/Step'}
+        files:
+          type: array
+          items:
+            type: object
+            required: [id, name, status, pages]
+            properties:
+              id: {type: string}
+              name: {type: string}
+              status: {type: string, enum: [queued, ready, failed]}
+              pages: {type: [integer, 'null']}
+              error: {$ref: '#/components/schemas/ErrorCode'}
+        warnings:
+          type: array
+          description: The plan was built from incomplete data.
+          items:
+            type: object
+            required: [code]
+            properties:
+              code: {type: string, enum: [chunks_truncated, chunks_unread, products_truncated, document_unread]}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        error: {$ref: '#/components/schemas/ErrorCode'}
+    Plan:
+      type: object
+      required: [schema, plan, dossier, columns, documents, rows, counters, warnings]
+      properties:
+        schema: {const: plan/v1}
+        plan: {type: object}
+        dossier: {type: object}
+        columns: {type: array, items: {type: object}}
+        documents: {type: array, items: {type: object}}
+        rows: {type: array, items: {type: object}}
+        counters: {type: object}
+        warnings: {type: array, items: {type: object}}
+    ErrorCode:
+      type: object
+      required: [code]
+      properties: {code: {type: string}, details: {type: object}}
+    Error:
+      type: object
+      required: [error]
+      properties: {error: {$ref: '#/components/schemas/ErrorCode'}}

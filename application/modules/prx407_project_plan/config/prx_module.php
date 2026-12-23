@@ -2,7 +2,6 @@
 
 /**
  * План проекта: документы → проект плана по формам ЭП/ТП/РКД и испытаний.
- * API, scope, каналы и расписание объявляются вместе с кодом, который их обслуживает.
  */
 return [
     'id' => 407,
@@ -15,7 +14,28 @@ return [
     'group' => 'Управление проектами',
     'sort' => 407,
     'created_at' => '2026-12-23',
-    'status' => 'draft',
+    'status' => 'beta',
     'audience' => 'auth',
     'acl' => 'prx407.ui',
+    'api' => [
+        '/api/v1/project-plans', '/api/v1/project-plans/{plan_id}', '/api/v1/project-plans/{plan_id}/plan',
+        '/api/v1/project-plans/{plan_id}/xlsx', '/api/v1/project-plans/schema/plan-v1.json',
+    ],
+    'api_scopes' => [
+        'prx407.plan' => [
+            'title' => 'План проекта по документам',
+            'description' => 'Создание плана из PDF, DOCX, XLSX и TXT (асинхронно), статус, JSON plan/v1 и XLSX; план видит только создавший его ключ',
+            'rate_limit' => 60,
+        ],
+    ],
+    'worker' => ['channels' => [
+        'project-plan.ingest' => ['label' => 'План проекта: текст документа', 'url' => '/prx120_jobs/monitor'],
+        'project-plan.facts' => ['label' => 'План проекта: факты из текста', 'url' => '/prx120_jobs/monitor'],
+        'project-plan.fill' => ['label' => 'План проекта: заполнение строк', 'url' => '/prx120_jobs/monitor'],
+    ]],
+    'schedule' => ['project_plan_maintain' => [
+        'label' => 'Планы проектов: остановленные задачи и удаление истёкших',
+        'every' => '5 minutes',
+        'command' => 'bin/console prx407:maintain',
+    ]],
 ];

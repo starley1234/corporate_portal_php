@@ -1,0 +1,308 @@
+{
+ "about": "ТЗ и ведомость: трудоёмкость по изделиям, исполнители, итоги этапов, неприменимые литеры",
+ "documents": [
+  {
+   "name": "ТЗ.docx",
+   "paragraphs": [
+    "Наименование работы: Разработка блока управления БУ-1",
+    "Заказчик: АО «Пример»",
+    "Изделие: Блок вычислителя АБВГ.466535.001",
+    "Изделие: Пульт управления",
+    "Оборудование предназначено для гражданских воздушных судов.",
+    "Этапы: эскизный проект, технический проект, рабочая конструкторская документация."
+   ]
+  },
+  {
+   "name": "Ведомость.xlsx",
+   "paragraphs": [
+    "Работа | Изделие | Трудоёмкость, н.час | Исполнитель",
+    "Работа: ЭП. Разработка КД на аппаратную часть | Изделие: Блок вычислителя | Трудоёмкость, н.час: 1200 | Исполнитель: КБ-1",
+    "Работа: ЭП. Разработка КД на аппаратную часть | Изделие: Пульт управления | Трудоёмкость, н.час: 340,5 | Исполнитель: КБ-2",
+    "Работа: ТП. Проведение расчетов по Техническому проекту | Трудоёмкость, чел.-дней: 10 | Исполнитель: НИО-3"
+   ]
+  }
+ ],
+ "facts": {
+  "d1": [
+   {
+    "type": "project_name",
+    "subject": "проект",
+    "value": "Разработка блока управления БУ-1",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 1,
+    "quote": "Наименование работы: Разработка блока управления БУ-1"
+   },
+   {
+    "type": "customer",
+    "subject": "проект",
+    "value": "АО «Пример»",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 2,
+    "quote": "Заказчик: АО «Пример»"
+   },
+   {
+    "type": "product",
+    "subject": "изделие",
+    "value": "Блок вычислителя",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 3,
+    "quote": "Изделие: Блок вычислителя АБВГ.466535.001"
+   },
+   {
+    "type": "product",
+    "subject": "изделие",
+    "value": "Пульт управления",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 4,
+    "quote": "Изделие: Пульт управления"
+   },
+   {
+    "type": "platform",
+    "subject": "проект",
+    "value": "гражданская",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 5,
+    "quote": "Оборудование предназначено для гражданских воздушных судов."
+   },
+   {
+    "type": "stage",
+    "subject": "проект",
+    "value": "эскизный проект",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 6,
+    "quote": "Этапы: эскизный проект, технический проект, рабочая конструкторская документация."
+   },
+   {
+    "type": "stage",
+    "subject": "проект",
+    "value": "технический проект",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 6,
+    "quote": "Этапы: эскизный проект, технический проект, рабочая конструкторская документация."
+   },
+   {
+    "type": "stage",
+    "subject": "проект",
+    "value": "рабочая конструкторская документация",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 6,
+    "quote": "Этапы: эскизный проект, технический проект, рабочая конструкторская документация."
+   },
+   {
+    "type": "customer",
+    "subject": "проект",
+    "value": "ПАО «Выдумка»",
+    "unit": null,
+    "product": null,
+    "executor": null,
+    "site": null,
+    "paragraph": 2,
+    "quote": "Заказчик: АО «Пример»"
+   }
+  ],
+  "d2": [
+   {
+    "type": "labour",
+    "subject": "ЭП. Разработка КД на аппаратную часть",
+    "value": "1200",
+    "unit": "н.час",
+    "product": "Блок вычислителя",
+    "executor": "КБ-1",
+    "site": null,
+    "paragraph": 2,
+    "quote": "Трудоёмкость, н.час: 1200"
+   },
+   {
+    "type": "labour",
+    "subject": "ЭП. Разработка КД на аппаратную часть",
+    "value": "340,5",
+    "unit": "н.час",
+    "product": "Пульт управления",
+    "executor": "КБ-2",
+    "site": null,
+    "paragraph": 3,
+    "quote": "Трудоёмкость, н.час: 340,5"
+   },
+   {
+    "type": "labour",
+    "subject": "ТП. Проведение расчетов по Техническому проекту",
+    "value": "10",
+    "unit": "чел.-дней",
+    "product": null,
+    "executor": "НИО-3",
+    "site": null,
+    "paragraph": 4,
+    "quote": "Трудоёмкость, чел.-дней: 10"
+   }
+  ]
+ },
+ "answers": {
+  "design.2.1.6": {
+   "applicable": "yes",
+   "basis": {
+    "ref": "d2:2",
+    "quote": "Исполнитель: КБ-1"
+   },
+   "executor": "КБ-1",
+   "values": [
+    {
+     "column": "p1",
+     "value": "1200",
+     "unit": "н.час",
+     "ref": "d2:2",
+     "quote": "Трудоёмкость, н.час: 1200",
+     "confidence": 0.95
+    },
+    {
+     "column": "p2",
+     "value": "340,5",
+     "unit": "н.час",
+     "ref": "d2:3",
+     "quote": "Трудоёмкость, н.час: 340,5",
+     "confidence": 0.95
+    }
+   ]
+  },
+  "design.2.2.5": {
+   "applicable": "yes",
+   "basis": {
+    "ref": "d2:4",
+    "quote": "Исполнитель: НИО-3"
+   },
+   "executor": "НИО-3",
+   "values": [
+    {
+     "column": "system",
+     "value": "10",
+     "unit": "чел.-дней",
+     "ref": "d2:4",
+     "quote": "Трудоёмкость, чел.-дней: 10",
+     "confidence": 0.95
+    }
+   ]
+  }
+ },
+ "expected": {
+  "dossier": {
+   "name": "Разработка блока управления БУ-1",
+   "customer": "АО «Пример»",
+   "platforms": [
+    "civil"
+   ],
+   "stages": [
+    "ep",
+    "tp",
+    "rkd"
+   ]
+  },
+  "columns": [
+   "Система",
+   "Блок вычислителя",
+   "Пульт управления"
+  ],
+  "cells": {
+   "design.2.1.6": {
+    "p1": [
+     1200,
+     "from_document",
+     null
+    ],
+    "p2": [
+     340.5,
+     "from_document",
+     null
+    ]
+   },
+   "design.2.2.5": {
+    "system": [
+     80,
+     "from_document",
+     null
+    ]
+   },
+   "design.2.1": {
+    "p1": [
+     1200,
+     "calculated",
+     null
+    ],
+    "p2": [
+     340.5,
+     "calculated",
+     null
+    ],
+    "system": [
+     null,
+     "calculated",
+     null
+    ]
+   },
+   "summary.labour": {
+    "system": [
+     80,
+     "calculated",
+     null
+    ],
+    "p1": [
+     1200,
+     "calculated",
+     null
+    ]
+   },
+   "design.2.4.1": {
+    "system": [
+     null,
+     "not_applicable",
+     null
+    ]
+   },
+   "tests.5.1.4.1": {
+    "system": [
+     null,
+     "not_applicable",
+     null
+    ]
+   },
+   "design.1.1.1": {
+    "system": [
+     null,
+     "needs_review",
+     "no_data"
+    ],
+    "p1": [
+     null,
+     "empty",
+     null
+    ]
+   }
+  },
+  "executors": {
+   "design.2.1.6": "КБ-1, КБ-2",
+   "design.2.2.5": "НИО-3"
+  }
+ }
+}

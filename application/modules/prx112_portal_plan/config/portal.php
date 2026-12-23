@@ -88,6 +88,7 @@ return ['domains' => [
         ['module' => 'prx402_minutes', 'title' => 'Протоколы совещаний', 'status' => 'planned'],
         ['module' => 'prx403_milestones', 'title' => 'Трекер вех', 'status' => 'planned'],
         ['module' => 'prx404_innovation', 'title' => 'Мероприятия по инновациям', 'status' => 'planned'],
+        ['module' => 'prx407_project_plan', 'title' => 'План проекта по документам', 'status' => 'active'],
     ]],
     'culture' => ['title' => 'Социальная ответственность и культура', 'services' => [
         ['module' => 'prx420_volunteering', 'title' => 'Волонтёрские проекты', 'status' => 'planned'],

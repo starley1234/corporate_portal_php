@@ -29,6 +29,7 @@ class ManifestRegistryTest extends TestCase {
             'prx398_doc_router' => ['doc.route'],
             'prx399_docmerge' => ['doc.merge.audit', 'doc.merge.delta'],
             'prx400_specflow' => ['specflow.parse'],
+            'prx407_project_plan' => ['project-plan.ingest', 'project-plan.facts', 'project-plan.fill'],
             'prx447_specbench' => ['specbench.run'],
             'prx452_helpdesk_classify' => ['helpdesk.classify'],
         ];

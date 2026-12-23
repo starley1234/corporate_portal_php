@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 214,
+  "count": 222,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -1047,6 +1047,15 @@
       "file": "application/modules/prx391_documents/classes/Controller/Prx391/Documents.php"
     },
     {
+      "name": "prx391_documents_export",
+      "uri": "prx391_documents/export/<id>",
+      "regex": "['id' => '\\\\d+']",
+      "controller": "Prx391_Documents",
+      "action": "export",
+      "module": "prx391_documents",
+      "file": "application/modules/prx391_documents/classes/Controller/Prx391/Documents.php"
+    },
+    {
       "name": "prx391_documents_save",
       "uri": "prx391_documents/save/<id>",
       "regex": "['id' => '\\\\d+']",
@@ -1261,6 +1270,24 @@
       "action": "index",
       "module": "prx393_workflow",
       "file": "application/modules/prx393_workflow/classes/Controller/Prx393/Sla.php"
+    },
+    {
+      "name": "prx394_pull",
+      "uri": "api/v1/exchange/<action>",
+      "regex": "['action' => 'next|ack|check']",
+      "controller": "Prx394_Api",
+      "action": "index",
+      "module": "prx394_exchange",
+      "file": "application/modules/prx394_exchange/classes/Controller/Prx394/Api.php"
+    },
+    {
+      "name": "prx394_monitor",
+      "uri": "prx394_exchange(/<action>)",
+      "regex": "['action'=>'retry|original']",
+      "controller": "Prx394_Monitor",
+      "action": "index",
+      "module": "prx394_exchange",
+      "file": "application/modules/prx394_exchange/classes/Controller/Prx394/Monitor.php"
     },
     {
       "name": "prx395_extraction",
@@ -1576,6 +1603,51 @@
       "action": "index",
       "module": "prx406_spare_parts",
       "file": "application/modules/prx406_spare_parts/classes/Controller/Prx406/Page.php"
+    },
+    {
+      "name": "prx407_project_plans_schema",
+      "uri": "api/v1/project-plans/schema/plan-v1.json",
+      "regex": "",
+      "controller": "Prx407_Api",
+      "action": "schema",
+      "module": "prx407_project_plan",
+      "file": "application/modules/prx407_project_plan/classes/Controller/Prx407/Api.php"
+    },
+    {
+      "name": "prx407_project_plans_api",
+      "uri": "api/v1/project-plans(/<id>(/<action>))",
+      "regex": "['id' => '[1-9][0-9]{0,17}', 'action' => 'plan|xlsx']",
+      "controller": "Prx407_Api",
+      "action": "index",
+      "module": "prx407_project_plan",
+      "file": "application/modules/prx407_project_plan/classes/Controller/Prx407/Api.php"
+    },
+    {
+      "name": "prx407_project_plan_worker_health",
+      "uri": "prx407_project_plan/worker/health",
+      "regex": "",
+      "controller": "Prx407_Worker",
+      "action": "health",
+      "module": "prx407_project_plan",
+      "file": "application/modules/prx407_project_plan/classes/Controller/Prx407/Worker.php"
+    },
+    {
+      "name": "prx407_project_plan_worker",
+      "uri": "prx407_project_plan/worker/<id>/<action>",
+      "regex": "['id' => '[1-9][0-9]{0,17}', 'action' => 'input|file|result']",
+      "controller": "Prx407_Worker",
+      "action": "index",
+      "module": "prx407_project_plan",
+      "file": "application/modules/prx407_project_plan/classes/Controller/Prx407/Worker.php"
+    },
+    {
+      "name": "prx407_project_plan",
+      "uri": "prx407_project_plan(/<id>(/<action>))",
+      "regex": "['id' => '[1-9][0-9]{0,17}', 'action' => 'status|plan|xlsx|edit|dossier|approve|retry|delete']",
+      "controller": "Prx407_Page",
+      "action": "index",
+      "module": "prx407_project_plan",
+      "file": "application/modules/prx407_project_plan/classes/Controller/Prx407/Page.php"
     },
     {
       "name": "prx412_example_api",

@@ -25,6 +25,7 @@ GATE_ENDPOINTS = {
     'application/modules/prx447_specbench/classes/Controller/Prx447/Worker.php',
     'application/modules/prx452_helpdesk_classify/classes/Controller/Prx452/Worker.php',
     'application/modules/prx406_spare_parts/classes/Controller/Prx406/Worker.php',
+    'application/modules/prx407_project_plan/classes/Controller/Prx407/Worker.php',
     'application/modules/prx304_learning/classes/Controller/Prx304/Worker.php',
     'application/modules/prx597_notifications/classes/Controller/Prx597/Api.php',
 }

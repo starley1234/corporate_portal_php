@@ -37,6 +37,8 @@ $modules = [
     'prx400_specflow' => APPPATH.'modules/prx400_specflow',
     // Разбор писем на запчасти: версия промпта/JSON-схемы, async LLM и внешний API.
     'prx406_spare_parts' => APPPATH.'modules/prx406_spare_parts',
+    // План проекта по документам: факты с цитатами из LLM, расчёт кодом, выгрузка XLSX/JSON.
+    'prx407_project_plan' => APPPATH.'modules/prx407_project_plan',
     // prx447 — после prx400: стенд берёт библиотеку шаблонов Service_Prx400_Templates.
     'prx447_specbench' => APPPATH.'modules/prx447_specbench',
     'prx450_document_ocr' => APPPATH.'modules/prx450_document_ocr',
