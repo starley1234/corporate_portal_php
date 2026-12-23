@@ -143,6 +143,47 @@ def test_normalize_handle_posts_confidence(tmp_path, monkeypatch):
     assert result["confidence"] == 0.77
 
 
+def test_normalize_sends_all_files_in_one_post(monkeypatch):
+    """Тексты всех файлов письма — один запрос; сбой одного файла не теряет остальные."""
+    posts = []
+    texts = {7: "Письмо", 8: "Договор поставки", 9: None}
+
+    async def fake_download(file_id, dest):
+        dest.write_bytes(str(file_id).encode())
+
+    async def fake_get(prefix, path, **kwargs):
+        return True, "ok", {"files": [{"file_id": i, "filename": "a.pdf"} for i in texts]}
+
+    async def fake_post(prefix, path, body, **kwargs):
+        posts.append((path, body, kwargs["json_body"]))
+        return True, "ok", {"status": "text_ready"}
+
+    async def fake_extract(path, max_pages=5):
+        text = texts[int(path.read_text())]
+        if text is None:
+            raise RuntimeError("broken")
+        return {"text": text, "pages": 2, "engine": "pypdf", "confidence": None}
+
+    monkeypatch.setattr(doc_normalize, "_download", fake_download)
+    monkeypatch.setattr(doc_normalize.site, "get_json", fake_get)
+    monkeypatch.setattr(doc_normalize.site, "post_json", fake_post)
+    monkeypatch.setattr(doc_normalize, "extract_text", fake_extract)
+
+    class Ctx:
+        async def progress(self, *_args, **_kwargs):
+            return None
+
+    result = asyncio.run(doc_normalize.handle(Ctx(), {"message_id": 12}))
+
+    assert len(posts) == 1
+    path, body, as_json = posts[0]
+    assert path == "/text/12" and as_json is True
+    assert [(t["file_id"], t["text"]) for t in body["texts"]] == [
+        (7, "Письмо"), (8, "Договор поставки")]
+    assert result["files"] == 3 and result["files_with_text"] == 2
+    assert result["file_id"] == 8 and result["pages"] == 4
+
+
 def test_settings_are_collected_in_one_place(monkeypatch):
     monkeypatch.setenv("OCR_SERVICE_URL", "http://ocr.internal/extract")
     monkeypatch.setenv("OCR_TIMEOUT", "15")

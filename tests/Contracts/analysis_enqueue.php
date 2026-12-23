@@ -3,7 +3,7 @@
 if (!defined('SYSPATH')) define('SYSPATH', dirname(__DIR__, 2).'/system/');
 class Prx_Actor { function require($permission) {} function id() { return 1; } }
 class Service_Prx391_Documents { static function document($id, $actor) { return ['id'=>$id]; } }
-class Service_Prx390_Intake { static function text_for_message($id) { return ['chars'=>80, 'text'=>str_repeat('x',80)]; } }
+class Service_Prx390_Intake { static function analysis_input($id, $limit=NULL) { return ['chars'=>80, 'text'=>str_repeat('x',80)]; } }
 class Kohana { public static $config; }
 Kohana::$config = new class {
  function load($name) { return $this; }

@@ -26,8 +26,11 @@ return [
             'doc.normalize' => [
                 'label' => 'Распознавание входящего документа',
                 'url' => '/prx390_intake',
-                'reconcile' => "SELECT 1 FROM prx_390_texts t
-                                WHERE t.message_id = (j.payload->>'message_id')::bigint",
+                // Готово, только если текст есть у каждого файла письма.
+                'reconcile' => "SELECT 1 FROM prx_390_files f
+                                LEFT JOIN prx_390_texts t ON t.message_id = f.message_id AND t.file_id = f.file_id
+                                WHERE f.message_id = (j.payload->>'message_id')::bigint
+                                HAVING count(*) > 0 AND count(*) = count(t.id)",
             ],
         ],
     ],

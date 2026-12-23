@@ -5,7 +5,11 @@
 `POST /prx390/api/text/<message_id>`. Сайт сам решает, хватает ли текста
 (`text_ready` / `needs_ocr`) и публикует событие для prx391.
 
-Порядок:
+Письмо может содержать несколько файлов. Тексты всех файлов уходят одним
+запросом, чтобы карточка и ИИ-разбор не начались с частью письма. Файл без
+текста не мешает остальным: сайт отметит его в конверте.
+
+Порядок (для каждого файла):
   1. pypdf читает текстовый слой;
   2. если осмысленных символов >= 100 и текст не похож на мусор — OCR нет;
   3. иначе активный OCR-провайдер из `ocr_client` (tesseract или remote).
@@ -14,7 +18,8 @@
     {"message_id": 12}
 
 Результат: {"message_id": 12, "chars": 4312, "engine": "pypdf", "pages": 3}
-Тело для сайта: {"file_id", "text", "pages", "engine", "confidence"}.
+Тело для сайта: {"file_id", "text", "pages", "engine", "confidence"}, для
+нескольких распознанных файлов — JSON-тело {"texts": [такие же объекты]}.
 """
 
 from __future__ import annotations
@@ -300,11 +305,7 @@ async def _handle(ctx: HandlerContext, message_id: int) -> dict:
     _event("envelope_get", "result=ok http=200 files=%d elapsed_ms=%d", len(files), elapsed_ms)
     await ctx.progress("Подготовка", f"файлов: {len(files)}")
 
-    best_text = ""
-    best_engine = ""
-    best_pages = 0
-    best_file = 0
-    best_confidence: float | None = None
+    texts: list[dict[str, Any]] = []
     errors: list[str] = []
 
     with tempfile.TemporaryDirectory(prefix="prx390_pdf_") as tmp:
@@ -332,18 +333,21 @@ async def _handle(ctx: HandlerContext, message_id: int) -> dict:
                     continue
 
                 _event("extract", "result=start")
-                text, pages, engine, confidence = "", 0, "", None
+                text, engine = "", ""
                 try:
                     await ctx.progress("Текст", f"файл #{file_id}")
                     extracted = await extract_text(dest, max_pages=_OCR_MAX_PAGES)
                     text = str(extracted.get("text") or "")
                     pages = int(extracted.get("pages") or 0)
                     engine = str(extracted.get("engine") or "")
-                    confidence = extracted.get("confidence")
 
-                    if engine == "failed" or not text:
+                    if engine == "failed" or not text.strip():
                         errors.append(f"файл #{file_id}: OCR-провайдер не дал текст")
                     else:
+                        texts.append(ocr_client.ExtractedText(
+                            text=text, pages=pages, engine=engine or "pypdf",
+                            confidence=extracted.get("confidence"),
+                        ).as_payload(file_id))
                         await ctx.progress("Текст", f"файл #{file_id} · {_engine_label(engine)}")
                     _event("extract", "result=%s engine=%s pages=%d chars=%d",
                            "ok" if text and engine != "failed" else "empty",
@@ -351,30 +355,30 @@ async def _handle(ctx: HandlerContext, message_id: int) -> dict:
                 except Exception as exc:  # noqa: BLE001
                     _event("extract", "result=error error_type=%s", type(exc).__name__, level=logging.WARNING)
                     errors.append(f"файл #{file_id}: ошибка {type(exc).__name__}")
-
-                if len(text) > len(best_text):
-                    best_text, best_pages, best_engine, best_file = text, pages, engine, file_id
-                    best_confidence = confidence
             finally:
                 _TRACE.reset(file_trace)
 
-    if not best_text:
+    if not texts:
         detail = "; ".join(errors[:3]) or "текстового слоя нет"
         raise _SafeFailure(f"не удалось извлечь текст из PDF: {detail}")
+    if errors:
+        _event("extract", "result=partial files=%d with_text=%d", len(files), len(texts),
+               level=logging.WARNING)
 
-    await ctx.progress("Сохранение", f"{len(best_text)} символов")
-    site_payload = ocr_client.ExtractedText(
-        text=best_text,
-        pages=best_pages,
-        engine=best_engine or "pypdf",
-        confidence=best_confidence,
-    ).as_payload(best_file)
-    _event("text_post", "result=start file_id_selected=%d chars=%d", best_file, len(best_text))
+    # Самый содержательный файл — только для сводки задачи; сохраняются все.
+    best = max(texts, key=lambda item: len(item["text"]))
+    chars = sum(len(item["text"]) for item in texts)
+    pages = sum(item["pages"] for item in texts)
+
+    await ctx.progress("Сохранение", f"файлов: {len(texts)} · {chars} символов")
+    single = len(texts) == 1
+    _event("text_post", "result=start files=%d chars=%d", len(texts), chars)
     started = time.monotonic()
     ok, reason, response = await site.post_json(
         _PREFIX,
         f"/text/{message_id}",
-        site_payload,
+        texts[0] if single else {"texts": texts},
+        json_body=not single,
         base=base,
         timeout=120.0,
         safe_errors=True,
@@ -388,16 +392,17 @@ async def _handle(ctx: HandlerContext, message_id: int) -> dict:
     status = response.get("status")
     status = status if status in ("text_ready", "needs_ocr", "registered") else "other"
     _event("text_post", "result=ok http=200 status=%s elapsed_ms=%d", status, elapsed_ms)
-    await ctx.progress("Готово", f"{len(best_text)} символов · {_engine_label(best_engine)}")
-    _event("complete", "file_id_selected=%d engine=%s pages=%d chars=%d files=%d",
-           best_file, _engine_label(best_engine), best_pages, len(best_text), len(files))
+    await ctx.progress("Готово", f"{chars} символов · {_engine_label(best['engine'])}")
+    _event("complete", "file_id_selected=%d engine=%s pages=%d chars=%d files=%d with_text=%d",
+           best["file_id"], _engine_label(best["engine"]), pages, chars, len(files), len(texts))
 
     return {
         "message_id": message_id,
-        "file_id": best_file,
-        "chars": len(best_text),
-        "pages": best_pages,
-        "engine": best_engine,
-        "confidence": best_confidence,
+        "file_id": best["file_id"],
+        "chars": chars,
+        "pages": pages,
+        "engine": best["engine"],
+        "confidence": best["confidence"],
         "files": len(files),
+        "files_with_text": len(texts),
     }

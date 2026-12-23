@@ -78,29 +78,33 @@ class Controller_Prx390_Api extends Controller_Prx39x_Api
 
         $id = (int) $this->request->param('id');
 
-        // POST — воркер присылает распознанный текст. Контракт:
-        // file_id, text, pages, engine, confidence.
+        // POST — воркер присылает распознанный текст. Контракт одного файла:
+        // file_id, text, pages, engine, confidence (форма). Несколько файлов
+        // письма — JSON-тело {"texts": [такие же объекты]}, сохраняется целиком.
         if ($this->request->method() === Request::POST)
         {
-            $text = trim((string) $this->request->post('text'));
-            $file_id = (int) $this->request->post('file_id');
-            if ($text === '' OR $file_id < 1)
+            $body = $this->_json_body();
+            $items = array_key_exists('texts', $body) ? $body['texts'] : [$body];
+            $file_id = (int) ($body['file_id'] ?? 0);
+            $error = is_array($items) && $items ? NULL : 'Некорректный список texts';
+            foreach ($error ? [] : $items as $item)
+            {
+                if ( ! is_array($item)) $error = 'Некорректный список texts';
+                elseif ( ! is_string($item['text'] ?? NULL) OR trim($item['text']) === '') $error = 'Текст пуст';
+                elseif ( ! is_scalar($item['file_id'] ?? NULL) OR (int) $item['file_id'] < 1) $error = 'file_id обязателен';
+                if ($error) break;
+            }
+            if ($error)
             {
                 Log_Plain::event(Log::WARNING, 'prx390_diag stage=text_post result=invalid message_id=:id file_id=:file', [
                     ':id' => $id, ':file' => $file_id,
                 ]);
-                return $this->_json(['ok' => FALSE, 'error' => $text === '' ? 'Текст пуст' : 'file_id обязателен'], 422);
+                return $this->_json(['ok' => FALSE, 'error' => $error], 422);
             }
 
             try
             {
-                $saved = Service_Prx390_Intake::store_text($id, [
-                    'file_id' => $file_id,
-                    'text' => $text,
-                    'pages' => $this->request->post('pages'),
-                    'engine' => substr((string) ($this->request->post('engine') ?: 'pypdf'), 0, 32),
-                    'confidence' => $this->request->post('confidence'),
-                ]);
+                $saved = Service_Prx390_Intake::store_texts($id, $items);
             }
             catch (InvalidArgumentException $e)
             {

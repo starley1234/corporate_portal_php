@@ -32,9 +32,10 @@ final class Service_Prx390_Mail
                         'type'=>'application/octet-stream'], 'prx390', NULL, FALSE, self::MAX_BYTES);
                     if ($file < 1) throw new RuntimeException('EML storage failed');
                 }
-                foreach ($mail['files'] as $part)
+                // Одно письмо — один конверт: все вложения уходят в него вместе.
+                if ($mail['files'])
                 {
-                    $result = Service_Prx390_Intake::receive_mail($part['path'], (int) $mail['org'], $part + $mail['meta']);
+                    $result = Service_Prx390_Intake::receive_mail($mail['files'], (int) $mail['org'], $mail['meta']);
                     $message = Service_Prx390_Intake::message($result['message_id']);
                     if (empty($message['files'])) throw new RuntimeException('Missing file');
                     if ($message['status'] === Service_Prx390_Intake::STATUS_ERROR) $mail['review'] = TRUE;

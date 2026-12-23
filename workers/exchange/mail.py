@@ -115,16 +115,14 @@ def parse(raw):
 
 
 def fetch(client, uid):
-    status, data = client.uid("fetch", uid, "(RFC822.SIZE)")
-    if status != "OK":
-        raise RuntimeError("size")
-    size = int(re.search(rb"RFC822.SIZE (\d+)", data[0]).group(1))
-    if size > MAX_EMAIL:
-        return None
-    status, data = client.uid("fetch", uid, f"(BODY.PEEK[]<0.{MAX_EMAIL}>)")
-    if status != "OK" or not isinstance(data[0], tuple) or len(data[0][1]) != size:
+    # RFC822.SIZE не запрашиваем: Exchange сообщает оценку, а не длину письма.
+    # Обрыв ответа ловит сам imaplib. MAX_EMAIL ниже — лимит хранилища оригиналов,
+    # он сверяется с фактически полученными байтами и синхронизацию не роняет.
+    status, data = client.uid("fetch", uid, f"(BODY.PEEK[]<0.{MAX_EMAIL + 1}>)")
+    raw = next((item[1] for item in data or [] if isinstance(item, tuple)), None)
+    if status != "OK" or raw is None:
         raise RuntimeError("incomplete")
-    return data[0][1]
+    return raw if len(raw) <= MAX_EMAIL else None
 
 
 def poll(db, box, portal):

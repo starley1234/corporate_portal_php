@@ -27,6 +27,15 @@ class Prx_Db {
         return ['legacy'=>NULL,'eml_file_id'=>self::$record[':file'],'eml_sha256'=>self::$record[':hash']];
     }
 }
+class Service_Prx390_Intake {
+    const STATUS_ERROR = 'error';
+    public static $calls = [];
+    public static function receive_mail(array $files, int $org, array $mail): array {
+        self::$calls[] = [$files, $org, $mail];
+        return ['state'=>'accepted','message_id'=>41,'file_id'=>1,'sha256'=>'hash'];
+    }
+    public static function message($id) { return ['id'=>$id,'status'=>'received','files'=>[[], []]]; }
+}
 function mail_check($value) { if (!$value) throw new RuntimeException('Mail contract failed'); }
 $mail = ['org'=>7,'box'=>'test','uid'=>1,'path'=>__FILE__,'files'=>[],'review'=>FALSE];
 Prx_Db::$fail = TRUE;
@@ -45,4 +54,9 @@ mail_check(Service_Prx390_Mail::original(7,'test',1)===file_get_contents(__FILE_
 mail_check(Service_Prx390_Mail::original(8,'test',1)===NULL);
 Storage::$stored[12] = 'changed';
 mail_check(Service_Prx390_Mail::original(7,'test',1)===NULL);
+// Два вложения — один конверт и одна ссылка у UID.
+$files = [['path'=>__FILE__,'filename'=>'a.pdf'],['path'=>__FILE__,'filename'=>'b.pdf']];
+Service_Prx390_Mail::record(['files'=>$files,'meta'=>['subject'=>'Тема']] + $mail);
+mail_check(Service_Prx390_Intake::$calls===[[$files,7,['subject'=>'Тема']]]);
+mail_check(count(json_decode(Prx_Db::$record[':links'],TRUE))===1);
 echo "Mail storage contract OK\n";

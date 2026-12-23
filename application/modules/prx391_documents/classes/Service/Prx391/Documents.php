@@ -135,6 +135,7 @@ class Service_Prx391_Documents
         self::_history($document_id, 'registered', 'Документ зарегистрирован из конверта #'.$message_id, $message['created_by'] ?? NULL, [
             'message_id' => $message_id,
             'reg_no' => $reg_no,
+            'files' => count($message['files']),
         ]);
         Service_Prx390_Intake::link_document($message_id, $document_id);
 

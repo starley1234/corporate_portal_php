@@ -245,14 +245,14 @@ class Service_Prx392_Analysis
             throw new RuntimeException('Документ не найден');
         }
 
-        $text_row = Service_Prx390_Intake::analysis_input((int) $run['message_id']);
+        $max = (int) self::config('max_input_chars', 60000);
+        $text_row = Service_Prx390_Intake::analysis_input((int) $run['message_id'], $max);
         if ( ! $text_row)
         {
             throw new RuntimeException('Текст документа не найден');
         }
 
         $text = (string) $text_row['text'];
-        $max = (int) self::config('max_input_chars', 60000);
         if (mb_strlen($text) > $max)
         {
             $text = mb_substr($text, 0, $max)."\n\n[... текст обрезан ...]";
