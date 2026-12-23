@@ -43,6 +43,9 @@ REGISTRY = (
     ("prx452_helpdesk_classify", "handler"),
     ("prx406_spare_parts", "handler"),
     ("prx304_learning", "handler"),
+    ("prx407_project_plan", "ingest"),
+    ("prx407_project_plan", "facts"),
+    ("prx407_project_plan", "fill"),
 )
 
 # Условные каналы пробы пера: импортируются только при явном включении в PHP.

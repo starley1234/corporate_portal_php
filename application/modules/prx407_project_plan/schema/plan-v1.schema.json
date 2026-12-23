@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "/api/v1/project-plans/schema/plan-v1.json",
+  "title": "plan/v1",
+  "description": "План проекта. Несовместимое изменение структуры — новая схема plan/v2; новые необязательные поля добавляются в plan/v1.",
+  "type": "object",
+  "required": ["schema", "plan", "dossier", "columns", "documents", "rows", "counters", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "plan/v1"},
+    "plan": {
+      "type": "object",
+      "required": ["id", "title", "status", "version", "template", "updated_at", "approved"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "integer", "minimum": 1},
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "status": {"enum": ["ingest", "facts", "fill", "review", "approved", "failed"], "description": "review — план готов, его можно править и подтвердить"},
+        "version": {"type": "integer", "minimum": 0, "description": "0 — черновик, который ещё ни разу не подтверждали"},
+        "template": {
+          "type": "object",
+          "required": ["id", "sha256"],
+          "additionalProperties": false,
+          "properties": {"id": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+        },
+        "updated_at": {"type": "string", "minLength": 20, "description": "ISO 8601 со смещением"},
+        "approved": {
+          "type": ["object", "null"],
+          "required": ["at", "by"],
+          "additionalProperties": false,
+          "properties": {
+            "at": {"type": "string", "minLength": 20},
+            "by": {"type": "integer", "description": "Подписанный ID, как owner_id: сотрудник < 0, ключ API > 0"}
+          }
+        }
+      }
+    },
+    "dossier": {
+      "type": "object",
+      "required": ["status", "name", "customer", "aircraft_type", "platforms", "stages", "conversion"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["auto", "edited"], "description": "auto — собрано из документов, edited — исправлено человеком. Подтверждения досье план не ждёт"},
+        "name": {"$ref": "#/$defs/fact"},
+        "customer": {"$ref": "#/$defs/fact"},
+        "aircraft_type": {"$ref": "#/$defs/fact"},
+        "platforms": {"type": "array", "uniqueItems": true, "items": {"enum": ["civil", "military", "ground", "sea"]}},
+        "stages": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/stage"}},
+        "conversion": {
+          "type": "object",
+          "description": "Правила пересчёта часов в нормо-часы. default — принятые по умолчанию, dossier — изменённые человеком",
+          "required": ["hours_per_day", "norm_hours_per_person_hour", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "hours_per_day": {"type": "number", "exclusiveMinimum": 0, "maximum": 24},
+            "norm_hours_per_person_hour": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+            "source": {"enum": ["default", "dossier"]}
+          }
+        }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "description": "Первый столбец — «Система», дальше изделия в порядке досье",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["key", "kind", "title", "designation"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string", "pattern": "^(system|p[1-9])$"},
+          "kind": {"enum": ["system", "product"]},
+          "title": {"type": "string", "minLength": 1, "maxLength": 300},
+          "designation": {"type": ["string", "null"], "maxLength": 100}
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "sha256", "pages"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/document_id"},
+          "name": {"type": "string", "minLength": 1, "maxLength": 255},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "pages": {"type": ["integer", "null"], "minimum": 1, "description": "null — у формата нет страниц (DOCX, TXT) или движок их не сообщил"}
+        }
+      }
+    },
+    "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}},
+    "counters": {
+      "type": "object",
+      "description": "Число ячеек ввода по состояниям: сколько ещё нужно проверить",
+      "required": ["from_document", "manual", "needs_review", "empty", "not_applicable"],
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "warnings": {
+      "type": "array",
+      "description": "Что из документов не попало в план",
+      "items": {
+        "type": "object",
+        "required": ["code"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {"enum": ["chunks_truncated", "chunks_unread", "products_truncated", "document_unread"]},
+          "used": {"type": "integer", "minimum": 0},
+          "total": {"type": "integer", "minimum": 1},
+          "document": {"$ref": "#/$defs/document_id"},
+          "reason": {"type": "string", "maxLength": 64}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "document_id": {"type": "string", "pattern": "^d[1-9][0-9]{0,2}$"},
+    "stage": {"enum": ["pre_contract", "ep", "tp", "rkd", "lit_o", "lit_o1", "design_other", "tests", "object_tests"]},
+    "fact": {
+      "type": "object",
+      "required": ["value", "evidence"],
+      "additionalProperties": false,
+      "properties": {"value": {"type": ["string", "null"], "maxLength": 1000}, "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}}
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["document", "page", "paragraph", "quote", "verified"],
+      "additionalProperties": false,
+      "properties": {
+        "document": {"$ref": "#/$defs/document_id"},
+        "page": {"type": ["integer", "null"], "minimum": 1},
+        "paragraph": {"type": "integer", "minimum": 1, "description": "Сквозной номер абзаца (строки таблицы) в документе"},
+        "locator": {"type": "string", "maxLength": 100, "description": "Место в табличном файле: «Лист1!B12»"},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "verified": {"type": "boolean", "description": "Цитата найдена кодом в указанном абзаце"}
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["key", "form", "code", "title", "parent", "kind", "unit", "stage", "applicable", "executor", "cells"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^(design|tests|summary)(\\.[a-z0-9]+)+$",
+          "description": "Постоянный ключ строки: не зависит от номера и строки листа"
+        },
+        "form": {"enum": ["design", "tests", "summary"]},
+        "code": {"type": "string", "maxLength": 20, "description": "Номер для человека; может повторяться (длительность и трудоёмкость 5.1.x)"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "parent": {"type": ["string", "null"]},
+        "kind": {"enum": ["heading", "input", "factor", "total", "reference", "duplicate"]},
+        "unit": {"enum": ["norm_hour", "machine_hour", "kilo_rub", "ratio", null]},
+        "stage": {"anyOf": [{"$ref": "#/$defs/stage"}, {"type": "null"}]},
+        "applicable": {"type": ["boolean", "null"], "description": "null — ещё не решено"},
+        "executor": {"type": ["string", "null"], "maxLength": 300},
+        "note": {"type": "string", "maxLength": 2000},
+        "cells": {"type": "object", "description": "Ключ — columns[].key. У heading и duplicate ячеек нет", "additionalProperties": {"$ref": "#/$defs/cell"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"enum": ["heading", "duplicate"]}}},
+          "then": {"properties": {"cells": {"maxProperties": 0}}},
+          "else": {"properties": {"cells": {"minProperties": 1}, "unit": {"type": "string"}}}
+        },
+        {
+          "if": {"properties": {"kind": {"enum": ["total", "reference"]}}},
+          "then": {"properties": {"cells": {"additionalProperties": {"properties": {"state": {"enum": ["calculated", "not_applicable"]}}}}}},
+          "else": {
+            "properties": {
+              "cells": {"additionalProperties": {"properties": {"state": {"enum": ["from_document", "manual", "needs_review", "empty", "not_applicable"]}}}}
+            }
+          }
+        }
+      ]
+    },
+    "cell": {
+      "type": "object",
+      "required": ["value", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 99999999999,
+          "description": "В единице строки, до 4 знаков. Нет данных — null, а не 0. Доля (ratio): 0.5 = 50 %. Значение needs_review в итоги не входит"
+        },
+        "state": {"enum": ["from_document", "manual", "needs_review", "empty", "not_applicable", "calculated"]},
+        "reason": {
+          "enum": ["no_data", "low_confidence", "quote_not_found", "conflict", "unit_unknown", "unit_needs_factor", "invalid_answer"],
+          "description": "Почему ячейка требует проверки"
+        },
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "source_value": {"type": "string", "maxLength": 100, "description": "Число и единица как в документе, до пересчёта: «1,2 млн руб.»"},
+        "rule": {
+          "enum": ["hours_per_day", "norm_hours_per_person_hour"],
+          "description": "Правило пересчёта из dossier.conversion, по которому получено число"
+        },
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "completeness": {"enum": ["complete", "partial", "empty"], "description": "Только calculated. partial — часть слагаемых неизвестна, сумма занижена"},
+        "missing": {"type": "integer", "minimum": 0, "description": "Только calculated: сколько применимых значений ввода неизвестно"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"state": {"const": "from_document"}}},
+          "then": {
+            "required": ["evidence"],
+            "properties": {"value": {"type": "number"}, "evidence": {"minItems": 1, "items": {"properties": {"verified": {"const": true}}}}}
+          }
+        },
+        {"if": {"properties": {"state": {"const": "manual"}}}, "then": {"properties": {"value": {"type": "number"}}}},
+        {"if": {"properties": {"state": {"enum": ["empty", "not_applicable"]}}}, "then": {"properties": {"value": {"type": "null"}}}},
+        {"if": {"properties": {"state": {"const": "needs_review"}}}, "then": {"required": ["reason"]}},
+        {
+          "if": {"properties": {"state": {"const": "calculated"}}},
+          "then": {"required": ["completeness", "missing"]},
+          "else": {"properties": {"completeness": {"type": "null"}, "missing": {"type": "null"}}}
+        }
+      ]
+    }
+  }
+}
