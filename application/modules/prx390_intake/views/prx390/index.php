@@ -84,7 +84,7 @@
                         <tr>
                             <td>
                                 <span class="block font-semibold text-gray-900 dark:text-white"><?php echo HTML::chars($m['subject'] ?: 'Без темы'); ?></span>
-                                <span class="block text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars($m['source_ref'] ?: $m['source']); ?> · файлов: <?php echo (int) $m['files_count']; ?></span>
+                                <span class="block text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars(mb_strimwidth((string) ($m['source_ref'] ?: $m['source']), 0, 120, '…')); ?> · файлов: <?php echo (int) $m['files_count']; ?></span>
                                 <span class="block font-mono text-[11px] text-gray-400 dark:text-gray-500">sha256: <?php echo HTML::chars(substr($m['sha256'], 0, 16)); ?>…</span>
                             </td>
                             <td>
@@ -113,7 +113,7 @@
                             </td>
                             <td><span class="block"><?php echo HTML::chars(date('d.m.Y', strtotime($m['received_at']))); ?></span><span class="block text-xs text-gray-500 dark:text-gray-400"><?php echo HTML::chars(date('H:i', strtotime($m['received_at']))); ?></span></td>
                             <td class="text-right">
-                                <?php if ($can_manage AND in_array($m['status'], ['error', 'received', 'needs_ocr'], TRUE)): ?>
+                                <?php if ($can_manage AND (in_array($m['status'], ['error', 'received', 'needs_ocr'], TRUE) OR ! empty($m['error']))): ?>
                                     <form method="post" action="/prx390_intake/retry/<?php echo (int) $m['id']; ?>" class="inline-flex">
                                         <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
                                         <button type="submit" class="prx-btn-secondary prx-btn-sm" title="Повторить распознавание"><i class="fas fa-rotate"></i></button>

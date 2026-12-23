@@ -131,6 +131,84 @@ class DocflowAccessTest extends TestCase
         }
     }
 
+    /** Письмо с несколькими PDF — один конверт, одна карточка и общий вход разбора. */
+    public function test_mail_with_several_files_is_one_message_and_one_card(): void
+    {
+        $root = sys_get_temp_dir().'/docflow-mail-'.bin2hex(random_bytes(6));
+        mkdir($root);
+        try
+        {
+            $this->db->query(Database::UPDATE, 'UPDATE prx_212_storage_backends SET is_active = 0', FALSE);
+            $this->db->query(Database::INSERT, 'INSERT INTO prx_212_storage_backends (name, driver, config_data, is_active) VALUES ('
+                .$this->db->quote('docflow-mail').", 'local', ".$this->db->quote(json_encode(['root_path' => $root.'/files'])).', 1)', FALSE);
+            $org = (int) $this->db->query(Database::SELECT, 'INSERT INTO prx_300_organizations (code, name) VALUES ('
+                .$this->db->quote(basename($root)).", 'Mail test') RETURNING id", FALSE)->current()['id'];
+
+            $sample = file_get_contents(dirname(__DIR__, 2).'/application/modules/prx395_document_extract/fixtures/sample.pdf');
+            $file = function (string $name) use ($root, $sample) {
+                $path = $root.'/'.bin2hex(random_bytes(6)).'.pdf';
+                file_put_contents($path, $sample."\n% synthetic ".bin2hex(random_bytes(16))."\n");
+                return ['path' => $path, 'filename' => $name];
+            };
+            $a = $file('Письмо.pdf');
+            $b = $file('Договор.pdf');
+            $meta = ['subject' => 'Два вложения', 'sender' => 'Test', 'email' => 'a@example.org', 'message_id' => '<1@test>', 'context' => 'Тема: Два вложения'];
+
+            $first = Service_Prx390_Intake::receive_mail([$a, $b, $a], $org, $meta);
+            $id = $first['message_id'];
+            $this->assertSame('accepted', $first['state']);
+            $message = Service_Prx390_Intake::message($id);
+            $this->assertSame('Два вложения', $message['subject']);
+            $this->assertSame(['Письмо.pdf', 'Договор.pdf'], array_column($message['files'], 'filename'));
+
+            // Повтор письма и пересылка одного его файла — дубликаты; новый файл — новое письмо.
+            $this->assertSame($id, Service_Prx390_Intake::receive_mail([$b, $a], $org, $meta)['message_id']);
+            $this->assertSame(['duplicate', $id], array_values(array_intersect_key(
+                Service_Prx390_Intake::receive_mail([$b], $org, $meta), ['state' => 1, 'message_id' => 1])));
+            $second = Service_Prx390_Intake::receive_mail([$b, $file('Новый.pdf')], $org, $meta);
+            $this->assertSame('accepted', $second['state']);
+            $this->assertNotSame($id, $second['message_id']);
+
+            [$fa, $fb] = array_map('intval', array_column($message['files'], 'file_id'));
+            $row = fn (int $file_id, string $text) => ['file_id' => $file_id, 'text' => $text, 'pages' => 2, 'engine' => 'test'];
+            try {
+                Service_Prx390_Intake::store_texts($id, [$row($fa, str_repeat('x', 80)), $row($second['file_id'], 'чужой')]);
+                $this->fail('Foreign file must be rejected');
+            } catch (InvalidArgumentException $e) { $this->assertSame([], Service_Prx390_Intake::message($id)['texts']); }
+
+            // Распознан один файл из двух: карточка есть, конверт сообщает о неполном тексте.
+            Service_Prx390_Intake::store_texts($id, [$row($fa, str_repeat('Письмо. ', 20))]);
+            $message = Service_Prx390_Intake::message($id);
+            $card = (int) $message['document_id'];
+            $this->assertGreaterThan(0, $card);
+            $this->assertStringContainsString('1 из 2', $message['error']);
+            $this->assertStringContainsString('[текст не распознан]', $message['text']['text']);
+
+            Service_Prx390_Intake::store_texts($id, [$row($fa, str_repeat('Письмо. ', 20)), $row($fb, str_repeat('Договор. ', 9000))]);
+            $message = Service_Prx390_Intake::message($id);
+            $this->assertSame([$card, NULL, 2], [(int) $message['document_id'], $message['error'], count($message['texts'])]);
+
+            // Длинный файл не вытесняет короткий из лимита модели.
+            $input = Service_Prx390_Intake::analysis_input($id, 5000)['text'];
+            $this->assertTrue(mb_strlen($input) <= 5000);
+            $this->assertStringContainsString('Файл 1 из 2: Письмо.pdf', $input);
+            $this->assertStringContainsString('Файл 2 из 2: Договор.pdf', $input);
+            $this->assertStringContainsString(trim(str_repeat('Письмо. ', 20)), $input);
+
+            $doc = Service_Prx391_Documents::document_for_processing($card);
+            $this->assertCount(2, $doc['message']['files']);
+            $html = View::factory('prx391/partials/attachments', ['doc' => $doc])->render();
+            foreach ([$fa, $fb] as $file_id) $this->assertStringContainsString('/prx391_documents/file/'.$file_id, $html);
+            $this->assertSame(2, substr_count($html, 'Распознанный текст'));
+        }
+        finally
+        {
+            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($iterator as $entry) $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+            rmdir($root);
+        }
+    }
+
     public function test_user_routing_and_review_do_not_gain_system_access(): void
     {
         $prefix = 'flow-'.bin2hex(random_bytes(4));

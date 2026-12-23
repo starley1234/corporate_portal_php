@@ -94,7 +94,6 @@ class Exchange(unittest.TestCase):
         client.response.return_value = ("UIDVALIDITY", [b"2"])
         client.uid.side_effect = [
             ("OK", [b"5"]),
-            ("OK", [f"RFC822.SIZE {len(raw)}".encode()]),
             ("OK", [(None, raw)]),
             ("OK", [b"5"]),
         ]
@@ -123,7 +122,24 @@ class Exchange(unittest.TestCase):
             )
         portal.assert_called_once()
         client.select.assert_called_with("INBOX", readonly=True)
-        self.assertIn("BODY.PEEK", client.uid.call_args_list[2].args[-1])
+        self.assertIn("BODY.PEEK", client.uid.call_args_list[1].args[-1])
+
+    def test_fetch_ignores_reported_size(self):
+        raw = self.msg.as_bytes()
+        client = Mock()
+        # Exchange сообщает размер, который не совпадает с телом письма.
+        client.uid.return_value = ("OK", [(b"1 (UID 5 RFC822.SIZE 999999999", raw), b")"])
+        self.assertEqual(mail.fetch(client, "5"), raw)
+        client.uid.assert_called_once()
+        self.assertNotIn("SIZE", client.uid.call_args.args[-1])
+        with patch.object(mail, "MAX_EMAIL", len(raw)):
+            self.assertEqual(mail.fetch(client, "5"), raw)
+        with patch.object(mail, "MAX_EMAIL", len(raw) - 1):
+            self.assertIsNone(mail.fetch(client, "5"))
+        for answer in [("NO", [None]), ("OK", [None]), ("OK", [])]:
+            client.uid.return_value = answer
+            with self.assertRaises(RuntimeError):
+                mail.fetch(client, "5")
 
     def queue(self):
         digest = app.prepare(self.db, self.target, self.data, None)
@@ -355,32 +371,50 @@ class Exchange(unittest.TestCase):
             CREATE TABLE prx_390_messages(id serial, channel_id int,organization_id int,source text,source_ref text,
                 sha256 text,subject text,message_id text,sender_name text,sender_email text,mail_context text,status text,
                 created_by int, UNIQUE(organization_id,sha256));
-            CREATE TABLE prx_390_files(message_id int,file_id int,filename text,mime text,size_bytes int CHECK(size_bytes>0),sha256 text);"""
+            CREATE TABLE prx_390_files(message_id int,file_id bigint,filename text,mime text,size_bytes bigint CHECK(size_bytes>0),sha256 text);"""
         )
         params = dict(
             org=7,
-            stored=8,
             channel="imap",
             name="test.pdf",
             sha="abcd",
             source="imap",
-            mime="application/pdf",
             subject="test",
             mid="id",
             sender="",
             email="",
             context="text",
             status="received",
-            bytes=0,
         )
+
+        def files(*sizes):
+            return json.dumps(
+                [
+                    dict(
+                        position=i,
+                        file_id=8 + i,
+                        filename=f"{i}.pdf",
+                        mime="application/pdf",
+                        size_bytes=size,
+                        sha256=str(i),
+                    )
+                    for i, size in enumerate(sizes)
+                ]
+            )
+
+        # Второй файл не записался — нет ни конверта, ни первого файла.
+        params["files"] = files(50, 0)
         with self.assertRaises(psycopg.errors.CheckViolation):
             self.db.execute(sql, params)
         self.assertEqual(
             self.db.execute("SELECT count(*) FROM prx_390_messages").fetchone()[0], 0
         )
-        params["bytes"] = 50
+        params["files"] = files(50, 60)
         self.assertIsNotNone(self.db.execute(sql, params).fetchone())
         self.assertIsNone(self.db.execute(sql, params).fetchone())
         self.assertEqual(
-            self.db.execute("SELECT count(*) FROM prx_390_files").fetchone()[0], 1
+            self.db.execute(
+                "SELECT message_id,file_id FROM prx_390_files ORDER BY file_id"
+            ).fetchall(),
+            [(2, 8), (2, 9)],
         )
