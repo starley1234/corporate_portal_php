@@ -117,3 +117,46 @@ def test_text_entities_are_read_without_skips(tmp_path):
     assert set(values) == {"R1", "C1"}
     assert values["R1"].height == pytest.approx(2.5)
     assert values["C1"].height == pytest.approx(3.0)
+
+
+CC0 = Path(__file__).parent / "fixtures" / "cc0-dxf-test-file"
+
+
+def test_leader_and_multileader_are_read_as_lines_and_their_text():
+    """Современные выноски AutoCAD: LEADER (вершины) и MULTILEADER (виртуальные полилинии + текст).
+
+    Ожидаемые пары точек берём напрямую из ezdxf, а не из вывода ридера: каждая пара
+    должна найтись среди отрезков ридера (без учёта направления).
+    """
+    import ezdxf
+
+    path = str(CC0 / "dwg-non-gestiti-2010.dxf")
+    doc = ezdxf.readfile(path)
+    pairs = []
+    for e in doc.modelspace():
+        if e.dxf.dxftype == "LEADER":
+            pts = [(float(v[0]), float(v[1])) for v in e.vertices]
+            pairs += list(zip(pts, pts[1:]))
+        elif e.dxf.dxftype == "MULTILEADER":
+            for v in e.virtual_entities():
+                if v.dxf.dxftype == "LWPOLYLINE":
+                    pts = [(float(x), float(y)) for x, y, *_ in v.get_points("xy")]
+                elif v.dxf.dxftype == "POLYLINE":
+                    pts = [(float(w.dxf.location[0]), float(w.dxf.location[1])) for w in v.vertices]
+                else:
+                    continue
+                pairs += list(zip(pts, pts[1:]))
+    assert len(pairs) >= 3  # 2 у LEADER и хотя бы 1 у MULTILEADER
+
+    geo = read_dxf(path)
+    found = {frozenset([(round(s.a[0], 6), round(s.a[1], 6)), (round(s.b[0], 6), round(s.b[1], 6))])
+             for s in geo.segments}
+    missing = [p for p in pairs
+               if frozenset([(round(p[0][0], 6), round(p[0][1], 6)), (round(p[1][0], 6), round(p[1][1], 6))])
+               not in found]
+    assert not missing, f"выноски не попали в геометрию: {missing[:3]}"
+
+    texts = {t.value for t in geo.texts}
+    assert "Multileader text ML1" in texts
+    assert "Leader text line one Leader text line two" in texts
+    assert "entities_skipped" not in " ".join(geo.warnings)  # ни одна сущность не упала

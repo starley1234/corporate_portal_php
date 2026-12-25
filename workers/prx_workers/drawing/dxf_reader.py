@@ -127,6 +127,39 @@ def _curve_segments(entity, layer: str, flatten_mm: float, scale: float) -> list
     return [Segment(pts[i], pts[i + 1], layer) for i in range(len(pts) - 1)]
 
 
+def _multileader(entity, layer: str, flatten_mm: float, scale: float) -> tuple[list[Segment], list[Text]]:
+    """MULTILEADER → линии выноски и текст содержимого (стрелки HATCH не нужны для связей).
+
+    ezdxf раскладывает выноску в виртуальные сущности. Вершины полилинии берём напрямую,
+    если её разложение не дало линий.
+    """
+    segs: list[Segment] = []
+    texts: list[Text] = []
+    for sub in entity.virtual_entities():
+        kind = sub.dxf.dxftype
+        if kind == "LINE":
+            a = sub.dxf.start
+            b = sub.dxf.end
+            segs.append(Segment((a[0] * scale, a[1] * scale), (b[0] * scale, b[1] * scale), layer))
+        elif kind in ("LWPOLYLINE", "POLYLINE"):
+            got = _polyline_virtual(sub, layer, flatten_mm, scale)
+            if not got:
+                if kind == "LWPOLYLINE":
+                    pts = [(float(x), float(y)) for x, y, *_ in sub.get_points("xy")]
+                else:
+                    pts = [(float(v.dxf.location[0]), float(v.dxf.location[1])) for v in sub.vertices]
+                pts = [(x * scale, y * scale) for x, y in pts]
+                got = [Segment(pts[i], pts[i + 1], layer) for i in range(len(pts) - 1)]
+            segs.extend(got)
+        elif kind in ("TEXT", "MTEXT"):
+            value = " ".join(str(sub.dxf.get("text", "") or "").split())
+            if value:
+                at = sub.dxf.insert
+                height = float(sub.dxf.get("height", 0.0) or 0.0)
+                texts.append(Text(value, (float(at[0]) * scale, float(at[1]) * scale), height * scale, layer))
+    return segs, texts
+
+
 def read_dxf(path: str, flatten_mm: float = FLATTEN_MM) -> Geometry:
     """Разбор DXF-файла. Бросает DrawingError('invalid_dxf') при нечитаемом файле."""
     doc, recovered_errors = _load(path)
@@ -157,6 +190,14 @@ def read_dxf(path: str, flatten_mm: float = FLATTEN_MM) -> Geometry:
                 geo.segments.extend(_polyline_virtual(e, layer, flatten_mm, scale))
             elif kind in ("ARC", "ELLIPSE", "SPLINE"):
                 geo.segments.extend(_curve_segments(e, layer, flatten_mm, scale))
+            elif kind == "LEADER":
+                # У LEADER нет атрибута экструзии (ezdxf): вершины берём как WCS, это верно для листов в плоскости XY.
+                pts = [(float(v[0]) * scale, float(v[1]) * scale) for v in e.vertices]
+                geo.segments.extend(Segment(pts[i], pts[i + 1], layer) for i in range(len(pts) - 1))
+            elif kind == "MULTILEADER":
+                segs, texts = _multileader(e, layer, flatten_mm, scale)
+                geo.segments.extend(segs)
+                geo.texts.extend(texts)
             elif kind == "CIRCLE":
                 c = _wcs(e, e.dxf.center)
                 geo.circles.append(Circle((c[0] * scale, c[1] * scale), float(e.dxf.radius) * scale, layer))

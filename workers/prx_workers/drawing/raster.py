@@ -211,7 +211,23 @@ def _union_box(a, b):
 
 
 def render_page_png(pdf_path: str | Path, page: int, dpi: int, timeout: int = 180) -> bytes:
-    """Одна страница PDF → серый PNG (pdftoppm из poppler-utils, как в prx400/ocr)."""
+    """Одна страница PDF → серый PNG.
+
+    Основной путь — pdftoppm из poppler-utils (как в prx400/ocr). Если бинарника нет
+    (песочница, минимальный образ), берём PDFium через pypdfium2: тот же результат,
+    без системного пакета. Если нет ни того, ни другого — `pdftoppm_unavailable`.
+    """
+    try:
+        return _render_pdftoppm(pdf_path, page, dpi, timeout)
+    except _NoPdftoppm:
+        return _render_pdfium(pdf_path, page, dpi)
+
+
+class _NoPdftoppm(Exception):
+    pass
+
+
+def _render_pdftoppm(pdf_path, page: int, dpi: int, timeout: int) -> bytes:
     with tempfile.TemporaryDirectory(prefix="prx410_") as tmp:
         prefix = Path(tmp) / "page"
         cmd = ["pdftoppm", "-gray", "-r", str(dpi), "-f", str(page), "-l", str(page),
@@ -219,13 +235,37 @@ def render_page_png(pdf_path: str | Path, page: int, dpi: int, timeout: int = 18
         try:
             proc = subprocess.run(cmd, capture_output=True, timeout=timeout, check=False)
         except FileNotFoundError as exc:
-            raise DrawingError("pdftoppm_unavailable") from exc
+            raise _NoPdftoppm() from exc
         except subprocess.TimeoutExpired as exc:
             raise DrawingError("render_timeout") from exc
         image = prefix.with_suffix(".png")
         if proc.returncode != 0 or not image.is_file():
             raise DrawingError("invalid_pdf")
         return image.read_bytes()
+
+
+def _render_pdfium(pdf_path, page: int, dpi: int) -> bytes:
+    try:
+        import pypdfium2 as pdfium
+    except ImportError as exc:  # нет ни pdftoppm, ни pypdfium2
+        raise DrawingError("pdftoppm_unavailable") from exc
+    try:
+        doc = pdfium.PdfDocument(str(pdf_path))
+    except Exception as exc:  # noqa: BLE001 — любой сбой разбора PDF — некорректный файл
+        raise DrawingError("invalid_pdf") from exc
+    try:
+        if not 1 <= page <= len(doc):
+            raise DrawingError("invalid_pdf")
+        bitmap = doc[page - 1].render(scale=dpi / 72)
+        buf = io.BytesIO()
+        bitmap.to_pil().convert("L").save(buf, format="PNG")
+        return buf.getvalue()
+    except DrawingError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise DrawingError("invalid_pdf") from exc
+    finally:
+        doc.close()
 
 
 def page_size_px(png: bytes) -> tuple[int, int]:

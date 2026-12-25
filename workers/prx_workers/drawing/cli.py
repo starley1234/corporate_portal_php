@@ -6,6 +6,7 @@
   python -m prx_workers.drawing llm-text r.json
   python -m prx_workers.drawing profile-template > profile.json
   python -m prx_workers.drawing calibrate --gt-dir cghd/annotations --dets dets.json [--target 0.98]
+  python -m prx_workers.drawing serve [--host 127.0.0.1] [--port 8080]   (веб-интерфейс)
 
 Коды выхода: 0 — успех; 2 — ошибка разбора (код в stderr); 3 — ошибка профиля.
 """
@@ -34,7 +35,9 @@ def _load_profile(path: str | None):
 def _dump(doc: dict, out: str | None) -> None:
     text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
     if out:
-        Path(out).write_text(text, encoding="utf-8")
+        target = Path(out)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
     else:
         sys.stdout.write(text)
 
@@ -78,6 +81,12 @@ def _cmd_profile_template(_args) -> int:
     return 0
 
 
+def _cmd_serve(args) -> int:
+    from .web import serve
+
+    return serve(args.host, args.port)
+
+
 def _cmd_calibrate(args) -> int:
     dets = json.loads(Path(args.dets).read_text(encoding="utf-8"))
     samples = calib.samples_from_dirs(args.gt_dir, dets)
@@ -118,6 +127,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     tp = sub.add_parser("profile-template", help="шаблон профиля разбора (JSON)")
     tp.set_defaults(func=_cmd_profile_template)
+
+    w = sub.add_parser("serve", help="локальный веб-интерфейс (загрузка, профиль, выгрузка)")
+    w.add_argument("--host", default="127.0.0.1", help="по умолчанию только локально")
+    w.add_argument("--port", type=int, default=8080)
+    w.set_defaults(func=_cmd_serve)
 
     c = sub.add_parser("calibrate", help="порог auto по размеченным листам (VOC)")
     c.add_argument("--gt-dir", required=True)

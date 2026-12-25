@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чтение чертежей</title>
+<style>
+  :root { --fg:#1d2328; --muted:#6b7680; --line:#d8dee4; --bg:#f6f8fa; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --acc:#0969da; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { color:var(--muted); }
+  main { display:grid; grid-template-columns: minmax(340px, 480px) 1fr; gap:20px; padding:20px 24px; align-items:start; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+  section h2 { font-size:15px; margin:0 0 12px; }
+  label { display:block; font-weight:600; margin:10px 0 4px; }
+  .hint { color:var(--muted); font-weight:400; font-size:12px; }
+  input[type=file], select, textarea { width:100%; font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; min-height:360px; white-space:pre; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .msg { margin-top:10px; padding:9px 11px; border-radius:6px; font-size:13px; display:none; }
+  .msg.show { display:block; }
+  .msg.err { background:#ffebe9; color:var(--bad); }
+  .msg.okm { background:#dafbe1; color:var(--ok); }
+  .msg.info { background:#ddf4ff; color:#0550ae; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap:10px; margin-bottom:14px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .card .n { font-size:22px; font-weight:700; }
+  .card .t { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:6px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; background:#fafbfc; position:sticky; top:0; }
+  .wrap { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:6px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .auto { background:#dafbe1; color:var(--ok); }
+  .review { background:#fff8c5; color:var(--warn); }
+  .warnlist { margin:6px 0 0; padding-left:18px; }
+  .warnlist li { margin:3px 0; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; color:var(--muted); font-size:12px; }
+  pre.llm { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; max-height:320px; overflow:auto; font-size:12.5px; }
+  details { margin-top:12px; }
+  summary { cursor:pointer; color:var(--acc); }
+  .empty { color:var(--muted); padding:30px 0; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Чтение чертежей</h1>
+  <span class="sub">DXF — точная геометрия; PDF — через VLM</span>
+  <span id="vlm" class="sub"></span>
+</header>
+
+<main>
+  <section>
+    <h2>1. Файл и вид чертежа</h2>
+    <label>Файл <span class="hint">DXF или PDF, до 150 МБ</span></label>
+    <input id="file" type="file" accept=".dxf,.pdf">
+    <label>Вид чертежа</label>
+    <select id="kind">
+      <option value="electrical">Электрическая схема (цепи, элементы)</option>
+      <option value="assembly">Сборочный чертёж (выноски, спецификация)</option>
+    </select>
+
+    <h2 style="margin-top:20px">2. Профиль разбора</h2>
+    <label>Настройки (JSON) <span class="hint">допуски, шаблоны обозначений, пороги, тайлы</span></label>
+    <textarea id="profile" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="check">Проверить профиль</button>
+      <button id="reset">Сбросить к шаблону</button>
+    </div>
+    <div id="pmsg" class="msg"></div>
+
+    <div class="row" style="margin-top:18px">
+      <button id="run" class="primary">Разобрать чертёж</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </section>
+
+  <section>
+    <h2>3. Результат</h2>
+    <div id="out"><div class="empty">Загрузите файл и нажмите «Разобрать чертёж».</div></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  let lastResult = null;
+  let lastLlm = "";
+  let template = null;
+
+  const WARN = {
+    sheet_size_from_geometry: "Размер листа оценён по габариту геометрии, а не по рамке.",
+    sheet_format_unknown: "Формат листа не определён.",
+    units_assumed_mm: "Единицы в файле не заданы — приняты миллиметры.",
+    no_components_found: "Элементы схемы не найдены (проверьте слои и шаблон обозначений).",
+    no_wires_found: "Провода не найдены.",
+    raster_topology_not_built: "Цепи по растровому PDF не строятся — только сущности и связи из VLM.",
+    tile_border_unconfirmed: "Объект у границы тайла не подтверждён соседним тайлом — проверить.",
+    spec_match_ambiguous: "Номер позиции совпал с несколькими строками спецификации.",
+    leader_target_unknown: "Лидер не привязан к блоку детали.",
+    unmatched_callout: "Выноска без строки спецификации.",
+    unmatched_spec_row: "Строка спецификации без выноски.",
+    dangling_pin: "Вывод элемента не подключён ни к одному проводу.",
+    vlm_model_override_ignored: "Модель из профиля не применяется: используется модель воркера.",
+    result_too_large: "Слишком много сущностей — результат обрезан по лимиту профиля.",
+    empty_geometry: "В файле нет геометрии."
+  };
+
+  function el(tag, props, children) {
+    const n = document.createElement(tag);
+    if (props) for (const k in props) {
+      if (k === "class") n.className = props[k];
+      else n.setAttribute(k, props[k]);
+    }
+    (children || []).forEach((c) => n.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+    return n;
+  }
+  function show(box, cls, text) {
+    box.className = "msg show " + cls;
+    box.textContent = text;
+  }
+  function hide(box) { box.className = "msg"; box.textContent = ""; }
+  function fmtNum(v) { return v === null || v === undefined ? "—" : (typeof v === "number" ? v.toFixed(2) : String(v)); }
+
+  async function api(path, opts) {
+    const r = await fetch(path, opts || {});
+    let data = null;
+    try { data = await r.json(); } catch (e) { data = null; }
+    return { status: r.status, data: data };
+  }
+
+  async function loadTemplate() {
+    const r = await api("api/profile/template");
+    if (r.data && r.data.ok) {
+      template = r.data.profile;
+      $("profile").value = JSON.stringify(template, null, 2);
+    }
+  }
+
+  async function checkProfile() {
+    let parsed;
+    try { parsed = JSON.parse($("profile").value); }
+    catch (e) { show($("pmsg"), "err", "Профиль не является JSON: " + e.message); return null; }
+    const r = await api("api/profile/check", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile: parsed })
+    });
+    if (r.data && r.data.ok) {
+      $("profile").value = JSON.stringify(r.data.profile, null, 2);
+      show($("pmsg"), "okm", "Профиль корректен. Значения приведены к виду, который использует разбор.");
+      return r.data.profile;
+    }
+    show($("pmsg"), "err", (r.data && r.data.message) || "Профиль не принят.");
+    return null;
+  }
+
+  function renderResult(doc, llm) {
+    const out = $("out");
+    out.textContent = "";
+    const st = doc.stats || {};
+    const cards = el("div", { class: "cards" }, [
+      card(doc.entities.length, "сущностей"),
+      card(doc.relations.length, "связей"),
+      card(st.entities_auto ?? "—", "подтверждены кодом (auto)"),
+      card(st.entities_review ?? "—", "на проверку (review)"),
+      card(st.dropped ?? 0, "отброшено (низкая уверенность)")
+    ]);
+    const meta = el("div", { class: "hint" }, [
+      "Вид: " + (doc.kind === "electrical" ? "электрическая схема" : "сборочный чертёж") +
+      " · Источник: " + doc.source.format +
+      (doc.sheets && doc.sheets[0] ? " · Лист: " + doc.sheets[0].format_name + " " +
+        doc.sheets[0].width_mm + "×" + doc.sheets[0].height_mm + " мм" : "")
+    ]);
+    out.appendChild(meta);
+    out.appendChild(cards);
+
+    if (doc.warnings.length) {
+      const ul = el("ul", { class: "warnlist" });
+      doc.warnings.forEach((w) => {
+        const code = w.split(/[: ]/)[0];
+        const text = WARN[code] || WARN[w] || "";
+        ul.appendChild(el("li", null, [text ? text + " " : "", el("span", { class: "code" }, [w])]));
+      });
+      out.appendChild(el("details", { open: "open" }, [el("summary", null, ["Предупреждения (" + doc.warnings.length + ")"]), ul]));
+    }
+
+    out.appendChild(el("h3", { style: "font-size:14px;margin:18px 0 6px" }, ["Сущности"]));
+    out.appendChild(table(["Обозначение", "Тип", "Текст", "Статус", "Уверенность", "Bbox, мм"],
+      doc.entities.map((e) => [
+        e.label || "—", e.type, e.text || "—",
+        el("span", { class: "pill " + (e.status === "auto" ? "auto" : "review") }, [e.status]),
+        fmtNum(e.model_confidence),
+        e.bbox_mm ? e.bbox_mm.map(fmtNum).join(", ") : "—"
+      ])));
+
+    out.appendChild(el("h3", { style: "font-size:14px;margin:18px 0 6px" }, ["Связи"]));
+    out.appendChild(table(["Из", "В", "Вид", "Цепь", "Статус", "Источник"],
+      doc.relations.map((r) => [r.from, r.to, r.kind, r.net_id || "—",
+        el("span", { class: "pill " + (r.status === "auto" ? "auto" : "review") }, [r.status]), r.source])));
+
+    out.appendChild(el("details", null, [
+      el("summary", null, ["Текст для LLM"]),
+      el("pre", { class: "llm" }, [llm])
+    ]));
+
+    const row = el("div", { class: "row" }, [
+      el("button", { id: "dl-json" }, ["Скачать JSON"]),
+      el("button", { id: "dl-txt" }, ["Скачать текст (TXT)"]),
+      el("button", { id: "dl-xlsx" }, ["Скачать XLSX"])
+    ]);
+    out.appendChild(row);
+    $("dl-json").onclick = () => download(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }), "drawing-result.json");
+    $("dl-txt").onclick = () => download(new Blob([llm], { type: "text/plain;charset=utf-8" }), "drawing-result.txt");
+    $("dl-xlsx").onclick = exportXlsx;
+  }
+
+  function card(n, t) {
+    return el("div", { class: "card" }, [el("div", { class: "n" }, [String(n)]), el("div", { class: "t" }, [t])]);
+  }
+
+  function table(headers, rows) {
+    const thead = el("thead", null, [el("tr", null, headers.map((h) => el("th", null, [h])))]);
+    const tbody = el("tbody", null, rows.map((r) => el("tr", null, r.map((c) =>
+      el("td", null, [c instanceof Node ? c : String(c)])))));
+    if (!rows.length) return el("div", { class: "empty" }, ["Нет данных"]);
+    return el("div", { class: "wrap" }, [el("table", null, [thead, tbody])]);
+  }
+
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  async function exportXlsx() {
+    if (!lastResult) return;
+    const r = await fetch("api/export/xlsx", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lastResult)
+    });
+    if (!r.ok) { show($("msg"), "err", "Не удалось собрать XLSX (код " + r.status + ")."); return; }
+    download(await r.blob(), "drawing-result.xlsx");
+  }
+
+  async function run() {
+    hide($("msg"));
+    const f = $("file").files[0];
+    if (!f) { show($("msg"), "err", "Выберите файл DXF или PDF."); return; }
+    const profile = await checkProfile();
+    if (!profile) return;
+    const fd = new FormData();
+    fd.append("file", f, f.name);
+    fd.append("kind", $("kind").value);
+    fd.append("profile", JSON.stringify(profile));
+    const btn = $("run");
+    btn.disabled = true;
+    show($("msg"), "info", f.name.toLowerCase().endsWith(".pdf")
+      ? "Разбор PDF через VLM: несколько минут на лист А2. Не закрывайте страницу."
+      : "Разбор DXF…");
+    try {
+      const r = await api("api/analyze", { method: "POST", body: fd });
+      if (r.data && r.data.ok) {
+        lastResult = r.data.result;
+        lastLlm = r.data.llm_text;
+        renderResult(lastResult, lastLlm);
+        show($("msg"), "okm", "Готово: " + lastResult.entities.length + " сущностей.");
+      } else {
+        const code = (r.data && r.data.error) || ("http_" + r.status);
+        const detail = (r.data && r.data.message) || "";
+        show($("msg"), "err", "Ошибка: " + code + (detail && detail !== code ? " — " + detail : ""));
+      }
+    } catch (e) {
+      show($("msg"), "err", "Нет связи с сервером: " + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function init() {
+    const h = await api("api/health");
+    if (h.data) {
+      $("vlm").textContent = h.data.vlm_configured
+        ? "VLM настроен" : "VLM не настроен: PDF не разбирается (нужны LOCAL_API_URL и DEFAULT_LLM_MODEL)";
+    }
+    await loadTemplate();
+  }
+
+  $("check").onclick = checkProfile;
+  $("reset").onclick = () => { if (template) { $("profile").value = JSON.stringify(template, null, 2); hide($("pmsg")); } };
+  $("run").onclick = run;
+  init();
+})();
+</script>
+</body>
+</html>
