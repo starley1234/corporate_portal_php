@@ -1,44 +1,138 @@
-title: ИИ-пайплайн · PDF → текст
+title: Распознавание документов
 overview:
   lead: >-
-    **PRX отвечает за обработку, корпоративная система — за решение.** prx395 — модуль
-    монолита, без реестра, сроков, LLM и зависимостей от архивного документооборота.
+    **Сначала текст, потом смысл.** У платформы три разных контракта распознавания:
+    асинхронный `prx395` (PDF → текст для интеграций), `prx396` (большой PDF по
+    частям с продолжением после сбоя) и синхронный `prx450` (один документ через
+    OCR-шлюз). Все три отдают текст или Markdown; структуру из него делают
+    отдельные модули — счёт `prx397`, маршрут `prx398`, спецификация `prx400`,
+    договор `prx399`, письмо `prx406`.
   blocks:
     - scheme:
-        size: [1150, 490]
+        size: [1200, 560]
+        groups:
+          - [20, 40, 240, 480, "Вход"]
+          - [285, 40, 400, 480, "PHP-модули"]
+          - [700, 40, 260, 480, "Очередь и файлы"]
+          - [975, 40, 205, 480, "OCR"]
         nodes:
-          - { id: client, at: [135, 150, 190], label: СЭД / ERP, sub: ключ интеграции, kind: ext }
-          - { id: extraction, at: [390, 150, 200], label: prx395 · PHP API, sub: idempotency и ACL объекта, kind: core }
-          - { id: storage, at: [390, 330, 200], label: prx212 · файлы, sub: исходный PDF и текст, kind: data }
-          - { id: queue, at: [655, 150, 200], label: prx120 · очередь, sub: статус и квитанция без текста, kind: queue }
-          - { id: worker, at: [935, 150, 210], label: Python · document.extract, sub: PG или HTTP claim, kind: queue }
-          - { id: ocr, at: [935, 330, 210], label: OCR-провайдер, sub: Tesseract / HTTP parse, kind: ai }
+          - { id: client, at: [140, 110, 200], label: СЭД / ERP, sub: ключ prx150, kind: ext }
+          - { id: operator, at: [140, 250, 200], label: Оператор, sub: страница проверки, kind: user }
+          - { id: cron, at: [140, 390, 200], label: portal:maintain, sub: TTL и сверка, kind: ops }
+          - { id: extraction, at: [390, 110, 210], label: prx395 · PDF → текст, sub: 202 и polling, kind: ai, info: "{extraction}" }
+          - { id: chunks, at: [390, 230, 210], label: prx396 · по частям, sub: диапазоны страниц, kind: ai, info: "{chunks}" }
+          - { id: ocr, at: [390, 350, 210], label: prx450 · OCR-шлюз, sub: синхронный, kind: ai, info: "{ocr}" }
+          - { id: storage, at: [770, 110, 220], label: prx212 · артефакты, sub: PDF и текст, kind: data, info: "{storage}" }
+          - { id: queue, at: [770, 250, 220], label: prx120 · очередь, sub: только ID задачи, kind: queue, info: "{queue}" }
+          - { id: workers, at: [1080, 110, 190], label: Python-воркер, sub: claim и heartbeat, kind: queue, info: "{workers}" }
+          - { id: ocr_local, at: [1080, 250, 190], label: Tesseract, sub: pdftoppm, kind: ai }
+          - { id: ocr_provider, at: [1080, 390, 190], label: Шлюз, sub: POST /parse, kind: ext, info: "{ocr_provider}" }
         edges:
-          - client -> extraction: { label: POST / GET }
-          - extraction -> storage: { label: приватные артефакты }
-          - extraction -> queue: { label: push / status }
-          - queue -> worker: { label: claim }
-          - worker -> ocr: { label: PDF }
-          - worker --> extraction: { label: внутренний API с токеном }
-        hint: Ключ интеграции не даёт доступа к worker API. Результат выдаётся только своему клиенту после complete с квитанцией той же попытки.
+          - client -> extraction: { rel: uses, label: POST + ключ }
+          - client -> ocr: { rel: uses, label: POST /parse }
+          - client -> chunks: { rel: uses, label: POST }
+          - operator -> extraction: { rel: uses, label: пробный файл }
+          - extraction -> storage: { rel: uses, label: исходник и текст }
+          - extraction -> queue: { rel: uses, label: push }
+          - chunks -> storage: { rel: uses, label: части }
+          - chunks -> queue: { rel: uses }
+          - queue -> workers: { rel: carries, label: claim }
+          - workers -> ocr_local: { rel: uses, label: локально }
+          - workers -> ocr_provider: { rel: uses, label: remote }
+          - ocr -> ocr_provider: { rel: uses, label: синхронно }
+          - cron --> storage: { rel: uses, label: удаление по TTL }
+        routes:
+          Асинхронный текст: client -> extraction -> queue -> workers
+          Синхронный Markdown: client -> ocr -> ocr_provider
+          Большой PDF: client -> chunks -> queue -> workers
+        hint: >-
+          prx395 и prx396 хранят исходник и результат приватными артефактами prx212
+          с TTL, prx450 не хранит файл вообще. В payload очереди нет ни PDF, ни
+          текста, ни ключей — только ID задачи и метки стадий.
+    - table:
+        head: [Сервис, Что решает, Ответ и хранение]
+        rows:
+          - - prx395
+            - "пачки обычных PDF для СЭД/ERP: Tesseract или удалённый провайдер"
+            - "`202` + polling; исходник и текст в prx212, TTL 24 ч по умолчанию"
+          - - prx396
+            - "большой PDF: нарезка на диапазоны страниц и продолжение после сбоя"
+            - "`202` + polling + `/result`; файлы и часть текста в prx212, TTL 72 ч"
+          - - prx450
+            - один документ «здесь и сейчас» через внешний OCR-шлюз
+            - синхронный JSON с `content`; файл не сохраняется
+          - - prx399 · prx400 · prx407
+            - OCR как внутренний этап разбора договора, спецификации, плана
+            - результат своего конвейера в своей схеме, отдельный OCR-API не публикуется
+          - - prx304
+            - PDF в составе генерации тестовых вопросов
+            - переиспользует OCR prx395; сырой документ удаляется после обработки
+        center: []
     - cards:
-        - title: Проверка контура
-          text: Главная → Распознавание PDF → пробный файл. Отдельная проверка очереди — echo из монитора.
-          color: "#10b981"
-          chips: [prx120, document.extract]
-        - title: Хранение
-          text: Исходник и текст закрыты в prx212; после 24 часов API их скрывает, отдельная CLI-задача удаляет артефакты.
+        - title: Один провайдер — один контракт
+          text: "`OCR_PROVIDER=tesseract` или `remote` выбирается в окружении воркера. Автоматического переключения при ошибке нет — иначе молча меняются качество и формат."
+          color: "#14b8a6"
+          chips: [OCR_PROVIDER, OCR_SERVICE_URL]
+        - title: Текст ≠ структура
+          text: Локальный OCR обещает текст, а не таблицы. Ячейки, графы и реквизиты разбирают модули структуры своими шаблонами и схемами.
           color: "#6366f1"
-          chips: [prx395, prx212, TTL]
+          chips: [prx397, prx400, prx407]
+        - title: Артефакты и TTL
+          text: Исходник и результат живут в prx212 и удаляются задачами `prx395:purge` и `prx396:purge`. После срока API честно отвечает, что результат истёк.
+          color: "#ec4899"
+          chips: [prx212, purge, TTL]
+        - title: Отказ — это код
+          text: "`invalid_pdf`, `encrypted_pdf`, `page_limit`, `no_text`, `ocr_unavailable`, `worker_lost`. Любая другая строка очереди превращается в `job_failed`."
+          color: "#e11d48"
+          chips: [error_code, job_failed]
 detail:
   lead: >-
-    **Операционные границы.** Прогоны по каналу document.extract не требуют модели LLM,
-    но даже PG-воркеру нужен сетевой доступ к PHP для чтения и записи артефактов.
+    **Операционные границы.** Канал `document.extract` не требует LLM, но даже
+    PG-воркеру нужен сетевой доступ к PHP: файл он читает и результат пишет через
+    внутренний API с отдельным токеном. Ключ интеграции доступа к этому API не даёт.
   blocks:
     - table:
         head: [Этап, Контракт, Диагностика]
         rows:
-          - [Приём, PDF до 10 MiB и ключ идемпотентности, 'HTTP 202 означает постановку, а не успех OCR']
-          - [Воркер, claim / progress / complete, 'Статусы и попытки: /prx120/monitor']
-          - [OCR, 'До 20 страниц: постраничный локальный или HTTP /parse', Стабильные коды отказов без содержимого]
-          - [Результат, 'Текст до 1 MiB и метаданные', 'Текст в prx212; prx395:purge по таймеру']
+          - - Приём
+            - PDF до `PRX395_MAX_PDF_BYTES` и `Idempotency-Key` на клиента и тело
+            - "`202` означает постановку, а не успех OCR; другой файл с тем же ключом — `409`"
+          - - Воркер
+            - claim / progress / complete; `X-PRX-Worker-Attempt` соответствует взятой попытке
+            - статусы и попытки — `/prx120_jobs/monitor`, смерть воркера — `worker_lost`
+          - - OCR
+            - текстовый слой PDF, затем Tesseract; для `remote` — `POST /parse`
+            - таймаут страницы уходит в retry; провайдер не меняется автоматически
+          - - Результат
+            - текст до `PRX395_MAX_TEXT_BYTES` и метаданные страниц
+            - текст в prx212, выдача только владельцу задания; `prx395:purge` по таймеру
+        center: []
+    - table:
+        head: [Предел, Где задан, Кто читает]
+        rows:
+          - - "`PRX395_MAX_PAGES`, `PRX395_MAX_TEXT_BYTES`, `PRX395_RESULT_TTL_HOURS`"
+            - "`.env`, `config/prx395_document_extract.php`"
+            - PHP и воркер из одних переменных
+          - - "`PRX396_MAX_PAGES`, `PRX396_CHUNK_PAGES`, `PRX396_TTL_HOURS`"
+            - "`.env`, `config/prx396_pdf_chunks.php`"
+            - PHP-приём и Python-нарезка
+          - - "`OCR_PROVIDER`, `OCR_SERVICE_URL`, `OCR_TIMEOUT`"
+            - "`workers/.env` или корневой `.env`"
+            - только воркер; в браузер и payload не попадают
+          - - "`PRX450_OCR_BASE_URL`, `PRX450_OCR_TIMEOUT`"
+            - "`.env`, `config/prx450_document_ocr.php`"
+            - синхронный модуль; фолбэк на общий `OCR_SERVICE_URL`
+        center: []
+    - cards:
+        - title: Приватность между клиентами
+          text: Владелец задания вычисляется политикой из ключа или пользователя. Чужое задание и файл не выдаются ни по ID, ни по ключу идемпотентности — даже администратору портала.
+          color: "#e11d48"
+          chips: [owner, prx150, 404]
+        - title: Повтор и отмена
+          text: idempotency key, номер попытки и квитанция не дают позднему результату перезаписать новый. Отмена и удаление переводят выдачу в `409 lease_lost`.
+          color: "#10b981"
+          chips: [Idempotency-Key, lease, attempt]
+    - warn: >-
+        Нельзя считать `202` признаком успеха и нельзя подменять ошибку пустым
+        текстом: «нет текста» — это отдельный код `no_text`. Модель и OCR не
+        принимают решений о правах, сроках и юридическом статусе документа.

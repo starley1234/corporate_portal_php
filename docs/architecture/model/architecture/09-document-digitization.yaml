@@ -1,0 +1,203 @@
+title: Документы · структурный разбор
+overview:
+  lead: >-
+    **Один конвейер, разные схемы.** После распознавания документ получает
+    структуру: поля счёта `prx397`, тип и маршрут `prx398`, редакция договора
+    `prx399`, состав письма `prx406`, план проекта `prx407`. У модулей общий
+    каркас — приватный файл в prx212, задача в prx120, разбор в воркере — но
+    разные результаты, потребители и правила проверки.
+  blocks:
+    - scheme:
+        size: [1220, 650]
+        groups:
+          - [20, 40, 240, 570, "Вход"]
+          - [280, 40, 340, 570, "Общие контракты"]
+          - [640, 40, 330, 570, "Разбор по типу"]
+          - [990, 40, 210, 570, "Проверка и выход"]
+        nodes:
+          - { id: client, at: [135, 90, 190], label: СЭД / ERP, sub: ключ prx150, kind: ext }
+          - { id: operator, at: [135, 230, 190], label: Оператор, sub: сессия и CSRF, kind: user }
+          - { id: mail, at: [135, 380, 190], label: Почта, sub: текст письма, kind: ext }
+          - { id: storage, at: [385, 90, 240], label: prx212 · файлы, sub: приватно, kind: data, info: "{storage}" }
+          - { id: queue, at: [385, 220, 240], label: prx120 · очередь, sub: канал на каждый модуль, kind: queue, info: "{queue}" }
+          - { id: text, at: [385, 350, 240], label: prx395 · 396 · 450, sub: публичные OCR-сервисы, kind: ai, info: "{extraction}" }
+          - { id: doc_text, at: [385, 500, 240], label: OCR-слой воркера, sub: текст и координаты страниц, kind: queue, info: "{ocr_provider}" }
+          - { id: invoice, at: [700, 80, 220], label: prx397 · счёт, sub: поля и суммы, kind: module, info: "{invoice}" }
+          - { id: router, at: [700, 170, 220], label: prx398 · маршрут, sub: тип и направление, kind: module, info: "{router}" }
+          - { id: docmerge, at: [700, 260, 220], label: prx399 · договор, sub: редакция и риски, kind: module, info: "{docmerge}" }
+          - { id: letters, at: [700, 350, 220], label: prx406 · письмо, sub: JSON по схеме, kind: module, info: "{spare_parts}" }
+          - { id: plan, at: [700, 440, 220], label: prx407 · план, sub: plan/v1 и XLSX, kind: module, info: "{project_plan}" }
+          - { id: detection, at: [700, 540, 220], label: prx451 · чувствительные данные, sub: Presidio, kind: ai, info: "{detection}" }
+          - { id: review, at: [1080, 170, 170], label: review / manual, sub: человек решает, kind: user }
+          - { id: consumer, at: [1080, 340, 170], label: ERP / СЭД, sub: подтверждённый результат, kind: ext }
+        edges:
+          - client -> text: { rel: uses, label: файл и ключ }
+          - operator -> text: { rel: uses, label: пробный файл }
+          - mail -> letters: { rel: uses, label: текст }
+          - client -> invoice: { rel: uses, label: файл и ключ }
+          - operator -> docmerge: { rel: uses, label: пакет }
+          - operator -> plan: { rel: uses, label: документы проекта }
+          - text -> storage: { rel: uses, label: артефакты }
+          - invoice -> queue: { rel: uses, label: invoice.extract }
+          - router -> queue: { rel: uses, label: doc.route }
+          - docmerge -> queue: { rel: uses, label: doc.merge.* }
+          - letters -> queue: { rel: uses, label: spare-parts.parse }
+          - plan -> queue: { rel: uses, label: project-plan.* }
+          - queue -> doc_text: { rel: carries, label: claim }
+          - doc_text --> invoice: { rel: uses, label: свой этап OCR }
+          - doc_text --> router: { rel: uses }
+          - doc_text --> docmerge: { rel: uses }
+          - doc_text --> letters: { rel: uses }
+          - doc_text --> plan: { rel: uses }
+          - invoice --> consumer: { rel: carries, label: поля JSON }
+          - router --> consumer: { rel: carries, label: тип и маршрут }
+          - docmerge --> consumer: { rel: carries, label: редакция и риски }
+          - letters --> consumer: { rel: carries, label: JSON по схеме }
+          - plan --> consumer: { rel: carries, label: plan/v1 и XLSX }
+          - invoice --> review: { rel: uses, label: review }
+          - router --> review: { rel: uses, label: manual }
+          - docmerge --> review: { rel: uses, label: юрист }
+          - plan --> review: { rel: uses, label: ручные правки }
+        routes:
+          Счёт: client -> invoice -> consumer
+          Разбор: invoice -> queue -> doc_text -> invoice
+          Договор: operator -> docmerge -> review
+          План: operator -> plan -> consumer
+        hint: >-
+          OCR-слой у каждого канала свой: модуль не вызывает prx395 по HTTP, а
+          ставит свою задачу. Публичные OCR-сервисы слева — отдельный контракт для
+          тех, кому нужен только текст.
+    - table:
+        head: [Модуль, Вход, Результат, Канал и API, Человек]
+        rows:
+          - - prx397
+            - PDF счёта или УПД
+            - поля по строгой схеме, суммы и реквизиты, проверки
+            - "`invoice.extract` · `/api/v1/invoice-extractions`"
+            - "`review` при расхождениях"
+          - - prx398
+            - любой PDF
+            - тип документа и маршрут `erp` / `legal` / `inbox`
+            - "`doc.route` · `/api/v1/document-routes`"
+            - "`review`; ветка `manual` после исчерпания повторов"
+          - - prx399
+            - договор и цепочка ДС (PDF, сканы)
+            - актуальная редакция, diff узлов и карта рисков
+            - "`doc.merge.delta`, `doc.merge.audit` · UI"
+            - юрист читает отчёт, модель не правит текст
+          - - prx406
+            - текст входящего письма
+            - JSON по активной версии промпта и JSON-схемы
+            - "`spare-parts.parse` · `/api/v1/spare-parts-requests`"
+            - нет в модуле; решает потребитель
+          - - prx407
+            - комплект PDF, DOCX, XLSX, TXT проекта
+            - план работ и испытаний `plan/v1`, XLSX
+            - "`project-plan.ingest|facts|fill` · `/api/v1/project-plans`"
+            - ручные правки `source = manual`
+          - - prx451
+            - текст, код, JSON, XML, файл
+            - находки ПДн и секретов с координатами, без маскирования
+            - "синхронно · `/api/v1/data-detection/analyze`"
+            - нет; API для DLP-контура
+          - - prx304
+            - текст, PDF или DOCX
+            - черновик вопросов с вариантами и объяснением
+            - "`learning.questions.generate` · `/api/v1/learning-question-sets`"
+            - проверка перед публикацией
+        center: []
+    - cards:
+        - title: Схема — часть контракта
+          text: Ответ модели проверяется по JSON-схеме до записи. `null` вместо догадки, закрытый корневой объект, лимиты длины и числа позиций.
+          color: "#6366f1"
+          chips: [JSON Schema, null, validate]
+        - title: Владелец задания
+          text: "UI видит только свои задания, ключ — только созданные им. Чужое отдаётся как 404, а не 403: наличие объекта не подтверждается."
+          color: "#e11d48"
+          chips: [owner, 404, prx150]
+        - title: Текст не в очереди
+          text: В payload — ID и скаляры. Документ лежит в приватном prx212, результат — в схеме модуля; в журналы идут стадии и коды, не содержимое.
+          color: "#ec4899"
+          chips: [prx212, payload, logs]
+        - title: Код проверяет код
+          text: Суммы, единицы, дерево спецификации и сборку договора считает PHP. Модель извлекает и предлагает — она не пишет в чужие реестры.
+          color: "#10b981"
+          chips: [детерминизм, HITL, prx399]
+detail:
+  lead: >-
+    **Путь одного счёта и общие состояния.** Один и тот же каркас: ключ,
+    идемпотентность, приватный файл, задача, результат попытки, терминальный
+    статус. Отличаются схема ответа и то, что считается готовым результатом.
+  blocks:
+    - sequence:
+        width: 1140
+        actors:
+          - { id: c, label: ERP / СЭД, kind: ext }
+          - { id: a, label: prx397, kind: module }
+          - { id: d, label: prx212, kind: data }
+          - { id: q, label: prx120, kind: queue }
+          - { id: w, label: Воркер, kind: queue }
+          - { id: l, label: LLM, kind: ai }
+        messages:
+          - c -> a: POST + Idempotency-Key
+          - a -> d: PDF в приватное хранилище
+          - a -> q: invoice.extract
+          - q -> w: claim
+          - w -> d: PDF по ID задачи
+          - w -> l: текст и JSON-схема
+          - l --> w: поля JSON
+          - w --> a: результат попытки
+          - a --> c: GET → статус и поля
+        phases:
+          - [1, 3, "Приём"]
+          - [4, 8, "Разбор"]
+          - [9, 9, "Выдача"]
+    - table:
+        head: [Модуль, Состояния, Что означает «готово»]
+        rows:
+          - - prx397
+            - "`queued`, `running`, `review`, `done`, `failed`"
+            - поля записаны и прошли проверки либо требуют решения человека
+          - - prx398
+            - "`queued`, `running`, `done`, `review`, `failed`; ветка `manual` в графе"
+            - маршрут соответствует типу; иначе документ уходит на `review` человеку
+          - - prx399
+            - "`draft` → `parsing` → `auditing` → `audited`, `failed`"
+            - собранная редакция и карта рисков; частичная сборка не публикуется
+          - - prx406
+            - "`queued`, `succeeded`, `failed`"
+            - JSON прошёл серверную проверку по схеме версии профиля
+          - - prx407
+            - "`ingest` → `facts` → `fill` → `review` → `approved`, `failed`"
+            - план утверждён (`approved`), ручные решения сохранены и не перезаписаны
+        center: []
+    - table:
+        head: [Правило, Где видно, Почему]
+        rows:
+          - - Идемпотентность приёма
+            - "`Prx_Idempotency`: тот же ключ и тело → та же задача, другой файл → `409`"
+            - повтор запроса не создаёт вторую работу
+          - - Поздний результат не пишет
+            - "`lease` и номер попытки; `stale`/`409 lease_lost` для опоздавшей попытки"
+            - иначе старый ответ перезаписывает новую редакцию
+          - - Смерть воркера — не отмена
+            - "`failed` + `worker_lost` / `worker_crash_loop`; клиент повторяет с новым ключом"
+            - «отменено» означало бы решение пользователя
+          - - Коды ошибок из белого списка
+            - "`Prx120_JobOutcome::reported_code`; всё остальное — `job_failed`"
+            - произвольная строка очереди не становится контрактом
+          - - Бюджет модели
+            - "`429 budget_exceeded`; ключ и файл снимаются, после пополнения тот же ключ проходит"
+            - расход модели — явная причина отказа
+        center: []
+    - note: >-
+        **prx407 идёт только к локальной модели** (`LOCAL_API_URL`), потому что
+        содержит проектные документы. prx399 собирает договор строковыми
+        операциями по инструкциям модели, prx406 не создаёт заказы, prx451 не
+        маскирует находки. Общее правило: ответ модели — предложение, решение и
+        запись в чужие системы остаются за человеком или кодом.
+    - warn: >-
+        Нельзя добавлять модулю собственный OCR-клиент, свой формат ошибок или
+        чтение чужой таблицы «по-быстрому». Общий код воркера
+        (`ocr_client`, `llm`, `queue`, `usage`) и публичные сервисы prx120,
+        prx212, prx150 — единственные точки интеграции.

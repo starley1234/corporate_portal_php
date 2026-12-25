@@ -13,10 +13,23 @@ entities:
   - { id: llm, type: model, title: LLM-провайдеры, owner: Владелец модели, data_class: confidential }
   - { id: notifications, type: service, title: Уведомления prx597, owner: Платформа PRX, data_class: internal }
   - { id: employee, type: role, title: Сотрудник, owner: HR, data_class: internal }
-  - { id: useradmin, type: service, title: Управление пользователями prx595, owner: Администратор, data_class: secret }
+  - { id: useradmin, type: service, title: Управление пользователями prx595, owner: Администратор, data_class: secret, aliases: [users] }
   - { id: docflow, type: service, title: Стенд документооборота prx390–prx393, owner: Делопроизводство, data_class: confidential }
   - { id: intake, type: service, title: Приём документов prx390, owner: Делопроизводство, data_class: confidential }
-  - { id: documents, type: service, title: Реестр документов prx391, owner: Делопроизводство, data_class: confidential }
+  - { id: documents, type: service, title: Реестр документов prx391, owner: Делопроизводство, data_class: confidential, aliases: [card] }
   - { id: analysis, type: service, title: ИИ-разбор prx392, owner: Делопроизводство, data_class: confidential }
   - { id: workflow, type: service, title: Сроки и маршруты prx393, owner: Делопроизводство, data_class: internal }
   - { id: specflow, type: service, title: Оцифровка спецификаций prx400, owner: ПТО и снабжение, data_class: confidential }
+  - { id: extraction, type: service, title: Распознавание PDF prx395, owner: Интеграции, data_class: confidential }
+  - { id: chunks, type: service, title: Большие PDF по частям prx396, owner: Интеграции, data_class: confidential }
+  - { id: invoice, type: service, title: Поля из счёта prx397, owner: Бухгалтерия, data_class: confidential }
+  - { id: router, type: service, title: Маршрутизация документов prx398, owner: Делопроизводство, data_class: confidential }
+  - { id: docmerge, type: service, title: Слияние договоров prx399, owner: Юридическая служба, data_class: confidential }
+  - { id: ocr, type: service, title: Распознавание документов prx450, owner: Интеграции, data_class: confidential }
+  - { id: detection, type: service, title: Поиск чувствительных данных prx451, owner: ИБ, data_class: secret }
+  - { id: specbench, type: service, title: Стенд разбора спецификаций prx447, owner: ПТО, data_class: confidential }
+  - { id: spare_parts, type: service, title: Разбор писем на составные сущности prx406, owner: Снабжение, data_class: confidential, aliases: [letters] }
+  - { id: project_plan, type: service, title: План проекта prx407, owner: Управление проектами, data_class: confidential, aliases: [plan] }
+  - { id: learning, type: service, title: Генерация тестов prx304, owner: HR, data_class: confidential }
+  - { id: nsi, type: external, title: НСИ и справочники ERP, owner: ERP, data_class: internal }
+  - { id: ocr_provider, type: external, title: OCR-движки и шлюз, owner: Инфраструктура, data_class: confidential }
