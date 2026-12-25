@@ -17,7 +17,7 @@ return [
     'max_profile_bytes' => 32 * 1024,
     // Результат drawing-result.v1 (JSON). Потолок — 10 МБ: prx212 пишет результат через put() без своего лимита,
     // а его лимит по умолчанию (upload_max_size) как раз 10 МБ. Больше — менять вместе с prx212.
-    'max_result_bytes' => $integer(getenv('PRX410_MAX_RESULT_BYTES'), 10 * $mib, $mib, 10 * $mib),
+    'max_result_bytes' => 10 * $mib,
     'result_ttl_hours' => $integer(getenv('PRX410_RESULT_TTL_HOURS'), 24, 1, 168),
     // PDF через VLM идёт по тайлам: таймаут задачи длиннее, чем у OCR.
     'task_timeout_sec' => $integer(getenv('PRX410_TASK_TIMEOUT_SEC'), 900, 60, 7200),

@@ -24,6 +24,15 @@ return [
     'audience' => 'auth',
     'acl' => 'prx410.ui',
     'keywords' => 'чертёж чертежи dxf pdf сборка спецификация выноски электрическая схема цепи позиции vlm',
+    'api' => ['/api/v1/drawing-reads', '/api/v1/drawing-reads/{id}', '/api/v1/drawing-reads/{id}/result'],
+    // Право на машинный API объявляет владелец; ключ и лимит выдаёт prx150.
+    'api_scopes' => [
+        'prx410.read' => [
+            'title' => 'Чтение чертежей',
+            'description' => 'Асинхронное чтение DXF и PDF-листов: сборки и электрические схемы → drawing-result.v1',
+            'rate_limit' => 30,
+        ],
+    ],
     'worker' => ['channels' => [
         'drawing.read' => ['label' => 'Чтение чертежей', 'url' => '/prx120_jobs/monitor'],
     ]],

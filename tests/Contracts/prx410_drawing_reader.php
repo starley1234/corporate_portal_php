@@ -115,4 +115,48 @@ foreach (['AGENTS.md', 'views/prx410/index.php', 'views/prx410/view.php',
     verify410(is_file($module.'/'.$file), $file);
 }
 
+// 10. Машинный API через prx150: scope в манифесте совпадает с SCOPE, контроллер на базе Machine.
+verify410(Service_Prx410_Drawing::SCOPE === 'prx410.read', 'api scope value');
+verify410(isset($manifest['api_scopes'][Service_Prx410_Drawing::SCOPE]), 'api scope declared in manifest');
+verify410(($manifest['api_scopes'][Service_Prx410_Drawing::SCOPE]['rate_limit'] ?? 0) >= 1, 'rate limit positive');
+$api = (string) file_get_contents($module.'/classes/Controller/Prx410/Api.php');
+verify410(strpos($api, 'extends Controller_Prx150_Machine') !== FALSE, 'api extends machine base');
+verify410(strpos($api, 'protected const SCOPE = Service_Prx410_Drawing::SCOPE;') !== FALSE, 'api scope constant');
+verify410(substr_count($api, '$this->respond(function') === 2, 'both api actions wrapped in respond()');
+verify410(strpos($init, "'directory' => 'Prx410', 'controller' => 'Api', 'action' => 'read'") !== FALSE, 'api route controller');
+verify410(strpos($init, 'prx410_drawing_api_result') < strpos($init, "'prx410_drawing_api',"), 'api result route before base route');
+verify410(strpos($init, "'api/v1/drawing-reads(/<id>)'") !== FALSE, 'api base route');
+$manifest_api = $manifest['api'] ?? [];
+verify410(in_array('/api/v1/drawing-reads', $manifest_api, TRUE) && in_array('/api/v1/drawing-reads/{id}/result', $manifest_api, TRUE), 'manifest api paths');
+
+// 11. Владелец: миграция 002 добавляет api_client_id и CHECK «ровно один владелец».
+$migration2 = (string) file_get_contents($module.'/migrations_pg/pgMigration_Prx_410_002_ApiOwner.php');
+verify410(strpos($migration2, 'class pgMigration_Prx_410_002_ApiOwner extends pgMigration') !== FALSE, 'migration 002 class');
+verify410(strpos($migration2, 'CHECK ((created_by IS NULL) <> (api_client_id IS NULL))') !== FALSE, 'exactly one owner check');
+verify410(strpos($migration2, 'public function down()') !== FALSE, 'migration 002 down');
+
+// 12. Идемпотентность: одна транзакция из Prx_Idempotency::begin, без вложенного Prx_Db::transaction.
+$drawing = (string) file_get_contents($module.'/classes/Service/Prx410/Drawing.php');
+verify410(strpos($drawing, 'Prx_Db::transaction') === FALSE, 'no nested transaction around idempotency');
+verify410(substr_count($drawing, 'Prx_Idempotency::begin(') === 1 && substr_count($drawing, 'Prx_Idempotency::finish(') === 1, 'idempotency begin/finish pair');
+verify410(strpos($drawing, "Prx_Idempotency::abort();") !== FALSE, 'idempotency abort on failure');
+verify410(strpos($drawing, 'hash(\'sha256\', $sha.\'|\'.$kind.') !== FALSE, 'request hash covers kind and profile');
+
+// 13. Файлы модуля системные (user_id NULL): read_owned/delete_owned prx212 работают только с ними.
+verify410(strpos($drawing, "self::MODULE, NULL, FALSE, \$max_bytes);") !== FALSE, 'source file saved as system file');
+verify410(strpos($drawing, "Storage::put(\$json, 'drawing-result.json', self::MODULE, NULL") !== FALSE, 'result file saved as system file');
+
+// 14. Пределы: лимит ключа prx150 не поднимает глобальный; без ключа — глобальный.
+verify410(Service_Prx410_Drawing::max_bytes([]) === 150 * 1024 * 1024, 'global limit without key');
+verify410(Service_Prx410_Drawing::max_bytes(['max_file_bytes' => 1000]) === 1000, 'key limit lowers');
+verify410(Service_Prx410_Drawing::max_bytes(['max_file_bytes' => 999999999999]) === 150 * 1024 * 1024, 'key limit cannot raise');
+foreach (['max_attempts', 'task_timeout_sec', 'result_ttl_hours', 'max_result_bytes', 'max_profile_bytes'] as $key) {
+    verify410(Service_Prx410_Limits::get($key) > 0, 'config key '.$key);
+}
+
+// 15. Политика: владелец-ключ отличается от сотрудника по пространству ID (ключ > 0, сотрудник < 0).
+$policy = (string) file_get_contents($module.'/classes/Policy/Prx410/Read.php');
+verify410(strpos($policy, 'return $principal->id();') !== FALSE && strpos($policy, 'return -$principal->id();') !== FALSE, 'owner id spaces');
+verify410(strpos($policy, 'hasScope(Service_Prx410_Drawing::SCOPE)') !== FALSE, 'policy checks scope');
+
 echo "prx410 drawing reader: $checks checks OK\n";

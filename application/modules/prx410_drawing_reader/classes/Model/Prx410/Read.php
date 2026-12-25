@@ -28,22 +28,25 @@ class Model_Prx410_Read
     public static function find(int $id): ?array
     {
         return Prx_Db::one(
-            'SELECT id, job_id, created_by, kind, source, file_id, file_sha256,
+            'SELECT id, job_id, created_by, api_client_id, kind, source, file_id, file_sha256,
                     result_file_id, summary, expires_at, created_at
              FROM prx_410_reads WHERE id = :id',
             [':id' => $id]);
     }
 
-    /** Новая строка без задачи; job_id проставляется после постановки в очередь. */
-    public static function insert_pending(int $created_by, string $kind, string $source, int $file_id,
-                                          string $sha256, int $ttl_hours): int
+    /**
+     * Новая строка без задачи; job_id проставляется после постановки в очередь.
+     * Владелец — ровно один из двух: сотрудник (created_by) или ключ prx150 (api_client_id).
+     */
+    public static function insert_pending(?int $created_by, ?int $api_client_id, string $kind, string $source,
+                                          int $file_id, string $sha256, int $ttl_hours): int
     {
         $row = Prx_Db::one(
-            'INSERT INTO prx_410_reads (created_by, kind, source, file_id, file_sha256, expires_at)
-             VALUES (:created_by, :kind, :source, :file_id, :sha, now() + (:ttl * interval \'1 hour\'))
+            'INSERT INTO prx_410_reads (created_by, api_client_id, kind, source, file_id, file_sha256, expires_at)
+             VALUES (:created_by, :api_client_id, :kind, :source, :file_id, :sha, now() + (:ttl * interval \'1 hour\'))
              RETURNING id',
-            [':created_by' => $created_by, ':kind' => $kind, ':source' => $source,
-             ':file_id' => $file_id, ':sha' => $sha256, ':ttl' => $ttl_hours]);
+            [':created_by' => $created_by, ':api_client_id' => $api_client_id, ':kind' => $kind,
+             ':source' => $source, ':file_id' => $file_id, ':sha' => $sha256, ':ttl' => $ttl_hours]);
 
         return $row ? (int) $row['id'] : 0;
     }

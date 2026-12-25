@@ -16,6 +16,8 @@ class Controller_Prx410_Page extends Controller_Base
         'profile_too_large' => 'Профиль больше 32 КБ.',
         'worker_not_configured' => 'Воркер не настроен: нет WORKER_API_TOKEN.',
         'upload_unavailable' => 'Загрузка временно недоступна. Повторите позже.',
+        'idempotency_conflict' => 'Этот запрос уже отправлен с другими параметрами. Обновите страницу.',
+        'idempotency_key_expired' => 'Истёк срок повтора этого запроса. Обновите страницу.',
     ];
 
     public function before()
@@ -46,7 +48,8 @@ class Controller_Prx410_Page extends Controller_Base
             $profile = (string) $this->request->post('profile');
             try
             {
-                $read_id = $service->submit($this->actor(), $_FILES['file'] ?? NULL, $kind, $profile);
+                // Случайный ключ на каждую отправку формы: защита от повтора при обновлении страницы.
+                $read_id = $service->submit($this->actor(), bin2hex(random_bytes(16)), $_FILES['file'] ?? NULL, $kind, $profile);
                 HTTP::redirect('/prx410_drawing_reader/view/'.$read_id, 303);
             }
             catch (Prx410_Error $e)

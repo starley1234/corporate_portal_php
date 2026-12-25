@@ -6,7 +6,7 @@
   python -m prx_workers.drawing llm-text r.json
   python -m prx_workers.drawing profile-template > profile.json
   python -m prx_workers.drawing calibrate --gt-dir cghd/annotations --dets dets.json [--target 0.98]
-  python -m prx_workers.drawing serve [--host 127.0.0.1] [--port 8080]   (веб-интерфейс)
+  python -m prx_workers.drawing xlsx result.json --out result.xlsx
 
 Коды выхода: 0 — успех; 2 — ошибка разбора (код в stderr); 3 — ошибка профиля.
 """
@@ -81,10 +81,16 @@ def _cmd_profile_template(_args) -> int:
     return 0
 
 
-def _cmd_serve(args) -> int:
-    from .web import serve
+def _cmd_xlsx(args) -> int:
+    from .export import to_xlsx
 
-    return serve(args.host, args.port)
+    doc = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    result_mod.validate(doc)
+    target = Path(args.out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(to_xlsx(doc))
+    sys.stdout.write(f"xlsx: {target}\n")
+    return 0
 
 
 def _cmd_calibrate(args) -> int:
@@ -128,10 +134,10 @@ def build_parser() -> argparse.ArgumentParser:
     tp = sub.add_parser("profile-template", help="шаблон профиля разбора (JSON)")
     tp.set_defaults(func=_cmd_profile_template)
 
-    w = sub.add_parser("serve", help="локальный веб-интерфейс (загрузка, профиль, выгрузка)")
-    w.add_argument("--host", default="127.0.0.1", help="по умолчанию только локально")
-    w.add_argument("--port", type=int, default=8080)
-    w.set_defaults(func=_cmd_serve)
+    x = sub.add_parser("xlsx", help="результат → XLSX (листы, сущности, связи, предупреждения)")
+    x.add_argument("file")
+    x.add_argument("--out", required=True)
+    x.set_defaults(func=_cmd_xlsx)
 
     c = sub.add_parser("calibrate", help="порог auto по размеченным листам (VOC)")
     c.add_argument("--gt-dir", required=True)

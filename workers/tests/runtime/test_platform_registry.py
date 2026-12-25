@@ -16,6 +16,7 @@ def test_only_active_handlers_are_registered():
         "helpdesk.classify",
         "learning.questions.generate",
         "spare-parts.parse",
+        "drawing.read",
         "project-plan.ingest",
         "project-plan.facts",
         "project-plan.fill",

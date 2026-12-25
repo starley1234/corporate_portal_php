@@ -1,21 +1,25 @@
 <?php defined('SYSPATH') or die('No direct script access.');
 
 /**
- * Сценарий модуля: загрузка, постановка в очередь prx120, статус, выдача файла
- * воркеру по аренде попытки, приём результата, очистка. SQL — в Model.
+ * Сценарий модуля для двух входов — сотрудник (UI) и ключ prx150 (API):
+ * загрузка, идемпотентность, постановка в очередь prx120, статус, выдача файла
+ * воркеру по аренде попытки, приём результата, очистка. SQL — в Model,
+ * владелец и доступ — в Policy.
  *
- * Поток: UI → submit (файл в prx212 + строка + задача drawing.read) → воркер
- * забирает /file, считает и шлёт /result → UI показывает статус и ссылку на JSON.
- * Ошибки воркера приходят кодами очереди (FAILED_CODES), текст — в UI.
+ * Поток: вход → submit (файл в prx212 + строка + задача drawing.read) → воркер
+ * забирает /file, считает и шлёт /result → статус и результат через UI или API.
  */
 class Service_Prx410_Drawing
 {
     const CHANNEL = 'drawing.read';
     const MODULE = 'prx410_drawing_reader';
-    /** Ability ACL: вход в модуль и работа с собственными заданиями. */
+    /** Ability ACL для сотрудника. */
     const ABILITY = 'prx410.ui';
+    /** Scope машинного API (prx150); префикс совпадает с ID модуля. */
+    const SCOPE = 'prx410.read';
     const KINDS = ['assembly', 'electrical'];
-    /** Коды, которые воркер отдаёт в очередь (handler.py, PERMANENT_CODES и временные). */
+    const SOURCES = ['pdf', 'dxf'];
+    /** Коды, которые воркер отдаёт в очередь (handler.py: PERMANENT_CODES и временные). */
     const FAILED_CODES = [
         'worker_config', 'kind_invalid', 'source_invalid', 'profile_invalid', 'file_unavailable',
         'invalid_dxf', 'invalid_pdf', 'vision_config', 'vision_unavailable', 'vision_tiles_failed',
@@ -33,45 +37,41 @@ class Service_Prx410_Drawing
     /**
      * Поставить чертёж на чтение.
      *
-     * @param  array|NULL $upload  элемент $_FILES['file']
+     * Идемпотентность: повтор с тем же ключом возвращает тот же read_id, а не
+     * создаёт второе задание. Лимиты ключа prx150 (размер, форматы) применяются
+     * поверх глобальных.
+     *
+     * @param  array|NULL $upload элемент $_FILES['file']
      * @return int ID строки (read_id), по нему воркер адресует файл и результат
      * @throws Prx410_Error
      */
-    public function submit(Prx_Actor $actor, $upload, string $kind, string $profile_text): int
+    public function submit(Prx_Principal $principal, string $key, $upload, string $kind, string $profile_text): int
     {
-        $actor->require(self::ABILITY);
+        $owner = Policy_Prx410_Read::ownerId($principal);
+        if ( ! preg_match('/'.Prx_Idempotency::KEY_PATTERN.'/', $key))
+            throw new Prx410_Error('invalid_idempotency_key', 400);
         if ( ! in_array($kind, self::KINDS, TRUE)) throw new Prx410_Error('kind_invalid', 400);
         $profile = self::parse_profile($profile_text);
-        [$path, $source, $size] = self::validated_upload($upload);
+
+        $limits = $principal instanceof Prx150_Principal ? $principal->fileLimits() : [];
+        [$path, $source, $size] = self::validated_upload($upload, $limits);
+        $max_bytes = self::max_bytes($limits);
 
         if (trim((string) getenv('WORKER_API_TOKEN')) === '') throw new Prx410_Error('worker_not_configured', 503);
         $sha = hash_file('sha256', $path);
         if ($sha === FALSE) throw new Prx410_Error('upload_unavailable', 503);
+        // Хеш покрывает всё тело: повтор с другим kind или профилем — конфликт, а не старый результат.
+        $request_hash = hash('sha256', $sha.'|'.$kind.'|'.hash('sha256', trim($profile_text)));
 
-        // ФС не откатывается вместе с БД: файл сохраняем до транзакции и удаляем при сбое.
+        // Файлы модуля — системные (user_id NULL): read_owned/delete_owned в prx212 работают
+        // только с такими. Владелец задан строкой таблицы и Policy, не полем файла.
         $file_id = Storage::save(
             ['tmp_name' => $path, 'name' => 'drawing.'.$source, 'size' => $size, 'type' => Service_Prx410_Format::mime($source)],
-            self::MODULE, $actor->id(), FALSE, Service_Prx410_Limits::get('max_file_bytes'));
+            self::MODULE, NULL, FALSE, $max_bytes);
 
         try
         {
-            $ttl = Service_Prx410_Limits::get('result_ttl_hours');
-            $read_id = Prx_Db::transaction(function () use ($actor, $kind, $source, $file_id, $sha, $ttl, $profile): int {
-                $id = Model_Prx410_Read::insert_pending($actor->id(), $kind, $source, $file_id, $sha, $ttl);
-                if ($id < 1) throw new RuntimeException('Insert did not return read id');
-
-                $payload = ['read_id' => $id, 'kind' => $kind, 'source' => $source];
-                if ($profile !== NULL) $payload['profile'] = $profile;
-                $job_id = Service_Prx120_JobQueue::push(self::CHANNEL, $payload, [
-                    'module' => self::MODULE,
-                    'created_by' => $actor->id(),
-                    'max_attempts' => Service_Prx410_Limits::get('max_attempts'),
-                    'timeout_sec' => Service_Prx410_Limits::get('task_timeout_sec'),
-                ]);
-                if ($job_id < 1) throw new RuntimeException('Отсутствует ID задачи');
-                Model_Prx410_Read::attach_job($id, $job_id);
-                return $id;
-            });
+            $idem = Prx_Idempotency::begin(self::SCOPE, (string) $owner, $key, $request_hash);
         }
         catch (Throwable $e)
         {
@@ -79,15 +79,59 @@ class Service_Prx410_Drawing
             throw $e;
         }
 
-        Log_Plain::event(Log::INFO, 'prx410 read_id=:id stage=queued kind=:kind source=:source',
-            [':id' => $read_id, ':kind' => $kind, ':source' => $source]);
+        if ($idem['state'] !== Prx_Idempotency::STATE_NEW)
+        {
+            $this->discard($file_id);
+            if ($idem['state'] === Prx_Idempotency::STATE_REPLAY)
+            {
+                $read_id = (int) ($idem['result']['read_id'] ?? 0);
+                if ($read_id < 1) throw new Prx410_Error('idempotency_conflict', 409);
+                Log_Plain::event(Log::INFO, 'prx410 read_id=:id stage=replayed', [':id' => $read_id]);
+                return $read_id;
+            }
+            throw new Prx410_Error(
+                $idem['state'] === Prx_Idempotency::STATE_CONFLICT ? 'idempotency_conflict' : 'idempotency_key_expired',
+                409
+            );
+        }
+
+        // Транзакция открыта в begin(): строка, задача и ключ — одна граница, как в prx395.
+        try
+        {
+            $created_by = $owner < 0 ? -$owner : NULL;
+            $api_client_id = $owner > 0 ? $owner : NULL;
+            $read_id = Model_Prx410_Read::insert_pending($created_by, $api_client_id, $kind, $source, $file_id, $sha,
+                Service_Prx410_Limits::get('result_ttl_hours'));
+            if ($read_id < 1) throw new RuntimeException('Insert did not return read id');
+
+            $payload = ['read_id' => $read_id, 'kind' => $kind, 'source' => $source];
+            if ($profile !== NULL) $payload['profile'] = $profile;
+            $job_id = Service_Prx120_JobQueue::push(self::CHANNEL, $payload, [
+                'module' => self::MODULE,
+                'created_by' => $created_by,
+                'max_attempts' => Service_Prx410_Limits::get('max_attempts'),
+                'timeout_sec' => Service_Prx410_Limits::get('task_timeout_sec'),
+            ]);
+            if ($job_id < 1) throw new RuntimeException('Отсутствует ID задачи');
+            Model_Prx410_Read::attach_job($read_id, $job_id);
+            Prx_Idempotency::finish((int) $idem['id'], ['read_id' => $read_id]);
+        }
+        catch (Throwable $e)
+        {
+            Prx_Idempotency::abort();
+            $this->discard($file_id);
+            throw $e;
+        }
+
+        Log_Plain::event(Log::INFO, 'prx410 read_id=:id stage=queued kind=:kind source=:source owner=:owner',
+            [':id' => $read_id, ':kind' => $kind, ':source' => $source, ':owner' => $owner > 0 ? 'api' : 'ui']);
         return $read_id;
     }
 
-    /** Строки для списка: администратор видит все, остальные — свои. */
+    /** Строки для списка сотрудника: администратор видит все, остальные — свои. */
     public function list_for(Prx_Actor $actor): array
     {
-        $actor->require(self::ABILITY);
+        Policy_Prx410_Read::ownerId($actor);
         return $actor->isAdmin()
             ? Model_Prx410_Read::list_recent(50)
             : Model_Prx410_Read::list_by_author($actor->id(), 50);
@@ -98,9 +142,9 @@ class Service_Prx410_Drawing
      *
      * @return array{read: array, state: string, attempt: int, error_code: ?string}
      */
-    public function status(Prx_Actor $actor, int $id): array
+    public function status(Prx_Principal $principal, int $id): array
     {
-        $row = $this->owned($actor, $id);
+        $row = $this->owned($principal, $id);
         $job = $row['job_id'] ? $this->queue->get((int) $row['job_id']) : NULL;
         $state = Prx120_JobOutcome::stopped_as($job)
             ?? (['pending' => 'queued', 'processing' => 'running', 'done' => 'succeeded'][$job['status'] ?? ''] ?? 'failed');
@@ -122,11 +166,11 @@ class Service_Prx410_Drawing
         ];
     }
 
-    /** JSON результата для владельца. */
-    public function result_json(Prx_Actor $actor, int $id): string
+    /** JSON результата для владельца. Пока результата нет — 409 not_ready. */
+    public function result_json(Prx_Principal $principal, int $id): string
     {
-        $row = $this->owned($actor, $id);
-        if ($row['result_file_id'] === NULL) throw new Prx410_Error('result_unavailable', 409);
+        $row = $this->owned($principal, $id);
+        if ($row['result_file_id'] === NULL) throw new Prx410_Error('not_ready', 409);
         $json = Storage::read_owned((int) $row['result_file_id'], self::MODULE, Service_Prx410_Limits::get('max_result_bytes'));
         if ($json === NULL) throw new Prx410_Error('result_unavailable', 503);
         return $json;
@@ -159,7 +203,7 @@ class Service_Prx410_Drawing
             throw new Prx410_Error('result_too_large', 413);
 
         // text/plain: в allowlist prx212 нет application/json; put() не принимает свой лимит размера.
-        $file_id = Storage::put($json, 'drawing-result.json', self::MODULE, (int) $row['created_by'], FALSE, 'text/plain');
+        $file_id = Storage::put($json, 'drawing-result.json', self::MODULE, NULL, FALSE, 'text/plain');
         try
         {
             $this->lease($id, $attempt);
@@ -234,12 +278,12 @@ class Service_Prx410_Drawing
         return $report;
     }
 
-    /** Строка, видимая актору; иначе 404 (чужой ID не раскрываем). */
-    private function owned(Prx_Actor $actor, int $id): array
+    /** Строка, видимая вызывающему; иначе 404 (чужой ID не раскрываем). */
+    private function owned(Prx_Principal $principal, int $id): array
     {
-        $actor->require(self::ABILITY);
+        Policy_Prx410_Read::ownerId($principal);
         $row = Model_Prx410_Read::find($id);
-        if ( ! $row || strtotime((string) $row['expires_at']) <= time() || ! Policy_Prx410_Read::can_view($actor, $row))
+        if ( ! $row || strtotime((string) $row['expires_at']) <= time() || ! Policy_Prx410_Read::can_view($principal, $row))
             throw new Prx410_Error('not_found', 404);
         return $row;
     }
@@ -254,6 +298,14 @@ class Service_Prx410_Drawing
             || (int) ($job['attempts'] ?? 0) !== $attempt)
             throw new Prx410_Error('lease_lost', 409);
         return $row;
+    }
+
+    /** Предел байт файла: глобальный, но не больше лимита ключа prx150. */
+    public static function max_bytes(array $limits): int
+    {
+        $global = Service_Prx410_Limits::get('max_file_bytes');
+        $key = (int) ($limits['max_file_bytes'] ?? 0);
+        return $key > 0 && $key < $global ? $key : $global;
     }
 
     /** Профиль: пусто — профиль по умолчанию воркера; иначе JSON-объект в пределах лимита. */
@@ -275,8 +327,11 @@ class Service_Prx410_Drawing
         return $data;
     }
 
-    /** @return array{0: string, 1: string, 2: int} путь, формат ('pdf'|'dxf'), размер */
-    private static function validated_upload($file): array
+    /**
+     * @param  array $limits файловые лимиты ключа prx150 (пусто для сотрудника)
+     * @return array{0: string, 1: string, 2: int} путь, формат ('pdf'|'dxf'), размер
+     */
+    private static function validated_upload($file, array $limits): array
     {
         $error = is_array($file) ? ($file['error'] ?? UPLOAD_ERR_NO_FILE) : UPLOAD_ERR_NO_FILE;
         if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], TRUE)) throw new Prx410_Error('file_too_large', 413);
@@ -288,11 +343,13 @@ class Service_Prx410_Drawing
         $path = $file['tmp_name'];
         $size = filesize($path);
         if ($size === FALSE) throw new Prx410_Error('upload_unavailable', 503);
-        if ($size < 1 || $size > Service_Prx410_Limits::get('max_file_bytes')) throw new Prx410_Error('file_too_large', 413);
+        if ($size < 1 || $size > self::max_bytes($limits)) throw new Prx410_Error('file_too_large', 413);
 
         $head = (string) file_get_contents($path, FALSE, NULL, 0, Service_Prx410_Format::HEAD_BYTES);
         $source = Service_Prx410_Format::detect($head);
         if ($source === NULL) throw new Prx410_Error('format_unsupported', 415);
+        $allowed = $limits['allowed_formats'] ?? [];
+        if ($allowed !== [] && ! in_array($source, $allowed, TRUE)) throw new Prx410_Error('format_not_allowed', 415);
         return [$path, $source, $size];
     }
 
