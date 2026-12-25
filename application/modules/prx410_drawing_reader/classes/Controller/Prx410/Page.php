@@ -41,15 +41,20 @@ class Controller_Prx410_Page extends Controller_Base
         $error = '';
         $kind = 'assembly';
         $profile = Service_Prx410_Limits::default_profile_text();
+        // Ключ идемпотентности выдаётся вместе с формой. Повторная отправка той же
+        // формы (двойной клик, F5 на POST) отдаёт прежний read_id, а не второе задание.
+        // Новое открытие страницы даёт новый ключ.
+        $form_key = bin2hex(random_bytes(16));
 
         if ($method === Request::POST)
         {
             $kind = (string) $this->request->post('kind');
             $profile = (string) $this->request->post('profile');
+            $posted = (string) $this->request->post('idem_key');
+            if (preg_match('/'.Prx_Idempotency::KEY_PATTERN.'/', $posted)) $form_key = $posted;
             try
             {
-                // Случайный ключ на каждую отправку формы: защита от повтора при обновлении страницы.
-                $read_id = $service->submit($this->actor(), bin2hex(random_bytes(16)), $_FILES['file'] ?? NULL, $kind, $profile);
+                $read_id = $service->submit($this->actor(), $form_key, $_FILES['file'] ?? NULL, $kind, $profile);
                 HTTP::redirect('/prx410_drawing_reader/view/'.$read_id, 303);
             }
             catch (Prx410_Error $e)
@@ -90,6 +95,7 @@ class Controller_Prx410_Page extends Controller_Base
             'kinds' => Service_Prx410_Drawing::KINDS,
             'max_mb' => (int) floor(Service_Prx410_Limits::get('max_file_bytes') / (1024 ** 2)),
             'csrf' => Security::token(),
+            'idem_key' => $form_key,
         ]);
     }
 

@@ -159,4 +159,12 @@ $policy = (string) file_get_contents($module.'/classes/Policy/Prx410/Read.php');
 verify410(strpos($policy, 'return $principal->id();') !== FALSE && strpos($policy, 'return -$principal->id();') !== FALSE, 'owner id spaces');
 verify410(strpos($policy, 'hasScope(Service_Prx410_Drawing::SCOPE)') !== FALSE, 'policy checks scope');
 
+// 16. Повтор формы: ключ идемпотентности выдаётся с формой и приходит обратно из POST,
+// а не генерируется заново на каждую отправку (иначе F5 на POST создаёт второе задание).
+$page = (string) file_get_contents($module.'/classes/Controller/Prx410/Page.php');
+$index_view = (string) file_get_contents($module.'/views/prx410/index.php');
+verify410(strpos($index_view, 'name="idem_key"') !== FALSE, 'form carries idempotency key');
+verify410(strpos($page, "post('idem_key')") !== FALSE && strpos($page, "'idem_key' => \$form_key") !== FALSE, 'page reads and renders form key');
+verify410(strpos($page, 'submit($this->actor(), bin2hex(random_bytes(16))') === FALSE, 'no fresh key on every submit');
+
 echo "prx410 drawing reader: $checks checks OK\n";

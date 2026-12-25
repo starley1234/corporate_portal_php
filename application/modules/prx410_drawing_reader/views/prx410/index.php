@@ -4,7 +4,7 @@
  * Данные приходят из контроллера; разметка — page-kit `.prx-*`.
  *
  * @var array  $rows, $kinds
- * @var string $error, $storage_error, $kind, $profile, $csrf
+ * @var string $error, $storage_error, $kind, $profile, $csrf, $idem_key
  * @var int    $max_mb
  */
 $kind_labels = ['assembly' => 'Сборочный чертёж', 'electrical' => 'Электрическая схема'];
@@ -30,6 +30,7 @@ $state_labels = ['queued' => 'в очереди', 'running' => 'обрабаты
         <h2 id="drw-new" class="text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Новый чертёж</h2>
         <form method="post" action="/prx410_drawing_reader" enctype="multipart/form-data" class="prx-card mt-3 space-y-4">
             <input type="hidden" name="csrf" value="<?php echo HTML::chars($csrf); ?>">
+            <input type="hidden" name="idem_key" value="<?php echo HTML::chars($idem_key); ?>">
 
             <div>
                 <label class="prx-label" for="drw-file">Файл (DXF или PDF, до <?php echo (int) $max_mb; ?> МБ)</label>
