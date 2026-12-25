@@ -4,7 +4,7 @@
 
 title: PRX · архитектура платформы
 heading: PRX — архитектура платформы
-subtitle: "Модульный монолит Kohana/PHP 8.4: RBAC, PostgreSQL, очередь prx120 и Python-воркеры. Документация собирается из YAML."
+subtitle: "Модульный монолит Kohana/PHP 8.4: RBAC, PostgreSQL, очередь prx120 и Python-воркеры. Распознавание и оцифровка документов, спецификации и BOM. Документация собирается из YAML."
 sections:
   - { dir: architecture, label: "Архитектура", role: primary }
   - { dir: governance, label: "Управление", role: governance }

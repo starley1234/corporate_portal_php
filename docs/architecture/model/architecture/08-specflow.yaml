@@ -1,56 +1,170 @@
-title: Сервис · Оцифровка спецификаций
+title: Оцифровка · спецификации
 overview:
   lead: >-
-    **prx400_specflow — скан спецификации/BOM → проверенная таблица с кодами НСИ.**
-    Три входа с разной аутентификацией сходятся в одном сервисе: UI (сессия и CSRF),
-    внешнее API prx150 (ключ и scope `prx400.extract`), воркер (токен и номер попытки).
+    **prx400_specflow — скан спецификации или BOM → проверенная таблица с кодами НСИ.**
+    Три входа с разной аутентификацией сходятся в одном сервисе: UI (сессия и
+    CSRF), внешнее API prx150 (ключ и scope) и воркер (токен и номер попытки).
+    Разбор идёт по семантическому шаблону, матчинг с НСИ и дерево состава делает
+    PHP, а оператор подтверждает спорные строки до `done`.
   blocks:
     - scheme:
-        size: [1180, 520]
+        size: [1220, 640]
         groups:
-          - [20, 40, 250, 440, "Вход"]
-          - [300, 40, 560, 440, "Сервис"]
-          - [890, 40, 270, 440, "Разбор"]
+          - [20, 40, 240, 560, "Вход"]
+          - [280, 40, 360, 560, "prx400"]
+          - [660, 40, 290, 560, "Очередь и разбор"]
+          - [970, 40, 230, 560, "Проверка и выгрузка"]
         nodes:
-          - { id: operator, at: [145, 120, 190], label: Оператор, sub: prx400.view / prx400.run, kind: user }
-          - { id: erp, at: [145, 260, 190], label: ERP / интегратор, sub: ключ prx150, kind: ext }
-          - { id: specflow, at: [430, 120, 230], label: prx400 · Specs, sub: Policy и idempotency, kind: module, info: "{specflow}" }
-          - { id: storage, at: [430, 260, 230], label: prx212 · Storage, sub: PDF без пользователя, kind: data, info: "{storage}" }
-          - { id: queue, at: [720, 120, 200], label: prx120 · specflow.parse, sub: lease по попытке, kind: queue, info: "{queue}" }
-          - { id: pipeline, at: [720, 260, 200], label: prx400 · Pipeline, sub: приём результата и purge, kind: module }
-          - { id: worker, at: [1025, 120, 210], label: Python-воркер, sub: шаблон и математика, kind: queue, info: "{workers}" }
-          - { id: llm, at: [1025, 260, 210], label: Vision-LLM, sub: только vision-режимы, kind: ai, info: "{llm}" }
+          - { id: operator, at: [135, 110, 190], label: Оператор, sub: prx400.view / run, kind: user }
+          - { id: erp, at: [135, 240, 190], label: ERP / интегратор, sub: ключ prx150, kind: ext }
+          - { id: spec_worker, at: [135, 400, 190], label: Воркер, sub: X-Worker-Token, kind: queue }
+          - { id: specflow, at: [390, 110, 220], label: Specs · жизненный цикл, sub: Policy и idempotency, kind: module, info: "{specflow}" }
+          - { id: storage, at: [390, 240, 220], label: prx212 · PDF, sub: file_id и sha256, kind: data, info: "{storage}" }
+          - { id: rows, at: [390, 370, 220], label: Rows · HITL, sub: правки и журнал, kind: module }
+          - { id: templates, at: [390, 500, 220], label: Templates · библиотека, sub: якоря и правила, kind: module }
+          - { id: queue, at: [720, 110, 220], label: prx120 · specflow.parse, sub: lease по попытке, kind: queue, info: "{queue}" }
+          - { id: spec_worker_py, at: [720, 240, 220], label: Python-воркер, sub: ocr · vision · hybrid, kind: queue, info: "{workers}" }
+          - { id: pipeline, at: [720, 370, 220], label: Pipeline · протокол, sub: приём результата и purge, kind: module }
+          - { id: matcher, at: [720, 500, 220], label: Matcher · НСИ, sub: код → память → fuzzy, kind: module }
+          - { id: export, at: [1030, 110, 190], label: Экспорт и webhook, sub: JSON · XML · CSV · XLSX, kind: module }
+          - { id: vision, at: [1030, 240, 190], label: Vision-LLM, sub: только vision-режимы, kind: ai, info: "{llm}" }
+          - { id: nsi, at: [1030, 500, 190], label: НСИ / ERP, sub: только чтение, kind: ext, info: "{nsi}" }
+          - { id: specbench, at: [1030, 370, 190], label: prx447 · стенд, sub: этапы разбора, kind: ai, info: "{specbench}" }
         edges:
-          - operator -> specflow: { label: загрузка и проверка }
-          - erp -> specflow: { label: POST / GET }
+          - operator -> specflow: { rel: uses, label: загрузка и проверка }
+          - erp -> specflow: { rel: uses, label: POST / GET }
+          - spec_worker -> pipeline: { rel: carries, label: результат попытки }
           - specflow -> storage: { rel: uses, label: file_id и sha256 }
           - specflow -> queue: { rel: uses, label: push / cancel }
-          - queue -> worker: { label: claim }
-          - worker -> llm: { rel: uses, label: страницы }
-          - worker --> pipeline: { rel: carries, label: строки или error_code }
-          - pipeline -> specflow: { rel: uses, label: матчинг НСИ и статус }
+          - queue -> spec_worker_py: { rel: carries, label: claim }
+          - spec_worker_py -> vision: { rel: uses, label: страницы }
+          - spec_worker_py --> pipeline: { rel: carries, label: строки или error_code }
+          - pipeline -> matcher: { rel: uses, label: строки после записи }
+          - matcher -> nsi: { rel: uses, label: поиск кода }
+          - matcher --> rows: { rel: carries, label: row_status }
+          - operator -> rows: { rel: uses, label: verify / code / edit }
+          - rows -> export: { rel: uses, label: подтверждённые строки }
+          - export --> erp: { rel: carries, label: JSON / XML / XLSX }
+          - pipeline -> specflow: { rel: uses, label: статус review }
+          - specbench --> templates: { rel: uses, label: те же шаблоны }
+          - specbench --> storage: { rel: uses, label: PDF для этапа }
         routes:
-          Разбор: operator -> specflow -> queue -> worker
-          Результат: worker -> pipeline -> specflow
-        hint: GET ничего не пишет — статус в работе сверяется с очередью для показа, итог сверки записывает prx400:purge.
+          Разбор: operator -> specflow -> queue -> spec_worker_py -> pipeline
+          Матчинг: pipeline -> matcher -> nsi
+          Проверка и выгрузка: operator -> rows -> export
+        hint: >-
+          GET ничего не пишет: статус в работе сверяется с очередью только для
+          показа, итог сверки записывает `prx400:purge`. Шаблоны едут в payload
+          задачи, а стенд prx447 вызывает парсер prx400, а не свою копию.
+    - table:
+        head: [Слой, Классы, Ответственность]
+        rows:
+          - - HTTP
+            - "`Controller_Prx400_{Ui,Api,Worker}`"
+            - метод, размер тела, перевод `Prx400_Error` в flash, HTTP-статус или JSON
+          - - Сценарий
+            - "`Service_Prx400_{Specs,Pipeline}`"
+            - submit и relaunch, протокол воркера, `maintain()` и сверка
+          - - Права
+            - "`Policy_Prx400_Spec`"
+            - владелец — подписанный ID (`-user_id` или `+key_id`); чужое — 404
+          - - Данные
+            - "`Model_Prx400_*`"
+            - весь SQL `prx_400_*`; JSONB и boolean приводятся в моделях
+          - - Проверка
+            - "`Service_Prx400_Rows`"
+            - verify, code, edit, add, delete, split, bulk; каждая правка — в `prx_400_edits`
+          - - Сопоставление
+            - "`Service_Prx400_{Matcher,Catalog,Match,Checks}`"
+            - память решений, провайдер НСИ, `row_status` и построчные флаги
+          - - Экспорт
+            - "`Service_Prx400_{Export,Xml,Notify,Hooks}`"
+            - JSON/XML/CSV/XLSX, закупочная ведомость, outbox webhook
+        center: []
     - cards:
-        - title: Матчинг и статусы
-          text: Строки воркера сопоставляются со справочником НСИ в PHP до транзакции; цвет строки — одно правило row_status для разбора и правок.
+        - title: Шаблон, а не догадка
+          text: Якоря шапки, колонки и правила пропуска — JSON-шаблон. VLM получает названия и синонимы колонок; regex остаются детерминированному OCR-парсеру.
           color: "#6366f1"
-          chips: [prx400, НСИ, HITL]
-        - title: Ошибки
-          text: Машинные коды из белого списка; воркер сообщает терминальный код один раз, текст для оператора — в UI.
+          chips: [templates, anchor, columns]
+        - title: Матчинг решает PHP
+          text: Код из обозначения → память решений оператора → нечёткое совпадение. Большой справочник предотбирает pg_trgm; внешний НСИ только читается.
+          color: "#10b981"
+          chips: [НСИ, pg_trgm, memory]
+        - title: Дерево BOM
+          text: Родитель — по префиксу `pos_path` в том же файле, иначе по явному уровню, иначе корень. Ведомость не закупает сборки и умеет `per_parent`.
+          color: "#f59e0b"
+          chips: [pos_path, level, aggregate]
+        - title: Ошибки и lease
+          text: Воркер сообщает терминальный код один раз; результат опоздавшей попытки получает `409 lease_lost`. Произвольный текст очереди — `job_failed`.
           color: "#e11d48"
-          chips: [error_code, lease_lost]
+          chips: [error_code, lease_lost, worker_lost]
 detail:
   lead: >-
-    **Границы и пределы.** Все пределы — env с границами в `config/prx400_specflow.php`;
-    размер PDF и строк воркер и PHP читают из одних переменных.
+    **Границы и пределы.** Размер PDF, число строк и страниц, режимы разбора и
+    квоты матчинга читаются из `config/prx400_specflow.php`; размер PDF и строк
+    воркер и PHP берут из одних переменных `PRX400_*`.
   blocks:
     - table:
-        head: [Этап, Контракт, Диагностика]
+        head: [Состояние, Что значит, Кто меняет]
         rows:
-          - [Приём, 'PDF до PRX400_MAX_PDF_BYTES, Idempotency-Key, scope prx400.extract', 'HTTP 202 — постановка, а не успех разбора']
-          - [Воркер, 'X-PRX-Worker-Attempt, тело до PRX400_MAX_RESULT_BYTES', 'prx400 spec=… stage=… в журнале сайта']
-          - [Проверка, 'review → done только при нуле спорных строк или осознанном принятии', 'Журнал правок prx_400_edits']
-          - [Обслуживание, 'bin/console prx400:purge: сверка, срок хранения, сироты', 'Манифест schedule']
+          - - "`queued` / `running`"
+            - задача в prx120 или выполняется; строки ещё не принадлежат оператору
+            - сервис при постановке, воркер и `prx400:purge`
+          - - "`review`"
+            - разбор записан, есть спорные строки или оператор ещё не подтвердил
+            - "`Rows` и `finish`, только из `review`"
+          - - "`done`"
+            - итог подтверждён (нули расхождений или осознанное `accept_issues`)
+            - "`finish`; повторный запуск после `done` — только явным `relaunch`"
+          - - "`failed`"
+            - честная остановка с машинным кодом из `FAILED_CODES`
+            - воркер, очередь или `maintain()`
+        center: []
+    - table:
+        head: [Правило, Как реализовано, Почему]
+        rows:
+          - - GET не пишет
+            - статус в работе выводит `Specs::effective()` из очереди; записывает сверку только `maintain()`
+            - иначе чтение карточки меняло бы данные
+          - - Повторный разбор не теряет работу
+            - "`merge_decisions` переносит подтверждения и ручные коды по ключу; потерянные строки — `verified_rows_lost`"
+            - оператор не подтверждает одно и то же дважды
+          - - Webhook — outbox
+            - событие пишется в транзакции смены статуса, доставляет `prx400:hooks`; тело — только ссылка, HMAC и SSRF-страж
+            - сбой получателя не отменяет разбор
+          - - Один формат — один источник
+            - JSON и XML собираются из общего `header`/`sections`; XML пишет собственный райтер без DTD
+            - форматы не расходятся
+          - - Многофайловая спецификация
+            - "`prx_400_spec_files`, продолжения без шапки разбираются шаблоном первого файла"
+            - листы и приложения — одна спецификация
+          - - НСИ недоступна
+            - "`Http`-провайдер только читает; запись → `409 catalog_readonly`, сбой → `503 catalog_unavailable`"
+            - строки не объявляются «новыми» при сбое справочника
+        center: []
+    - table:
+        head: [Предел, Где задан, Кто читает]
+        rows:
+          - - "`PRX400_MAX_PDF_BYTES`, `PRX400_MAX_PAGES`, `PRX400_MAX_ROWS`"
+            - "`.env`, `config/prx400_specflow.php`"
+            - PHP-приём и воркер (`limits.py`) из одних переменных
+          - - "`PRX400_MAX_RESULT_BYTES`, `PRX400_TASK_TIMEOUT_SEC`"
+            - "`.env`"
+            - тело результата и таймаут попытки в prx120
+          - - "`PRX400_CATALOG_PROVIDER`, `PRX400_CATALOG_URL`, `PRX400_CATALOG_TOKEN`"
+            - "`.env`"
+            - только сервер; секрет не попадает в очередь и UI
+          - - "`PRX447_MAX_PDF_BYTES`, `PRX447_KEEP_RUNS`"
+            - "`.env`"
+            - стенд prx447; на рабочие данные prx400 не влияет
+        center: []
+    - note: >-
+        **prx447_specbench — диагностика, не второй парсер.** Этапы `pages → ocr →
+        template → llm` неизменяемы, каждый — задача `specbench.run` с артефактом
+        в prx212. Стенд видит шаблоны prx400 через `Service_Prx400_Templates`, но
+        в `prx_400_*` не пишет: «где ошибается разбор» — это наблюдение, а не
+        изменение результата.
+    - warn: >-
+        Связь с `prx399_docmerge` (состав изделия из спецификаций) остаётся
+        планом: модули не читают таблицы друг друга. Любая передача — публичный
+        сервис, событие `prx400.spec.<status>` или webhook, а не прямой SQL.

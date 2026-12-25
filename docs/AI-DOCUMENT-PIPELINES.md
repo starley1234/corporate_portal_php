@@ -6,6 +6,31 @@
 файл, обрабатывает его и отдаёт результат с техническими метаданными. Первый этап реализован как `prx395`; [конфигурация и точный контракт](integrations/document-extractions.md).
 Ниже — исходный разбор и дальнейшие этапы.
 
+## Что уже реализовано (25.12.2026)
+
+Пайплайн перерос первый пилот: распознавание и оцифровка — отдельное семейство
+модулей с общим каркасом (prx212, prx120, prx150). Архитектура — вкладки 07–09
+на `/prx101_architecture`.
+
+| Модуль | Задача | Контракт |
+|---|---|---|
+| `prx395_document_extract` | PDF → текст, асинхронно, TTL артефактов | [document-extractions](integrations/document-extractions.md) |
+| `prx396_pdf_chunks` | большой PDF по частям, продолжение после сбоя | [pdf-chunks](integrations/pdf-chunks.md) |
+| `prx450_document_ocr` | синхронный OCR-шлюз, файл не хранится | [document-ocr](integrations/document-ocr.md) |
+| `prx397_invoice` | счёт/УПД → поля, суммы и проверки | `/api/v1/invoice-extractions` |
+| `prx398_doc_router` | тип документа и маршрут | `/api/v1/document-routes` |
+| `prx399_docmerge` | договор + ДС → редакция, diff и риски | UI и каналы `doc.merge.*` |
+| `prx400_specflow` | спецификация/BOM → строки, НСИ, экспорт | `/api/v1/spec-extractions` |
+| `prx406_spare_parts` | письмо → составные сущности по JSON-схеме | [spare-parts](integrations/spare-parts-requests.md) |
+| `prx407_project_plan` | документы проекта → план `plan/v1` и XLSX | `/api/v1/project-plans` |
+| `prx447_specbench` | диагностика разбора спецификации по этапам | UI |
+| `prx451_data_detection` | поиск ПДн и секретов (Presidio) | [data-detection](integrations/data-detection.md) |
+
+Общее правило семейства: модель извлекает и предлагает, матчинг, арифметику,
+дерево BOM и сборку договора выполняет PHP (ADR-004 в
+`docs/architecture/model/decisions`). Публичные OCR-сервисы (`prx395`, `prx396`,
+`prx450`) — про текст; структура — в своих модулях.
+
 ## Что есть в `docs/design/`
 
 | Прототип | Что делает | Что брать дальше |

@@ -3,47 +3,87 @@ overview:
   lead: >-
     **Модуль — вертикальный срез.** Внутри: миграции, сервис, контроллер, вьюхи,
     тесты и манифест. Платформенные модули дают общие контракты, прикладные —
-    отвечают за свой домен.
+    отвечают за свой домен. Документные сервисы собраны в отдельное семейство:
+    у них общие prx120, prx212 и prx150, но разные схемы, каналы и потребители.
   blocks:
     - scheme:
-        size: [1160, 640]
+        size: [1160, 520]
         nodes:
-          - { id: core, at: [160, 250, 200], label: prx102_core, sub: "Auth, RBAC, база", kind: core, info: "{portal}" }
-          - { id: platform, at: [420, 110, 200], label: prx103_platform, sub: админ и диагностика, kind: core }
-          - { id: catalog, at: [420, 230, 200], label: prx110_catalog, sub: меню и видимость, kind: core, info: "{catalog}" }
-          - { id: migrations, at: [420, 350, 200], label: prx111_migrations, sub: схема БД, kind: data, info: "{migrations}" }
-          - { id: events, at: [700, 90, 200], label: prx208 EventBus, sub: события, kind: module, info: "{events}" }
-          - { id: storage, at: [700, 200, 200], label: prx212 файлы, sub: приватное хранение, kind: data, info: "{storage}" }
-          - { id: queue, at: [700, 310, 200], label: prx120 очередь, sub: PostgreSQL, kind: queue, info: "{queue}" }
-          - { id: notifications, at: [700, 420, 200], label: prx597 уведомления, sub: in-app и outbox, kind: module, info: "{notifications}" }
-          - { id: employee, at: [990, 110, 210], label: prx300_employee, sub: сотрудник и оргструктура, kind: module, info: "{employee}" }
-          - { id: extraction, at: [990, 230, 210], label: prx395 PDF → текст, sub: API и OCR, kind: ai }
-          - { id: ai, at: [990, 350, 210], label: llm и prx115, sub: ИИ и поиск, kind: ai, info: "{llm}" }
-          - { id: api, at: [420, 470, 200], label: prx150 API-доступ, sub: ключи и журнал, kind: core }
-          - { id: ocr, at: [990, 470, 210], label: prx450 OCR, sub: документы → Markdown, kind: ai }
-          - { id: detection, at: [990, 590, 210], label: prx451 Presidio, sub: поиск секретов и ПДн, kind: ai }
+          - { id: core, at: [150, 110, 200], label: prx102_core, sub: "Auth, RBAC, база", kind: core, info: "{portal}" }
+          - { id: search, at: [150, 260, 200], label: prx100_search, sub: глобальный поиск, kind: core }
+          - { id: api, at: [150, 400, 200], label: prx150 API-доступ, sub: ключи и журнал, kind: core }
+          - { id: platform, at: [400, 80, 200], label: prx103_platform, sub: админ и диагностика, kind: core }
+          - { id: catalog, at: [400, 190, 200], label: prx110_catalog, sub: меню и видимость, kind: core, info: "{catalog}" }
+          - { id: migrations, at: [400, 300, 200], label: prx111_migrations, sub: схема БД, kind: data, info: "{migrations}" }
+          - { id: modulemanager, at: [400, 410, 200], label: prx218 модули, sub: жизненный цикл, kind: core }
+          - { id: events, at: [680, 80, 210], label: prx208 EventBus, sub: события, kind: module, info: "{events}" }
+          - { id: storage, at: [680, 190, 210], label: prx212 файлы, sub: приватное хранение, kind: data, info: "{storage}" }
+          - { id: queue, at: [680, 300, 210], label: prx120 очередь, sub: PostgreSQL, kind: queue, info: "{queue}" }
+          - { id: notifications, at: [680, 410, 210], label: prx597 уведомления, sub: in-app и outbox, kind: module, info: "{notifications}" }
+          - { id: employee, at: [960, 80, 200], label: prx300_employee, sub: сотрудник и оргструктура, kind: module, info: "{employee}" }
+          - { id: ai, at: [960, 190, 200], label: llm и prx115, sub: ИИ и поиск, kind: ai, info: "{llm}" }
+          - { id: knowledge, at: [960, 300, 200], label: prx560_knowledge, sub: техническая память, kind: ai }
+          - { id: users, at: [960, 410, 200], label: prx595 · prx599, sub: люди и аккаунт, kind: module, info: "{useradmin}" }
         edges:
-          - core -> platform: { rel: uses }
-          - core -> catalog: { rel: uses }
-          - core -> migrations: { rel: uses }
-          - core -> events: { rel: uses }
-          - core -> storage: { rel: uses }
-          - core -> queue: { rel: uses }
-          - core -> notifications: { rel: uses }
-          - core -> api: { rel: uses }
-          - ocr -> api: { rel: uses, label: ключи }
-          - catalog --> ocr: { label: манифест }
-          - detection -> api: { rel: uses, label: ключи }
-          - catalog --> detection: { label: манифест }
-          - catalog --> employee: { label: манифест }
-          - extraction -> queue: { rel: uses }
-          - extraction -> storage: { rel: uses }
-          - catalog --> ai: { label: манифест }
-          - employee -> storage: { rel: uses, label: аватары }
-        hint: Стрелка «манифест» — только чтение метаданных. Права и данные по-прежнему проверяет сервис-владелец.
+          - core -> platform
+          - core -> catalog
+          - core -> migrations
+          - core -> modulemanager
+          - core -> search
+          - core -> events
+          - core -> storage
+          - core -> queue
+          - core -> notifications
+          - core -> api
+          - core -> employee
+          - core -> ai
+          - core -> knowledge
+          - core -> users
+        hint: >-
+          Стрелка означает «пользуется контрактом», а не «читает таблицы».
+          Права и данные по-прежнему проверяет сервис-владелец.
+    - scheme:
+        size: [1220, 660]
+        nodes:
+          - { id: catalog, at: [150, 110, 210], label: prx110 · манифесты, sub: меню и видимость, kind: core, info: "{catalog}" }
+          - { id: api, at: [150, 250, 210], label: prx150 · ключи, sub: scope и журнал, kind: core }
+          - { id: queue, at: [150, 390, 210], label: prx120 · очередь, sub: каналы воркеров, kind: queue, info: "{queue}" }
+          - { id: storage, at: [150, 530, 210], label: prx212 · файлы, sub: приватные артефакты, kind: data, info: "{storage}" }
+          - { id: extraction, at: [470, 90, 210], label: prx395 PDF → текст, sub: асинхронный API, kind: ai, info: "{extraction}" }
+          - { id: chunks, at: [470, 180, 210], label: prx396 большие PDF, sub: по частям, kind: ai, info: "{chunks}" }
+          - { id: ocr, at: [470, 270, 210], label: prx450 OCR-шлюз, sub: синхронно, kind: ai, info: "{ocr}" }
+          - { id: invoice, at: [470, 360, 210], label: prx397 счёт, sub: поля и суммы, kind: module, info: "{invoice}" }
+          - { id: router, at: [470, 450, 210], label: prx398 маршрут, sub: тип документа, kind: module, info: "{router}" }
+          - { id: docmerge, at: [470, 540, 210], label: prx399 договоры, sub: редакция и риски, kind: module, info: "{docmerge}" }
+          - { id: specflow, at: [720, 90, 210], label: prx400 спецификации, sub: BOM и НСИ, kind: module, info: "{specflow}" }
+          - { id: specbench, at: [720, 180, 210], label: prx447 стенд, sub: этапы разбора, kind: ai, info: "{specbench}" }
+          - { id: spare_parts, at: [720, 270, 210], label: prx406 письма, sub: JSON по схеме, kind: module, info: "{spare_parts}" }
+          - { id: project_plan, at: [720, 360, 210], label: prx407 план, sub: plan/v1 и XLSX, kind: module, info: "{project_plan}" }
+          - { id: detection, at: [720, 450, 210], label: prx451 Presidio, sub: ПДн и секреты, kind: ai, info: "{detection}" }
+          - { id: docflow, at: [720, 540, 210], label: prx390–393 стенд, sub: тестовый документооборот, kind: module, info: "{docflow}" }
+          - { id: learning, at: [970, 90, 210], label: prx304 обучение, sub: черновики тестов, kind: module, info: "{learning}" }
+          - { id: ai, at: [970, 200, 210], label: llm и prx115, sub: модели и поиск, kind: ai, info: "{llm}" }
+          - { id: example, at: [970, 310, 210], label: prx412 · prx413, sub: эталон и самопроверка, kind: core }
+        edges:
+          - catalog --> specflow: { label: манифест }
+          - api -> extraction: { rel: uses, label: ключи }
+          - api -> ocr: { rel: uses, label: ключи }
+          - api -> specflow: { rel: uses, label: scope }
+          - queue -> docmerge: { rel: carries, label: каналы }
+          - queue -> project_plan: { rel: carries, label: каналы }
+          - storage -> docmerge: { rel: uses, label: файлы }
+          - storage -> specflow: { rel: uses, label: файлы }
+          - specbench --> specflow: { rel: uses, label: те же шаблоны }
+          - docflow --> queue: { rel: uses, label: doc.* }
+          - learning -> extraction: { rel: uses, label: OCR }
+          - ai -> learning: { rel: uses }
+        hint: >-
+          Стрелка «манифест» — только чтение метаданных каталогом; она есть у
+          каждого модуля и на схеме показана один раз. Права и данные проверяет
+          сервис-владелец.
     - cards:
         - title: Ядро
-          text: Auth, RBAC, каталог, миграции и общий контроллер.
+          text: Auth, RBAC, каталог, миграции, глобальный поиск и общий контроллер.
           color: "#f59e0b"
           chips: [prx102_core, prx103_platform, prx110_catalog, prx111_migrations]
         - title: Данные и связи
@@ -54,18 +94,24 @@ overview:
           text: Профиль, оргструктура, роли и безопасность аккаунта.
           color: "#3b82f6"
           chips: [prx300, prx595, prx599]
+        - title: Документы
+          text: 11 прикладных сервисов распознавания и оцифровки. Общий каркас — prx212, prx120 и prx150; свои схемы, каналы и потребители.
+          color: "#6366f1"
+          chips: [prx395–prx407, prx447, prx450, prx451]
         - title: ИИ и знания
           text: Провайдеры моделей, векторный поиск и техническая память.
           color: "#14b8a6"
           chips: [llm, prx115, prx560]
         - title: План
-          text: 50 сервисов карты, из них 49 planned. ID зарезервированы, код не создаётся заранее.
+          text: Отложенная карта — 50 сервисов в `portal.php`, из них 49 planned. ID зарезервированы, код заранее не создаётся.
           color: "#94a3b8"
           chips: [portal.php, planned]
 detail:
   lead: >-
-    **Где что искать.** Полный перечень — `application/modules/prx112_portal_plan/config/portal.php`;
-    подключение и порядок миграций — `application/config/modules.php`.
+    **Где что искать.** Подключение и порядок миграций —
+    `application/config/modules.php`; отложенная карта —
+    `application/modules/prx112_portal_plan/config/portal.php`; состояние и
+    грабли каждого модуля — его `AGENTS.md`.
   blocks:
     - table:
         head: [Слой, Модули, Ответственность]
@@ -78,26 +124,28 @@ detail:
             - Меню и видимость, миграции, жизненный цикл модулей
           - - Инфраструктура
             - prx208_events, prx120_jobs, prx212_file_storage, prx115_semantic, prx150_api_hub
-            - События, очередь, приватные файлы, векторный поиск
+            - События, очередь, приватные файлы, векторный поиск, ключи
           - - Люди
-            - prx300_employee, prx595_useradmin, prx599_account
-            - Оргструктура, роли, TOTP и сессии
-          - - ИИ-пайплайн
-            - prx395_document_extract
-            - API PDF → текст для интеграций, асинхронно через prx120
-          - - ИИ-пайплайн (внешний OCR)
-            - prx450_document_ocr
-            - PDF и сканы → Markdown через внешний шлюз; API и ключи prx150
-          - - Безопасность данных (Presidio)
-            - prx451_data_detection
-            - Поиск паролей, токенов, ключей, ПДн, финансовых и сетевых данных без маскирования; API и ключи prx150
-          - - ИИ-пайплайн (хелпдеск)
-            - prx452_helpdesk_classify
-            - Заявка → категория в каждом срезе; LLM в воркере выбирает номер варианта, название подставляет PHP
+            - prx300_employee, prx304_learning, prx595_useradmin, prx599_account
+            - Оргструктура, черновики тестов, роли, TOTP и сессии
+          - - Распознавание
+            - prx395_document_extract, prx396_pdf_chunks, prx450_document_ocr
+            - Асинхронный PDF → текст, большие PDF по частям, синхронный OCR-шлюз
+          - - Оцифровка
+            - prx397_invoice, prx398_doc_router, prx399_docmerge, prx400_specflow, prx406_spare_parts, prx407_project_plan
+            - Поля счёта, маршрут, договор, спецификация и BOM, письмо, план проекта
+          - - Проверка качества
+            - prx447_specbench, prx451_data_detection
+            - Этапы разбора спецификации; поиск ПДн и секретов через Presidio
+          - - Документооборот стенда
+            - prx390_intake, prx391_documents, prx392_analysis, prx393_workflow, prx394_exchange
+            - Приём, реестр, ИИ-разбор и сроки только на тестовых документах; снимки для 1С
           - - ИИ
             - llm, prx560_knowledge
             - Провайдеры моделей, техническая база знаний
         center: []
     - note: >-
-        Документооборот `prx390`–`prx393` подключён для проверки явным блоком в `application/bootstrap.php`.
-        Ответы `prx394` остаются в архиве.
+        Документооборот `prx390`–`prx393` подключается явным блоком в
+        `application/bootstrap.php` и остаётся тестовым стендом. Обмен `prx394`
+        отдаёт снимки только доверенному процессу. Прикладные документные
+        сервисы `prx395`–`prx407` от старого контура не зависят.

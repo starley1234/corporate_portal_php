@@ -39,6 +39,8 @@ class DocflowAccessBoundaryTest(unittest.TestCase):
             'prx391_documents/classes/Service/Prx391/Documents.php',
             'prx392_analysis/classes/Service/Prx392/Analysis.php',
             'prx393_workflow/classes/Service/Prx393/Workflow.php',
+            # Доверенный процесс обмена prx394 читает снимок через публичный сервис prx391.
+            'prx394_exchange/classes/Service/Prx394/Exchange.php',
         }
         for path in (ROOT / 'application').rglob('*.php'):
             if re.search(r'::document_for_processing\s*\(', path.read_text(encoding='utf-8')):

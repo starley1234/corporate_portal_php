@@ -26,6 +26,12 @@ $branches = [
     ['fa-bolt', 'Что-то произошло?', '<code>Event::publish(\'prxNNN.entity.action\', [...], $initiator_id)</code> → журнал и слушатели prx208 → при необходимости уведомления prx597 (колокольчик, почта, мессенджер). Payload — только ID и скаляры.'],
 ];
 
+$documents = [
+    ['fa-file-lines', 'Текст', 'prx395 — асинхронный PDF → текст для СЭД/ERP: ключ prx150, 202 и polling, артефакты prx212 с TTL. prx396 — большой PDF по частям. prx450 — синхронный OCR-шлюз: ответ сразу, файл не хранится.', '/prx395_document_extract', '/prx450_document_ocr'],
+    ['fa-table-cells-large', 'Структура', 'prx397 — поля счёта и суммы. prx398 — тип и маршрут документа. prx400 — спецификация и BOM с матчингом НСИ. prx399 — редакция договора и риски. prx406 — письмо по JSON-схеме. prx407 — план проекта.', '/prx400_specflow', '/prx399_docmerge'],
+    ['fa-user-check', 'Проверка', 'Модель извлекает, код считает: суммы, единицы, дерево BOM и сборку договора делает PHP. Спорные строки подтверждает оператор, ошибки — коды из белого списка, стенд prx447 показывает, где именно ошибается разбор.', '/prx447_specbench', '/prx397_invoice'],
+];
+
 $names = [
     ['Модуль', '<code>prxNNN_slug</code>', '<code>prx399_docmerge</code> — папка и slug манифеста; ID не переиспользуются'],
     ['Контроллер · маршрут', '<code>Controller_PrxNNN_Name</code> · <code>prxNNN_…</code>', '<code>Controller_Prx399_Api</code>, <code>/prx399/api/&lt;action&gt;</code>'],
@@ -66,7 +72,7 @@ $next = [
     ['Образец для новых модулей', 'Компактный эталон — <a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx412_example">prx412_example</a>: маленький рабочий модуль, который на своей же странице объясняет слои, права, CSRF и события. Большой пример с воркером и каналом — <a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx399_docmerge">prx399_docmerge</a>. Сверяйте новый модуль с ними, а не с гипотетическими примерами.'],
     ['Проверка после обновления', '<a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx413_selfcheck">prx413_selfcheck</a> — галочки модулей и одна кнопка: манифест, маршрут, ACL, таблицы, классы, каналы воркера. Результат — в истории, с причиной каждой ошибки.'],
     ['PHP-стенд', 'Прогнать то, что в песочнице без БД не запускается: phpunit, HTTP smoke, <code>make new-module</code> вживую.'],
-    ['Цикл входящих документов', 'prx390–398 уже в проде: довести связку «роутер prx398 → извлечение prx395/397 → слияние prx399» и убрать диагностические леса.'],
+    ['Документы: качество, а не охват', 'Распознавание и оцифровка собраны: prx395–prx407, стенд prx447 и поиск ПДн prx451. Следующий шаг — golden-документы заказчика и измеренное качество на реальных сканах, а не новые модули; карта цепочки — вкладки 07–09 архитектуры.'],
     ['Аудит ассетов и чистка', 'Мёртвые JS/CSS, SQL в манифестах (<code>count_sql</code>), god-сервисы prx120/prx597 — только когда в них всё равно придётся зайти.'],
     ['Воркеры', 'Разбиение <code>base.py</code>/<code>queue.py</code> на жизненный цикл и транспорты — отдельным шагом, с сохранением контрактных тестов.'],
     ['Понятность для агента', 'Реестры в манифестах (поиск, worker, cleanup, health) — расширять секциями, а не новыми глобальными списками; AGENTS.md каждого модуля — живой, не формальный.'],
@@ -121,15 +127,29 @@ $next = [
         </div>
     </section>
 
+    <section class="mt-8" aria-labelledby="guide-documents">
+        <h2 id="guide-documents" class="text-sm font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">3. Документы: от скана к данным</h2>
+        <p class="prx-hint mt-1">Три шага одной цепочки. Общий каркас — приватный файл в prx212, задача в prx120, разбор в Python-воркере; у каждого модуля своя схема, канал и потребитель. Подробные схемы — на вкладках <a class="prx-link" href="/prx101_architecture">«Распознавание документов»</a>, <a class="prx-link" href="/prx101_architecture">«Оцифровка · спецификации»</a> и <a class="prx-link" href="/prx101_architecture">«Документы · структурный разбор»</a>.</p>
+        <div class="mt-3 grid gap-3 md:grid-cols-3">
+            <?php foreach ($documents as $i => $doc): ?>
+            <div class="prx-card">
+                <p class="text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400"><i class="fas <?php echo HTML::chars($doc[0]); ?> mr-1.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true"></i>Шаг <?php echo (int) $i + 1; ?>. <?php echo HTML::chars($doc[1]); ?></p>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300"><?php echo HTML::chars($doc[2]); ?></p>
+                <p class="prx-hint mt-3"><i class="fas fa-diagram-project mr-1" aria-hidden="true"></i>Вживую: <a class="prx-link" href="<?php echo HTML::chars($doc[3]); ?>"><?php echo HTML::chars(trim($doc[3], '/')); ?></a> · <a class="prx-link" href="<?php echo HTML::chars($doc[4]); ?>"><?php echo HTML::chars(trim($doc[4], '/')); ?></a></p>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
     <div class="mt-8 gap-6 space-y-6 lg:grid lg:grid-cols-3 lg:items-start lg:space-y-0">
         <section class="prx-card lg:col-span-2" aria-labelledby="guide-anatomy">
-            <h2 id="guide-anatomy" class="prx-h3">3. Анатомия модуля</h2>
+            <h2 id="guide-anatomy" class="prx-h3">4. Анатомия модуля</h2>
             <p class="prx-hint mt-1">Создаёт <code>make new-module id=NNN slug=… name="…" entity=…</code>. Всё, что модуль знает о своих данных, — внутри; наружу — манифест и публичный Service. Живой образец всех слоёв — <a class="font-semibold text-blue-600 hover:underline dark:text-blue-400" href="/prx399_docmerge">prx399_docmerge</a>: его <code>AGENTS.md</code> — учебник по каждому слою, от миграции до тестов воркера.</p>
             <pre class="mt-3 overflow-x-auto whitespace-pre rounded-lg bg-gray-900 p-4 text-xs leading-5 text-gray-100"><?php echo HTML::chars($tree); ?></pre>
         </section>
 
         <section class="prx-card" aria-labelledby="guide-check">
-            <h2 id="guide-check" class="prx-h3">5. Перед коммитом</h2>
+            <h2 id="guide-check" class="prx-h3">6. Перед коммитом</h2>
             <ul class="mt-3 space-y-3">
                 <?php foreach ($checks as $check): ?>
                 <li class="flex gap-3"><i class="fas <?php echo HTML::chars($check[0]); ?> mt-0.5 w-4 shrink-0 text-gray-400" aria-hidden="true"></i><div><p class="text-sm font-semibold text-gray-900 dark:text-white"><?php echo $check[1]; ?></p><p class="prx-hint mt-0.5"><?php echo HTML::chars($check[2]); ?></p></div></li>
@@ -140,7 +160,7 @@ $next = [
     </div>
 
     <section class="prx-card mt-6" aria-labelledby="guide-names">
-        <h2 id="guide-names" class="prx-h3">4. Правила именования</h2>
+        <h2 id="guide-names" class="prx-h3">5. Правила именования</h2>
         <p class="prx-hint mt-1">Один префикс на всё — модуль находится поиском по <code>prxNNN</code>. ID 100–299 и 560/595/597/599 заняты ядром; бизнес-план — 300–424.</p>
         <div class="mt-3 overflow-x-auto">
             <table class="prx-table min-w-[760px]">
@@ -155,7 +175,7 @@ $next = [
     </section>
 
     <section class="prx-card mt-6" aria-labelledby="guide-next">
-        <h2 id="guide-next" class="prx-h3">6. Что дальше</h2>
+        <h2 id="guide-next" class="prx-h3">7. Что дальше</h2>
         <p class="prx-hint mt-1">Фундамент заложен; порядок — от «проверить» к «строить». Полный список с аргументами — <code>docs/ARCHITECTURE-REVIEW.md</code>, §5.</p>
         <ol class="mt-3 grid gap-3 md:grid-cols-2">
             <?php foreach ($next as $i => $item): ?>
