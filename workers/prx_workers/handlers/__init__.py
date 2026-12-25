@@ -33,6 +33,7 @@ REGISTRY = (
     ("prx115_semantic", "index"),
     ("llm", "summarize"),
     ("prx395_document_extract", "handler"),
+    ("prx410_drawing_reader", "handler"),
     ("prx396_pdf_chunks", "handler"),
     ("prx397_invoice", "handler"),
     ("prx398_doc_router", "handler"),

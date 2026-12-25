@@ -30,6 +30,8 @@ $modules = [
     // HR learning API: question/test draft generation from text, PDF/OCR, and DOCX.
     'prx304_learning' => APPPATH.'modules/prx304_learning',
     'prx395_document_extract' => APPPATH.'modules/prx395_document_extract',
+    // Чтение сложных чертежей (DXF/PDF → drawing-result.v1); воркер — канал drawing.read.
+    'prx410_drawing_reader' => APPPATH.'modules/prx410_drawing_reader',
     'prx396_pdf_chunks' => APPPATH.'modules/prx396_pdf_chunks',
     'prx397_invoice' => APPPATH.'modules/prx397_invoice',
     'prx398_doc_router' => APPPATH.'modules/prx398_doc_router',

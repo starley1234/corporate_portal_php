@@ -150,6 +150,13 @@ outbox; проверяйте состояние отдельно и не пер�
 канал `document.extract`. `OCR_PROVIDER=tesseract|remote` выбирает движок;
 для `remote` задайте `OCR_SERVICE_URL` до `/parse`. См. [запуск и проверку](integrations/document-extractions.md).
 
+### API чтения чертежей (`prx410`)
+
+Машинный доступ — ключ `prx150` со scope `prx410.read`. Воркеру нужны `APP_URL` (или
+`PRX120_API_BASE`), `WORKER_API_TOKEN` и канал `drawing.read` (если `WORKER_CHANNELS`
+задан списком). Для PDF-листов дополнительно `LOCAL_API_URL`, `LOCAL_API_KEY`,
+`DEFAULT_LLM_MODEL`. Переменные `PRX410_*` — в `.env.example`. См. [запуск и контракт](integrations/drawing-reads.md).
+
 ### Восстановление сроков prx393 (история)
 
 > Контур предназначен для тестовых документов. [Короткая инструкция](QUICK-CHECK.md).

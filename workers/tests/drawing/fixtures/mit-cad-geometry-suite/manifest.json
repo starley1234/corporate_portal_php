@@ -1,0 +1,1274 @@
+{
+  "closed_rectangle.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Perimeter is twice the sum of width and height; each endpoint has degree two.",
+    "expected": {
+      "description": "Four LINE edges form a closed 40 × 20 profile.",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 120
+      },
+      "open_paths": 0,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "5a4e506a393dfea3ce80334beff4e783070f60309c1dd1cdbcf9008fad30f0e9"
+  },
+  "open_rectangle.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Sum the four drawn edges; two unmatched ends remain at the gap.",
+    "expected": {
+      "description": "Endpoints are 0.1 mm apart with a 0.01 mm join tolerance.",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 119.9
+      },
+      "open_paths": 1,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0.01
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "1a789c95047b79289a6de44f4ac26b5733ec7e315cfc9cf34cd990f39f9390fb"
+  },
+  "join_within_tolerance.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Sum segment lengths and weld the small gap within the specified endpoint tolerance.",
+    "expected": {
+      "description": "Endpoints are 0.1 mm apart with a 0.11 mm join tolerance.",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 119.9
+      },
+      "open_paths": 0,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0.11
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "1a789c95047b79289a6de44f4ac26b5733ec7e315cfc9cf34cd990f39f9390fb"
+  },
+  "reversed_duplicate.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "The two CUT segments share identical unordered endpoints; count one duplicate.",
+    "expected": {
+      "description": "Two oppositely directed copies of a 30-40-50 line.",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 100
+      },
+      "open_paths": 1,
+      "duplicate_lines": 1,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "1d90ad3f8432a1a76ebf7187ba632647a77256a845eec879ea0baf2dd1ac0215"
+  },
+  "arc_wrap_and_circle.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Sum the exact circle circumference and a 90-degree arc crossing zero.",
+    "expected": {
+      "description": "A radius-10, 90-degree arc crossing zero plus a radius-4 circle.",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 40.840704496667314
+      },
+      "open_paths": 1,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "7106ec4bfa6b61b8d86b7eba6993bcc34a5155ea701bc63351f6f607f45df278"
+  },
+  "bulged_polyline.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Sum straight segments and circular arc from the original signed bulge.",
+    "expected": {
+      "description": "A semicircle and its closing chord in a closed LWPOLYLINE.",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 51.41592653589793
+      },
+      "open_paths": 0,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "170166171a9e3b45a06d8ffc44c62fdade7349ef67f0b6d695cb1311c7cf1125"
+  },
+  "quadratic_spline.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Integrate the speed of the authored quadratic Bezier curve.",
+    "expected": {
+      "description": "A clamped quadratic Bézier representing x=t, y=t².",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 1.4789428575445975
+      },
+      "open_paths": 1,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "5717f63b7286e22c0e0516f78ee1f5fb7c6ad4756cdd2ad185fb88398a3a9f62"
+  },
+  "cut_and_mark_layers.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Sum rectangle sides on CUT and separate line length on MARK.",
+    "expected": {
+      "description": "Closed CUT profile plus an independent MARK segment.",
+      "units": 4,
+      "length_by_layer": {
+        "CUT": 120,
+        "MARK": 10
+      },
+      "open_paths": 0,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "1399e238925cafdc876d6fecb89272b07f30437655d027665e0afeb3484a9b15"
+  },
+  "inch_rectangle.dxf": {
+    "group": "dxf",
+    "units": "in",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Sum the source rectangle sides in inches using its drawing units.",
+    "expected": {
+      "description": "The same 40 × 20 numeric coordinates declared as inches.",
+      "units": 1,
+      "length_by_layer": {
+        "CUT": 120
+      },
+      "open_paths": 0,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "f816386d2632a88915e03ae7d0561c6ce6319a1d6a4f41f7f170314c62b7af4f"
+  },
+  "unitless_rectangle.dxf": {
+    "group": "dxf",
+    "units": "drawing units (unspecified)",
+    "absolute_tolerance": 5e-06,
+    "derivation": "Sum the authored rectangle sides; no physical unit is declared.",
+    "expected": {
+      "description": "Coordinates have no physical unit declaration.",
+      "units": 0,
+      "length_by_layer": {
+        "CUT": 120
+      },
+      "open_paths": 0,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "ad593d2716a9f1a9cb0958b06b17cb191e8ea22e942be76a89c2de2b114149a6"
+  },
+  "empty_modelspace.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 5e-06,
+    "derivation": "The source contains no model-space entities.",
+    "expected": {
+      "description": "Valid DXF containing no modelspace geometry.",
+      "units": 4,
+      "length_by_layer": {},
+      "open_paths": 0,
+      "duplicate_lines": 0,
+      "endpoint_tolerance": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "135d68785d64570564b444f9cdcdf3639900ed4b524539378df58d5e4ffed295"
+  },
+  "cube.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 5e-07,
+    "derivation": "For side a, volume is a cubed and area is six times a squared.",
+    "expected": {
+      "description": "Axis-aligned 10 mm cube.",
+      "solids": 1,
+      "volume_mm3": 1000,
+      "surface_area_mm2": 600,
+      "bounding_size_mm": [
+        10,
+        10,
+        10
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "55a5e019ab8858aaf520d6e7ad543edb15a2d8a457948d762f1a8142bdb6b549"
+  },
+  "cylinder.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 5e-07,
+    "derivation": "For radius r and height h, volume is pi times r squared times h; area includes two caps.",
+    "expected": {
+      "description": "Radius-5 mm, height-12 mm cylinder.",
+      "solids": 1,
+      "volume_mm3": 942.4777960769379,
+      "surface_area_mm2": 534.0707511102648,
+      "bounding_size_mm": [
+        10,
+        10,
+        12
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "a8202cedaa5ee0def2df1bade319fb2b92d758a14418a992f462fb34d34a0592"
+  },
+  "two_cubes.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 5e-07,
+    "derivation": "Sum the two disjoint cube volumes and areas; use the extrema of both placements.",
+    "expected": {
+      "description": "Two disconnected cubes with a 20 mm space between them.",
+      "solids": 2,
+      "volume_mm3": 2000,
+      "surface_area_mm2": 1200,
+      "bounding_size_mm": [
+        40,
+        10,
+        10
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "eab5a194bdb51eee1e9503ff8f4e3c3832b6991f526792d978a1e53c881cf66b"
+  },
+  "plate_with_hole.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 5e-07,
+    "derivation": "Subtract the through-cylinder volume and add the hole wall after removing both openings.",
+    "expected": {
+      "description": "A 40 × 20 × 3 mm plate with a central through-hole of radius 3 mm.",
+      "solids": 1,
+      "volume_mm3": 2315.1769983530758,
+      "surface_area_mm2": 1960,
+      "bounding_size_mm": [
+        40,
+        20,
+        3
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Original public suite",
+      "license": "MIT"
+    },
+    "sha256": "358279bf00ee9330296fe628ba3af28eb609344cb7785b0023db797eb90f0e09"
+  },
+  "dxf/slot_line_arc.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Two straight 50 mm segments plus two semicircles of radius 10; extreme X is −10 to 60.",
+    "expected": {
+      "types": {
+        "LINE": 2,
+        "ARC": 2
+      },
+      "length": 162.83185307179588,
+      "bounds": [
+        -10,
+        -10,
+        60,
+        10
+      ],
+      "degrees": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "f8f756c114e0519b7439636a2b80c5eb36ce30ec4e58462b2ce6e01afc97598a"
+  },
+  "dxf/near_dup_line.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-08,
+    "derivation": "A 100 mm square and its bottom edge copied with 0.005 mm offset. At 0.001 the ends stay separate, at 0.01 both pairs weld.",
+    "expected": {
+      "types": {
+        "LINE": 5
+      },
+      "length": 500,
+      "parallel_offset": 0.005,
+      "degrees": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "welded_degrees": [
+        2,
+        2,
+        3,
+        3
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "8c4065a75efb922308e7694ece0e9b4bd4890bb1ca24f4ae9433fa3607b7e55c"
+  },
+  "dxf/t_junction.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Three 50 mm edges share a node at (50, 0); the other three endpoints have degree one.",
+    "expected": {
+      "types": {
+        "LINE": 3
+      },
+      "length": 150,
+      "degrees": [
+        1,
+        1,
+        1,
+        3
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "5b4acdd0fc770d8e7c3ba1fef335a204af52bad30bd2e4f02e1bce9c0b81f46d"
+  },
+  "dxf/block_rotated_scaled.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-08,
+    "derivation": "A 10 × 5 rectangle is inserted at scales 2, 1 and 0.5. Rotation preserves length; total is 30 × 3.5.",
+    "expected": {
+      "types": {
+        "INSERT": 3
+      },
+      "expanded": {
+        "LINE": 12
+      },
+      "length": 105
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "2553d58e6200259cb76c36b1ecfa9fa0ca85163b5685253cadd9c14bc30ff87e"
+  },
+  "dxf/poly_bulges_open.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Sum a radius-10 semicircle, a 20 mm segment, a radius-12.5 arc of angle 4 atan(0.5), and a radius-10 quarter circle.",
+    "expected": {
+      "types": {
+        "LWPOLYLINE": 1
+      },
+      "length": 90.30627025388719,
+      "closed": false
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "33406408e5bf3fb59ce7e4ffe68c4a2d2355615a0ceb98ce3525af8c6f99f334"
+  },
+  "dxf/nonuniform_circle_insert.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Scale radius 10 threefold in X and once in Y; output is an ellipse with semi-axes 30 and 10.",
+    "expected": {
+      "types": {
+        "INSERT": 1
+      },
+      "expanded": {
+        "ELLIPSE": 1
+      },
+      "axes": [
+        30,
+        10
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "2c71774076112a1f5ec4e254e19764d02ed767ef9310155800881c37b392f99a"
+  },
+  "dxf/binary_r2000.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Binary sentinel and AC1015 record identify R2000; 100 mm sides sum to 400 mm.",
+    "expected": {
+      "types": {
+        "LINE": 4
+      },
+      "length": 400,
+      "version": "AC1015",
+      "binary": true
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "4fc0451c61d545f52e43446e79f7217765ffe85a4983d02105c86d603b238735"
+  },
+  "dxf/text_cp1252_r12.dxf": {
+    "group": "dxf",
+    "units": "drawing units (unspecified)",
+    "absolute_tolerance": 0,
+    "derivation": "R12 stores the German title in CP1252 and the omega as a DXF Unicode escape. Physical units are undeclared.",
+    "expected": {
+      "types": {
+        "LINE": 4,
+        "TEXT": 2
+      },
+      "version": "AC1009",
+      "codepage": "ANSI_1252",
+      "layers": [
+        "Größe"
+      ],
+      "text": [
+        "Maßstab Größe Übersicht",
+        "Ω omega outside cp1252"
+      ],
+      "units_declared": false
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "71329923593d52bbcf554752794b42dacfa5bd58f4a5c5c25cdb08a8e4ee5cee"
+  },
+  "dxf/paper_space_entity.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Model space holds a 100 mm square; the R5 circle exists only in paper space.",
+    "expected": {
+      "types": {
+        "LINE": 4
+      },
+      "length": 400,
+      "paperspace": {
+        "CIRCLE": 1
+      }
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "c2b52cca4862fd941ad681f3b89b6030a64103ac117e519b206a9a2d535a7807"
+  },
+  "dxf/minsert_3x4.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Insert a 10 mm square in a 3 × 4 array, row pitch 20, column pitch 15; width 55 and height 50.",
+    "expected": {
+      "types": {
+        "INSERT": 1
+      },
+      "expanded": {
+        "LINE": 48
+      },
+      "bounds": [
+        0,
+        0,
+        55,
+        50
+      ],
+      "length": 480
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "407555431d511ee8ef99492e16867d620cf3c8fa3e3b7abfb18f315596486641"
+  },
+  "dxf/intersecting_contours.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Two R10 circles with centers 10 mm apart and two 20 mm squares offset by (10, 10); each pair overlaps while endpoint components remain separate.",
+    "expected": {
+      "types": {
+        "CIRCLE": 2,
+        "LINE": 8
+      },
+      "length": 285.66370614359175,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "circle_center_distance": 10
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "22969636fbf12d09412d10855009cfd13932e16d9da33637200e8da434ea04cf"
+  },
+  "dxf/corrupt_truncated.dxf": {
+    "group": "dxf",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "Cut in ENTITIES before ENDSEC/EOF; strict reader must reject the missing terminator.",
+    "expected": {
+      "strict_error": true
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "c94476568f85386397403efd3bc92fab5025bcd2c3176a0b0c1a16e51aff5d44"
+  },
+  "dxf/text_utf8_r2018.dxf": {
+    "group": "dxf",
+    "units": "mm",
+    "absolute_tolerance": 0,
+    "derivation": "AC1032 UTF-8 stores the German text and layer names Straße-style umlauts and CJK directly.",
+    "expected": {
+      "types": {
+        "LINE": 4,
+        "CIRCLE": 1,
+        "TEXT": 1,
+        "MTEXT": 1
+      },
+      "version": "AC1032",
+      "layers": [
+        "Übersicht_ß",
+        "切割"
+      ],
+      "text": [
+        "Maßstab Größe Übersicht"
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "69bf39b411ab3b381387a8a102e3ed9b5d3c8f70e216b3df6174cb12f6269228"
+  },
+  "step/box_100x50x20.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Rectangular prism 100 × 50 × 20; volume is the product; area is twice the sum of pairwise products. The descriptor checks the actual serialized protocol.",
+    "expected": {
+      "size": [
+        100,
+        50,
+        20
+      ],
+      "volume": 100000,
+      "area": 16000,
+      "solids": 1,
+      "schema": "AUTOMOTIVE_DESIGN_CC2",
+      "file_length_unit": "mm"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "9923a1cd2ab6d3da6a2deee1c45502b8bc1e16565b96ab08580129f51d7a71d5"
+  },
+  "step/box_100x50x20_ap203.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Rectangular prism 100 × 50 × 20; volume is the product; area is twice the sum of pairwise products. The descriptor checks the actual serialized protocol.",
+    "expected": {
+      "size": [
+        100,
+        50,
+        20
+      ],
+      "volume": 100000,
+      "area": 16000,
+      "solids": 1,
+      "schema": "CONFIG_CONTROL_DESIGN",
+      "file_length_unit": "mm"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "25d2a992d2ca645027bcee764dafcbf97c3806781e0bd1af7aea7487045ac6b9"
+  },
+  "step/box_100x50x20_ap242.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Rectangular prism 100 × 50 × 20; volume is the product; area is twice the sum of pairwise products. The descriptor checks the actual serialized protocol.",
+    "expected": {
+      "size": [
+        100,
+        50,
+        20
+      ],
+      "volume": 100000,
+      "area": 16000,
+      "solids": 1,
+      "schema": "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF",
+      "file_length_unit": "mm"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "8a359f915f3ca143c1e6ed7226995f0fd5f5d9bd3e40f8d40fc44704882693c5"
+  },
+  "step/box_100x50x20_inch.step": {
+    "group": "step",
+    "units": "in on disk; mm, mm², mm³ after import",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Write dimensions divided by 25.4 and declare INCH; normalize to mm. Rectangular prism 100 × 50 × 20; volume is the product; area is twice the sum of pairwise products. The descriptor checks the actual serialized protocol.",
+    "expected": {
+      "size": [
+        100,
+        50,
+        20
+      ],
+      "volume": 100000,
+      "area": 16000,
+      "solids": 1,
+      "schema": "AUTOMOTIVE_DESIGN_CC2",
+      "file_length_unit": "in"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "39659a1322a897def764ce5d94684ed20761cc4bd495c3415dbf5bf970b475fd"
+  },
+  "step/sphere_r25.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 1e-05,
+    "derivation": "Sphere R25: volume 4πr³/3, area 4πr², diameter 50 on each axis.",
+    "expected": {
+      "size": [
+        50,
+        50,
+        50
+      ],
+      "volume": 65449.84694978735,
+      "area": 7853.981633974483,
+      "solids": 1
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "416300aa0a038f2a3f696dd3e2fd9a2b50b79bab29a9d3aa644c972f40b33ce6"
+  },
+  "step/assembly_two_parts.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 1e-05,
+    "derivation": "20 mm cube at origin plus R5 × 20 pin centered at (50,0); sum volumes and exposed areas; cube and pin disjoint.",
+    "expected": {
+      "size": [
+        55,
+        25,
+        20
+      ],
+      "min": [
+        0,
+        -5,
+        0
+      ],
+      "volume": 9570.796326794896,
+      "area": 3185.398163397448,
+      "solids": 2,
+      "products": [
+        "cube_part",
+        "pin_part"
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "205d4419ee97f015dab9cc6d0381e6384ae9cd2077d995b1da6a141c4074aa31"
+  },
+  "step/wire_only.step": {
+    "group": "step",
+    "units": "mm, mm², mm³",
+    "absolute_tolerance": 1e-05,
+    "derivation": "A full radius-10 circle gives one edge of length 20π, zero faces and a 20 × 20 × 0 envelope.",
+    "expected": {
+      "size": [
+        20,
+        20,
+        0
+      ],
+      "edge_length": 62.83185307179586,
+      "edges": 1,
+      "faces": 0,
+      "solids": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "8a4d715e89e86adce967a98fab7d10a39f6a79bc9783d5cb791462ec2c420aed"
+  },
+  "step/header_only.step": {
+    "group": "step",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "A syntactically complete Part 21 envelope encloses an empty DATA section.",
+    "expected": {
+      "empty_shape": true,
+      "points": 0
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "781d29af181d2da9e463eb1926fb36b2798c33726465aa6ed88c9aeb120b712b"
+  },
+  "step/points_only.step": {
+    "group": "step",
+    "units": "mm in authored coordinates; no representation unit",
+    "absolute_tolerance": 0,
+    "derivation": "Two coordinate records at (0,0,0) and (1,2,3) exist with no transferable representation.",
+    "expected": {
+      "empty_shape": true,
+      "points": 2
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "ffaeb9e20fc7b6f1c3123e5ed7e657cb24fe87d97a3d16f1def09faaeba00e6d"
+  },
+  "step/corrupt_truncated.step": {
+    "group": "step",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "First half of a box STEP lacks the DATA and exchange file closing records.",
+    "expected": {
+      "strict_error": true,
+      "signature": "ISO-10303-21;"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "47654e834863ee484e6e2550e0714ebbe1ad25e146a55948e9cf470d7b1be41b"
+  },
+  "step/not_a_step.step": {
+    "group": "step",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "An unrelated PNG signature deliberately mislabeled with a STEP extension.",
+    "expected": {
+      "strict_error": true,
+      "signature_hex": "89504e470d0a1a0a"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/en/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "24a3ba8c698f162e025e6946cc97e6039617df4284c87b96957b9d2f10d6b441"
+  },
+  "jww/golden_scale_1_1.jww": {
+    "group": "jww-jwc",
+    "units": "paper mm; model mm after layer-group scaling",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Four perimeter edges at x ±50 and y ±30, R25 circle, R10 arc and one CP932 annotation. Both named layers are in the 1:1 group.",
+    "expected": {
+      "types": {
+        "LINE": 4,
+        "CIRCLE": 1,
+        "ARC": 1,
+        "TEXT": 1
+      },
+      "group_scales": {
+        "0": 1
+      },
+      "paper": 3,
+      "bounds": {
+        "0": [
+          100,
+          60
+        ]
+      },
+      "model_bounds": {
+        "0": [
+          100,
+          60
+        ]
+      },
+      "radii": {
+        "CIRCLE": [
+          25
+        ],
+        "ARC": [
+          10
+        ]
+      },
+      "layers": {
+        "0": [
+          "外形線",
+          "注記"
+        ]
+      },
+      "text": [
+        "建築平面図 1:1 Ø25 ±0.1"
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "5cf42b1e95cbaa17abeb98e5e2949edd556a55af0a4de3893cb708225779cca8"
+  },
+  "jww/golden_scale_1_50.jww": {
+    "group": "jww-jwc",
+    "units": "paper mm; model mm after layer-group scaling",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Each side of the 100 × 60 paper rectangle is multiplied by 50 for nominal model dimensions.",
+    "expected": {
+      "types": {
+        "LINE": 4,
+        "TEXT": 1
+      },
+      "group_scales": {
+        "0": 50
+      },
+      "paper": 3,
+      "bounds": {
+        "0": [
+          100,
+          60
+        ]
+      },
+      "model_bounds": {
+        "0": [
+          5000,
+          3000
+        ]
+      },
+      "layers": {
+        "0": [
+          "壁・柱",
+          "通り芯文字"
+        ]
+      },
+      "text": [
+        "通り芯 A-1 縮尺1:50"
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "ce9c7e43995574dac4561fc5789bba04278102b44e755980046b4c103a4067e6"
+  },
+  "jww/golden_scale_1_100.jww": {
+    "group": "jww-jwc",
+    "units": "paper mm; model mm after layer-group scaling",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Outer 120 × 80 paper rectangle in group 0 uses factor 100. Group 1 uses factor 50 on R15, while group 2 is hidden.",
+    "expected": {
+      "types": {
+        "LINE": 5,
+        "CIRCLE": 1,
+        "TEXT": 1
+      },
+      "group_scales": {
+        "0": 100,
+        "1": 50
+      },
+      "paper": 3,
+      "bounds": {
+        "0": [
+          120,
+          80
+        ]
+      },
+      "model_bounds": {
+        "0": [
+          12000,
+          8000
+        ]
+      },
+      "radii": {
+        "CIRCLE": [
+          15
+        ]
+      },
+      "model_radius": 750,
+      "hidden_group": 2,
+      "text": [
+        "敷地図 1:100 / 詳細 1:50"
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "16eb81fed640cbbc09797878a6a875080ba8bd3ef9a0cfe50af93402ff87b50b"
+  },
+  "jww/golden_entities_full.jww": {
+    "group": "jww-jwc",
+    "units": "paper mm; model mm after layer-group scaling",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Count declared entities, three rotated annotations and an image marker. The insertion refers to one authored block definition.",
+    "expected": {
+      "types": {
+        "LINE": 1,
+        "CIRCLE": 2,
+        "ARC": 1,
+        "POINT": 1,
+        "SOLID": 1,
+        "BLOCK": 1,
+        "DIMENSION": 1,
+        "TEXT": 4
+      },
+      "group_scales": {
+        "0": 1
+      },
+      "block_references": 1,
+      "angles": [
+        0,
+        45,
+        90
+      ],
+      "text": [
+        "水平文字 0°",
+        "傾斜文字 45°",
+        "縦文字 90°",
+        "^@BMlayout_photo.bmp,24,14,0,0,1,0,255,255,255"
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "87257c222d89ad7deaefd7eec599f3ad1b5680c9059224191eafb23f976a33b6"
+  },
+  "jww/sample_plan_golden.jww": {
+    "group": "jww-jwc",
+    "units": "paper mm; model mm after layer-group scaling",
+    "absolute_tolerance": 1e-08,
+    "derivation": "Four wall sides at x ±80 and y ±50 on layer 0; 50× gives 8,000 × 5,000 mm. Count the partitions, door, grid and labels separately.",
+    "expected": {
+      "types": {
+        "LINE": 13,
+        "ARC": 1,
+        "CIRCLE": 1,
+        "TEXT": 5
+      },
+      "group_scales": {
+        "0": 50
+      },
+      "paper": 3,
+      "bounds": {
+        "0": [
+          160,
+          100
+        ]
+      },
+      "bounds_layer": 0,
+      "model_bounds": {
+        "0": [
+          8000,
+          5000
+        ]
+      },
+      "layers": {
+        "0": [
+          "壁・躯体",
+          "建具・扉"
+        ]
+      },
+      "text": [
+        "1階平面参考図（縮尺 1:50 / A3用紙基準）",
+        "LDK (約16帖)",
+        "洋室 (6帖)",
+        "玄関・ホール",
+        "8,000 mm (用紙 160 mm)"
+      ]
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "d128cb900a15f5c232a073e87c5e4e22e5d30f6c1d11ab1d4e7e667bf7399af1"
+  },
+  "jww/corrupt_bad_magic.jww": {
+    "group": "jww-jwc",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "Authored payload starts with NOT_A_JW in lieu of JwwData.",
+    "expected": {
+      "error": "invalid JWW signature"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "e8a7a4883dc44976abb37505008cda757a6a13f28237a336ac3ab47ecb9e3b9c"
+  },
+  "jww/corrupt_empty.jww": {
+    "group": "jww-jwc",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "Zero bytes cannot contain a JWW signature.",
+    "expected": {
+      "error": "invalid JWW signature"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "jww/corrupt_truncated.jww": {
+    "group": "jww-jwc",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "Valid opening bytes are followed by a truncated header.",
+    "expected": {
+      "error": "unexpected EOF"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "0ce466bcf2307e6153a913c940f7cd4eea98b79ff9dc21a9fbe23f9888605779"
+  },
+  "jww/corrupt_unsupported_jwc.jwc": {
+    "group": "jww-jwc",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "A deliberately unverified JWC signature variant carries no supported layout.",
+    "expected": {
+      "error": "unsupported JWC layout"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "6fbfaea5b77414cd6314bc5ac840611a010a40141de6fd74c527f23c53e9fa23"
+  },
+  "jww/corrupt_wrong_ext_pdf.jww": {
+    "group": "jww-jwc",
+    "units": "not applicable",
+    "absolute_tolerance": 0,
+    "derivation": "A synthetic PDF prefix is intentionally mislabeled JWW.",
+    "expected": {
+      "error": "invalid JWW signature"
+    },
+    "source": {
+      "creator": "OnlineCADTools contributors",
+      "url": "https://onlinecadtools.com/ja/methodology",
+      "record": "Project-authored synthetic drawing",
+      "license": "MIT"
+    },
+    "sha256": "4cdcd30197a080d2f5aa3c5750a83c03d619523936b79cf0efffdb62ec667b6f"
+  },
+  "jww/q070.jwc": {
+    "group": "jww-jwc",
+    "units": "paper mm",
+    "absolute_tolerance": 1e-05,
+    "derivation": "The upstream synthetic file declares one line, full circle, text ABC and point under the fixed2421 profile. The line length is the difference of the two little-endian float32 X coordinates at byte offsets 2421 and 2429.",
+    "expected": {
+      "types": {
+        "line": 1,
+        "arc": 1,
+        "text": 1,
+        "point": 1
+      },
+      "profile": "fixed2421_basic_v1",
+      "text": [
+        "ABC"
+      ],
+      "full_circle": true,
+      "line_length": 6.159332275390625
+    },
+    "source": {
+      "creator": "k-tanaka / monozukuri-ai",
+      "url": "https://github.com/monozukuri-ai/ezjww/blob/1011339/jwc_samples/generated/q070.jwc",
+      "record": "ezjww generated q070 fixture; see THIRD_PARTY_NOTICES.md",
+      "license": "MIT"
+    },
+    "sha256": "0b85784f55ec80fe2b80596ef346eb5b8af34d0e34e7c87dbe53a9563a8c9dc7"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "generic",
+  "snap_mm": 0.5,
+  "pin_margin_mm": 1.0,
+  "label_radius_mm": 25.0,
+  "ignore_layers": [
+    "DEFPOINTS"
+  ],
+  "wire_layers": [],
+  "symbol_ignore_pattern": null,
+  "designation_pattern": "^[A-ZА-Я]{1,3}\\d{1,4}[A-Za-zА-Я]?$",
+  "value_pattern": null,
+  "net_pattern": "^(GND|AGND|DGND|VSS|VCC|VDD|VEE|\\+?\\d+(\\.\\d+)?\\s?V)$",
+  "callout_pattern": "^\\d{1,4}$",
+  "callout_radius_mm": [
+    1.5,
+    8.0
+  ],
+  "leader_max_steps": 20,
+  "spec_table_bbox_mm": null,
+  "spec_row_min_cells": 2,
+  "row_tolerance_mm": 2.5,
+  "max_entities": 50000,
+  "thresholds": {
+    "auto_confidence": 0.85,
+    "drop_confidence": 0.5
+  },
+  "vlm": {
+    "model": "",
+    "dpi": 300,
+    "tile_size": 1792,
+    "tile_overlap": 0.12,
+    "timeout_s": 300,
+    "prompt_extra": ""
+  }
+}

@@ -22,6 +22,7 @@
 | `prx399_docmerge` | договор + ДС → редакция, diff и риски | UI и каналы `doc.merge.*` |
 | `prx400_specflow` | спецификация/BOM → строки, НСИ, экспорт | `/api/v1/spec-extractions` |
 | `prx406_spare_parts` | письмо → составные сущности по JSON-схеме | [spare-parts](integrations/spare-parts-requests.md) |
+| `prx410_drawing_reader` | чертёж (DXF, растровый PDF) → сборка или схема: сущности, связи, мм | [drawing-reads](integrations/drawing-reads.md) |
 | `prx407_project_plan` | документы проекта → план `plan/v1` и XLSX | `/api/v1/project-plans` |
 | `prx447_specbench` | диагностика разбора спецификации по этапам | UI |
 | `prx451_data_detection` | поиск ПДн и секретов (Presidio) | [data-detection](integrations/data-detection.md) |

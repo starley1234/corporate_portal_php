@@ -1,0 +1,27 @@
+{
+  "schema": "drawing-result.v1",
+  "kind": "electrical",
+  "source": {"format": "pdf_raster", "dpi": 300, "dxf_version": null, "file_sha256": "3f1c9a0e7b2d4c6a8e5f1b3d9c7a2e4f6b8d0c1e3a5f7b9d2c4e6a8f0b1d3c5e"},
+  "sheets": [
+    {"sheet_no": 1, "format_name": "A2", "width_mm": 594, "height_mm": 420,
+     "title_block": {"designation": "ЭС-01.02.03", "name": "Схема электрическая принципиальная", "scale": "1:1", "developer": null}}
+  ],
+  "entities": [
+    {"id": "e1", "type": "component", "label": "R12", "text": "Резистор", "attributes": {"value": "10 кОм", "power": "0,25 Вт"},
+     "sheet_no": 1, "bbox_mm": [120.5, 88.0, 134.0, 96.2], "source": "vlm", "model_confidence": 0.93,
+     "checks": ["format_valid", "cross_tile_confirmed"], "status": "auto"},
+    {"id": "e2", "type": "component", "label": "C3", "text": "Конденсатор", "attributes": {"value": "100 нФ"},
+     "sheet_no": 1, "bbox_mm": [210.0, 90.4, 218.5, 101.0], "source": "vlm", "model_confidence": 0.71,
+     "checks": ["format_valid"], "status": "review"},
+    {"id": "e3", "type": "pin", "label": "1", "sheet_no": 1, "bbox_mm": [134.0, 92.1, 134.8, 92.9],
+     "source": "dxf", "model_confidence": 1.0, "checks": ["geometry_exact"], "status": "auto"},
+    {"id": "e4", "type": "pin", "label": "1", "sheet_no": 1, "bbox_mm": [210.0, 95.0, 210.8, 95.8],
+     "source": "dxf", "model_confidence": 1.0, "checks": ["geometry_exact"], "status": "auto"}
+  ],
+  "relations": [
+    {"from": "e3", "to": "e4", "kind": "net", "sheet_no": 1, "net_id": "VCC_3V3",
+     "source": "code", "status": "review"}
+  ],
+  "warnings": ["tile_border_unconfirmed", "spec_match_ambiguous"],
+  "stats": {"sheets_processed": 1, "tiles_processed": 20, "entities_auto": 3, "entities_review": 1, "dropped": 4}
+}

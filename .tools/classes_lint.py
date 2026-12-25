@@ -17,6 +17,7 @@ GATE_ENDPOINTS = {
     'application/modules/prx120_jobs/classes/Controller/Prx120/Api.php',
     'application/modules/prx390_intake/classes/Controller/Prx39x/Api.php',
     'application/modules/prx395_document_extract/classes/Controller/Prx395/Worker.php',
+    'application/modules/prx410_drawing_reader/classes/Controller/Prx410/Worker.php',
     'application/modules/prx396_pdf_chunks/classes/Controller/Prx396/Worker.php',
     'application/modules/prx397_invoice/classes/Controller/Prx397/Worker.php',
     'application/modules/prx398_doc_router/classes/Controller/Prx398/Worker.php',

@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "count": 222,
+  "count": 226,
   "routes": [
     {
       "name": "cookie_consent_close",
@@ -1648,6 +1648,42 @@
       "action": "index",
       "module": "prx407_project_plan",
       "file": "application/modules/prx407_project_plan/classes/Controller/Prx407/Page.php"
+    },
+    {
+      "name": "prx410_drawing_reader_worker",
+      "uri": "prx410_drawing_reader/worker/<id>/<action>",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}',\n    'action' => 'file|result',\n]",
+      "controller": "Prx410_Worker",
+      "action": "index",
+      "module": "prx410_drawing_reader",
+      "file": "application/modules/prx410_drawing_reader/classes/Controller/Prx410/Worker.php"
+    },
+    {
+      "name": "prx410_drawing_api_result",
+      "uri": "api/v1/drawing-reads/<id>/result",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}',\n]",
+      "controller": "Prx410_Api",
+      "action": "result",
+      "module": "prx410_drawing_reader",
+      "file": "application/modules/prx410_drawing_reader/classes/Controller/Prx410/Api.php"
+    },
+    {
+      "name": "prx410_drawing_api",
+      "uri": "api/v1/drawing-reads(/<id>)",
+      "regex": "[\n    'id' => '[1-9][0-9]{0,17}',\n]",
+      "controller": "Prx410_Api",
+      "action": "read",
+      "module": "prx410_drawing_reader",
+      "file": "application/modules/prx410_drawing_reader/classes/Controller/Prx410/Api.php"
+    },
+    {
+      "name": "prx410_drawing_reader",
+      "uri": "prx410_drawing_reader(/<action>(/<id>))",
+      "regex": "[\n    'action' => '[a-z_]+',\n    'id' => '[1-9][0-9]{0,17}',\n]",
+      "controller": "Prx410_Page",
+      "action": "index",
+      "module": "prx410_drawing_reader",
+      "file": "application/modules/prx410_drawing_reader/classes/Controller/Prx410/Page.php"
     },
     {
       "name": "prx412_example_api",

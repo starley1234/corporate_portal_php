@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prx.local/schemas/drawing-result.v1.json",
+  "title": "PRX drawing-result v1",
+  "description": "Универсальный результат чтения инженерного чертежа (prx410). Одинаков для растрового PDF (VLM), векторного PDF и DXF. Все геометрические координаты — в миллиметрах листа, начало в левом верхнем углу, ось Y вниз. Модель только предлагает факты (ADR-004): status=auto означает прошедшее проверки кода, status=review — требует подтверждения оператора.",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "sheets",
+    "entities",
+    "relations",
+    "warnings",
+    "stats"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "drawing-result.v1"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "assembly",
+        "electrical"
+      ],
+      "description": "Вид чертежа: сборочный конструкторский или принципиальная электрическая схема."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "pdf_raster",
+            "pdf_vector",
+            "dxf"
+          ]
+        },
+        "dpi": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 72,
+          "maximum": 1200
+        },
+        "dxf_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 16
+        },
+        "file_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "sheets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sheet_no",
+          "format_name",
+          "width_mm",
+          "height_mm"
+        ],
+        "properties": {
+          "sheet_no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "format_name": {
+            "type": "string",
+            "enum": [
+              "A0",
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "unknown"
+            ],
+            "description": "Формат листа по ГОСТ 2.301; unknown — если размеры нестандартные."
+          },
+          "width_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "title_block": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "designation": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 255
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "scale": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 32
+              },
+              "developer": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 255
+              }
+            }
+          }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 96
+      },
+      "description": "Стабильные коды (без свободного текста): sheet_N_tile_M_failed, vision_tiles_failed, tile_border_unconfirmed, unmatched_callout, unmatched_spec_row, spec_match_ambiguous, leader_target_unknown, dangling_pin, no_wires_found, no_components_found, raster_topology_not_built, sheet_size_from_geometry, sheet_format_unknown, units_assumed_mm, entities_skipped_N, unsupported_entities_ignored, empty_geometry, vlm_model_override_ignored, result_too_large."
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sheets_processed",
+        "tiles_processed",
+        "entities_auto",
+        "entities_review",
+        "dropped"
+      ],
+      "properties": {
+        "sheets_processed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tiles_processed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entities_auto": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entities_review": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Сущности с model_confidence < 0.5, в результат не попали."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "sheet_no",
+        "bbox_mm",
+        "source",
+        "model_confidence",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^e[0-9]{1,6}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "part",
+            "callout",
+            "spec_row",
+            "component",
+            "pin",
+            "wire",
+            "junction",
+            "terminal",
+            "label",
+            "title_block",
+            "other"
+          ],
+          "description": "part/callout/spec_row — сборочный чертёж; component/pin/wire/junction/terminal — схема."
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255,
+          "description": "Обозначение как в документе: 3, R12, X1:5, КБ20.01.02.01."
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000,
+          "description": "Наименование или характеристика, дословно."
+        },
+        "attributes": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ],
+            "maxLength": 255
+          },
+          "description": "Номинал, тип, марка, масса, материал — только то, что написано на листе; иначе null/отсутствует."
+        },
+        "sheet_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bbox_mm": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          },
+          "description": "[x_min, y_min, x_max, y_max] в мм листа."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "vlm",
+            "dxf",
+            "vector_text",
+            "merged"
+          ]
+        },
+        "model_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Самооценка модели; сырой сигнал, не итоговый."
+        },
+        "checks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "format_valid",
+              "cross_tile_confirmed",
+              "reference_resolved",
+              "text_layer_match",
+              "geometry_exact"
+            ]
+          },
+          "description": "Пройденные кодом проверки. Для source=dxf — geometry_exact; для метки, совпавшей с текстовым слоем векторного PDF, — text_layer_match."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "review"
+          ]
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "kind",
+        "sheet_no",
+        "source",
+        "status"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^e[0-9]{1,6}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^e[0-9]{1,6}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "leader",
+            "net",
+            "wire",
+            "spec_match",
+            "contains"
+          ],
+          "description": "leader — выноска→деталь; net — цепь (связь выводов); wire — провод; spec_match — позиция↔строка спецификации; contains — блок/узел содержит элемент."
+        },
+        "sheet_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "net_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "description": "Имя цепи, если определено (для kind=net)."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "vlm",
+            "dxf",
+            "merged",
+            "code"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "review"
+          ]
+        }
+      }
+    }
+  }
+}
