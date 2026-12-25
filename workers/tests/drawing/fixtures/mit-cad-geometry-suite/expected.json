@@ -1,0 +1,155 @@
+{
+  "closed_rectangle.dxf": {
+    "description": "Four LINE edges form a closed 40 \u00d7 20 profile.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 120
+    },
+    "open_paths": 0,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "open_rectangle.dxf": {
+    "description": "Endpoints are 0.1 mm apart with a 0.01 mm join tolerance.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 119.9
+    },
+    "open_paths": 1,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0.01
+  },
+  "join_within_tolerance.dxf": {
+    "description": "Endpoints are 0.1 mm apart with a 0.11 mm join tolerance.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 119.9
+    },
+    "open_paths": 0,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0.11
+  },
+  "reversed_duplicate.dxf": {
+    "description": "Two oppositely directed copies of a 30-40-50 line.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 100
+    },
+    "open_paths": 1,
+    "duplicate_lines": 1,
+    "endpoint_tolerance": 0
+  },
+  "arc_wrap_and_circle.dxf": {
+    "description": "A radius-10, 90-degree arc crossing zero plus a radius-4 circle.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 40.840704496667314
+    },
+    "open_paths": 1,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "bulged_polyline.dxf": {
+    "description": "A semicircle and its closing chord in a closed LWPOLYLINE.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 51.41592653589793
+    },
+    "open_paths": 0,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "quadratic_spline.dxf": {
+    "description": "A clamped quadratic B\u00e9zier representing x=t, y=t\u00b2.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 1.4789428575445975
+    },
+    "open_paths": 1,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "cut_and_mark_layers.dxf": {
+    "description": "Closed CUT profile plus an independent MARK segment.",
+    "units": 4,
+    "length_by_layer": {
+      "CUT": 120,
+      "MARK": 10
+    },
+    "open_paths": 0,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "inch_rectangle.dxf": {
+    "description": "The same 40 \u00d7 20 numeric coordinates declared as inches.",
+    "units": 1,
+    "length_by_layer": {
+      "CUT": 120
+    },
+    "open_paths": 0,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "unitless_rectangle.dxf": {
+    "description": "Coordinates have no physical unit declaration.",
+    "units": 0,
+    "length_by_layer": {
+      "CUT": 120
+    },
+    "open_paths": 0,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "empty_modelspace.dxf": {
+    "description": "Valid DXF containing no modelspace geometry.",
+    "units": 4,
+    "length_by_layer": {},
+    "open_paths": 0,
+    "duplicate_lines": 0,
+    "endpoint_tolerance": 0
+  },
+  "cube.step": {
+    "description": "Axis-aligned 10 mm cube.",
+    "solids": 1,
+    "volume_mm3": 1000,
+    "surface_area_mm2": 600,
+    "bounding_size_mm": [
+      10,
+      10,
+      10
+    ]
+  },
+  "cylinder.step": {
+    "description": "Radius-5 mm, height-12 mm cylinder.",
+    "solids": 1,
+    "volume_mm3": 942.4777960769379,
+    "surface_area_mm2": 534.0707511102648,
+    "bounding_size_mm": [
+      10,
+      10,
+      12
+    ]
+  },
+  "two_cubes.step": {
+    "description": "Two disconnected cubes with a 20 mm space between them.",
+    "solids": 2,
+    "volume_mm3": 2000,
+    "surface_area_mm2": 1200,
+    "bounding_size_mm": [
+      40,
+      10,
+      10
+    ]
+  },
+  "plate_with_hole.step": {
+    "description": "A 40 \u00d7 20 \u00d7 3 mm plate with a central through-hole of radius 3 mm.",
+    "solids": 1,
+    "volume_mm3": 2315.1769983530758,
+    "surface_area_mm2": 1960,
+    "bounding_size_mm": [
+      40,
+      20,
+      3
+    ]
+  }
+}

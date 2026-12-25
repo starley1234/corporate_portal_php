@@ -14,6 +14,8 @@ def test_only_active_handlers_are_registered():
         "specflow.parse",
         "specbench.run",
         "helpdesk.classify",
+        "learning.questions.generate",
+        "spare-parts.parse",
         "project-plan.ingest",
         "project-plan.facts",
         "project-plan.fill",

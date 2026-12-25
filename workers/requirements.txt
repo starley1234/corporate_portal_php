@@ -11,3 +11,7 @@ langgraph-checkpoint-postgres==3.2.1
 
 # DOCX text extraction for employee learning question generation (prx304).
 python-docx>=1.1
+
+# Чертежи (prx410): DXF-ридер и растровый путь (нарезка тайлов). Версии — проверенные.
+ezdxf==1.4.5
+Pillow==13.0.0
