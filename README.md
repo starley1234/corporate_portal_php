@@ -17,11 +17,11 @@
 | Раздел | Строка | Размер |
 |---|---|---|
 |   Что сохранено | 34 | 1,7 КБ |
-|   Запуск с новой БД | 53 | 2,3 КБ |
-|     Файлы | 82 | 0,2 КБ |
-|   Воркеры и доставка уведомлений | 87 | 0,9 КБ |
-|   Новый модуль | 104 | 1,0 КБ |
-|   Проверки | 121 | 0,5 КБ |
+|   Запуск с новой БД | 53 | 2,2 КБ |
+|     Файлы | 81 | 0,2 КБ |
+|   Воркеры и доставка уведомлений | 86 | 0,9 КБ |
+|   Новый модуль | 103 | 0,8 КБ |
+|   Проверки | 119 | 0,5 КБ |
 <!-- context-index:end -->
 Для интеграций: [контракт API PDF → текст](docs/integrations/document-extractions.md).
 Старые входящие, реестр, ИИ-разбор и сроки подключены явным блоком
@@ -76,8 +76,7 @@ production: `PRX_DEFAULT_ADMIN=0` в `.env` и `make seed` с сильным п�
 
 Нативная разработка: `bash bin/restore-env.sh --serve`. В ограниченной сети:
 `bash bin/setup-sandbox.sh`, затем `PORT=8080 bash bin/serve`.
-Docker-стек не запускался в среде с закрытым Docker registry — см. результаты
-реальных проверок в [docs/VALIDATION.md](docs/VALIDATION.md).
+Docker-стек в среде без registry не запускался: см. [docs/VALIDATION.md](docs/VALIDATION.md).
 
 ### Файлы
 
@@ -93,7 +92,7 @@ cd workers && python3 -m prx_workers
 # Альтернатива: docker compose --profile workers up -d --build
 ```
 
-Каналы: `echo`, `document.extract`, `embeddings.index`, `llm.summarize`, `semantic.index`.
+Каналы очереди перечислены в [docs/WORKERS.md](docs/WORKERS.md).
 Сетевые LLM/embedding-адреса в шаблонах пусты: задайте разрешённые внутренние
 эндпоинты. Для разработки без GPU есть `workers/mock/`.
 
@@ -107,10 +106,9 @@ cd workers && python3 -m prx_workers
 make new-module id=301 slug=onboarding name="Онбординг-трек"
 ```
 
-Генератор создаёт закрытый по умолчанию каркас с манифестом, пустой миграцией,
-сервисом, контроллером, view и памяткой. Он **не подключается автоматически**,
-не выдаёт права и не создаёт фиктивный CRUD. После реализации добавьте модуль
-в `application/config/modules.php`, policy/ACL, тесты и выполните миграции.
+Генератор создаёт закрытый каркас: манифест, миграцию, сервис, контроллер, view, памятку.
+Он **не подключается автоматически**, не выдаёт права и не создаёт CRUD. Дальше:
+`application/config/modules.php`, policy/ACL, тесты, миграции.
 
 Контракты — [MODULE_GUIDE](docs/MODULE_GUIDE.md), архитектура —
 [ARCHITECTURE](docs/ARCHITECTURE.md), карта 55 сервисов —
